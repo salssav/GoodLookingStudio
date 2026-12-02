@@ -1163,5 +1163,112 @@
     "storytelling": "Narration",
     "text": "Texte",
     "blog_post": "Article de blog"
+  },
+  "gls": {
+    "common": {
+      "category": "GoodLooking",
+      "label": "Petite étiquette au-dessus du titre",
+      "heading": "Titre",
+      "intro": "Texte d'introduction",
+      "title": "Titre",
+      "text": "Texte",
+      "description": "Description",
+      "image": "Image",
+      "style": "Style",
+      "background_color": "Couleur de fond",
+      "background_color_info": "Laisse vide pour utiliser le fond de la page.",
+      "spacing": "Espace au-dessus et en dessous",
+      "spacing_compact": "Serré",
+      "spacing_regular": "Normal",
+      "spacing_roomy": "Aéré",
+      "button": "Bouton",
+      "button_label": "Texte du bouton",
+      "button_link": "Lien du bouton",
+      "button_link_info": "Laisse vide pour utiliser la même page que le sticker « Let's get to work ». Vide le texte du bouton pour le masquer."
+    },
+    "services": {
+      "name": "Services"
+    },
+    "service": {
+      "name": "Service",
+      "details": "Détails",
+      "included_heading": "Titre « Ce qui est inclus »",
+      "included": "Ce qui est inclus",
+      "included_info": "Utilise une liste à puces.",
+      "minimums": "Minimums",
+      "minimums_info": "Par ex. « À partir de 20 pièces ». Laisse vide pour masquer."
+    },
+    "recent_work": {
+      "name": "Projets récents"
+    },
+    "project": {
+      "name": "Projet",
+      "client": "Client",
+      "year": "Année",
+      "work_done": "Ce que j'ai fait",
+      "work_done_info": "Par ex. « Logo, design de T-shirt, packaging ».",
+      "technique": "Technique",
+      "technique_info": "Par ex. « Sérigraphie, 3 couleurs sur coton bio ».",
+      "work_done_label": "Étiquette « Ce que j'ai fait »",
+      "technique_label": "Étiquette « Technique »"
+    },
+    "project_image": {
+      "name": "Image du projet",
+      "size": "Largeur",
+      "size_small": "Petite",
+      "size_medium": "Moyenne (moitié)",
+      "size_large": "Grande",
+      "size_full": "Pleine largeur",
+      "shape": "Format",
+      "shape_original": "D'origine (sans recadrage)",
+      "shape_square": "Carré",
+      "shape_portrait": "Portrait",
+      "shape_landscape": "Paysage",
+      "caption": "Légende"
+    },
+    "about": {
+      "name": "À propos",
+      "image": "Photo",
+      "caption": "Légende de la photo",
+      "story": "Ton histoire",
+      "points_heading": "Titre « Comment je travaille »"
+    },
+    "about_point": {
+      "name": "Point « Comment je travaille »"
+    },
+    "request": {
+      "name": "Formulaire « Let's get to work »",
+      "about_header": "À propos de toi",
+      "about_help": "Le nom et l'e-mail sont toujours demandés à la fin du formulaire, pour que tu puisses répondre à chaque demande.",
+      "name_label": "Libellé du champ nom",
+      "email_label": "Libellé du champ e-mail",
+      "submit_label": "Texte du bouton d'envoi",
+      "success_header": "Après l'envoi"
+    },
+    "request_heading": {
+      "name": "Titre de groupe"
+    },
+    "request_question": {
+      "name": "Question",
+      "question": "Question",
+      "help": "Indice",
+      "help_info": "Petit texte facultatif sous la question.",
+      "field_type": "Type de réponse",
+      "type_short_text": "Texte court",
+      "type_long_text": "Texte long",
+      "type_choice": "Un seul choix (pastilles)",
+      "type_multiple": "Plusieurs choix (pastilles)",
+      "type_dropdown": "Menu déroulant",
+      "type_link": "Lien",
+      "type_date": "Date",
+      "type_number": "Nombre",
+      "type_phone": "Téléphone",
+      "options": "Options",
+      "options_info": "Une option par ligne.",
+      "placeholder": "Exemple de réponse",
+      "placeholder_info": "Texte gris clair affiché dans le champ vide.",
+      "required": "Obligatoire",
+      "required_info": "Les visiteurs doivent répondre avant d'envoyer."
+    }
   }
 }

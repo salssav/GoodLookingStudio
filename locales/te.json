@@ -379,5 +379,18 @@
       "default_title": "డిఫాల్ట్ శీర్షిక",
       "sticky_add_to_cart": "కార్ట్‌కు త్వరితంగా జోడించే బార్"
     }
+  },
+  "gls": {
+    "form": {
+      "required": "Required",
+      "choose": "Choose an option",
+      "sent_from": "Sent from",
+      "work_order": "Work order",
+      "received": "Received"
+    },
+    "project": {
+      "work_done": "What I did",
+      "technique": "Technique"
+    }
   }
 }

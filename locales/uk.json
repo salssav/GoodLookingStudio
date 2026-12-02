@@ -393,5 +393,18 @@
       "default_title": "Назва за замовчуванням",
       "sticky_add_to_cart": "Панель швидкого додавання в кошик"
     }
+  },
+  "gls": {
+    "form": {
+      "required": "Required",
+      "choose": "Choose an option",
+      "sent_from": "Sent from",
+      "work_order": "Work order",
+      "received": "Received"
+    },
+    "project": {
+      "work_done": "What I did",
+      "technique": "Technique"
+    }
   }
 }

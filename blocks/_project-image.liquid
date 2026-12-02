@@ -1,0 +1,163 @@
+{% doc %}
+  One image in a project's collage. Tibo picks the image, how wide it is
+  (small / medium / large / full width) and its shape; the collage grid in
+  `_project` does the rest. Images keep their own proportions by default so
+  any photo looks right without cropping surprises.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  # Columns out of 6 on desktop; `sizes` keeps image downloads proportional.
+  case block.settings.size
+    when 'small'
+      assign image_sizes = '(min-width: 990px) 25vw, 50vw'
+    when 'medium'
+      assign image_sizes = '(min-width: 990px) 35vw, 100vw'
+    when 'large'
+      assign image_sizes = '(min-width: 990px) 50vw, 100vw'
+    else
+      assign image_sizes = '(min-width: 990px) 70vw, 100vw'
+  endcase
+-%}
+
+<figure
+  class="project-image project-image--{{ block.settings.size }} project-image--{{ block.settings.shape }}"
+  {{ block.shopify_attributes }}
+>
+  {%- render 'studio-image', image: block.settings.image, sizes: image_sizes, class: 'project-image__img' -%}
+
+  {%- if block.settings.caption != blank -%}
+    <figcaption class="project-image__caption">{{ block.settings.caption | escape }}</figcaption>
+  {%- endif -%}
+</figure>
+
+{% stylesheet %}
+  .project-image {
+    grid-column: span 6;
+    display: grid;
+    gap: var(--gap-xs);
+    margin: 0;
+    min-width: 0;
+  }
+
+  /* Small images pair up even on phones. */
+  .project-image--small {
+    grid-column: span 3;
+  }
+
+  /* Height follows the photo (or the shape below), not the grid cell. */
+  .project-image__img {
+    block-size: auto;
+  }
+
+  .project-image--square .project-image__img {
+    aspect-ratio: 1;
+  }
+
+  .project-image--portrait .project-image__img {
+    aspect-ratio: 4 / 5;
+  }
+
+  .project-image--landscape .project-image__img {
+    aspect-ratio: 3 / 2;
+  }
+
+  /* "Original" keeps the photo's own ratio; placeholders still need a shape. */
+  .project-image--original .studio-image--placeholder {
+    aspect-ratio: 4 / 3;
+  }
+
+  .project-image__caption {
+    font-size: 0.875rem;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  @media screen and (min-width: 990px) {
+    .project-image--small {
+      grid-column: span 2;
+    }
+
+    .project-image--medium {
+      grid-column: span 3;
+    }
+
+    .project-image--large {
+      grid-column: span 4;
+    }
+
+    /* A little drop on every other image keeps the collage loose rather than gridded. */
+    .project-image:nth-child(even):not(.project-image--full) {
+      margin-block-start: var(--gap-3xl, 3rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.project_image.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:gls.common.image"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:gls.project_image.size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:gls.project_image.size_small"
+        },
+        {
+          "value": "medium",
+          "label": "t:gls.project_image.size_medium"
+        },
+        {
+          "value": "large",
+          "label": "t:gls.project_image.size_large"
+        },
+        {
+          "value": "full",
+          "label": "t:gls.project_image.size_full"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "t:gls.project_image.shape",
+      "options": [
+        {
+          "value": "original",
+          "label": "t:gls.project_image.shape_original"
+        },
+        {
+          "value": "square",
+          "label": "t:gls.project_image.shape_square"
+        },
+        {
+          "value": "portrait",
+          "label": "t:gls.project_image.shape_portrait"
+        },
+        {
+          "value": "landscape",
+          "label": "t:gls.project_image.shape_landscape"
+        }
+      ],
+      "default": "original"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:gls.project_image.caption"
+    }
+  ]
+}
+{% endschema %}

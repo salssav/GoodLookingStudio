@@ -1,0 +1,211 @@
+{% doc %}
+  One service row inside the Services section: auto-number, title, image,
+  description, "what's included" list, minimums label and a call-to-action
+  button. Rows alternate image left/right on desktop.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign service_anchor = block.settings.title | handleize
+  if service_anchor == blank
+    assign service_anchor = 'service-' | append: block.id
+  endif
+  assign title_id = 'ServiceTitle-' | append: block.id
+
+  # No link set? Use the same request page as the "Let's get to work" sticker.
+  assign button_link = block.settings.button_link | default: settings.sticker_link | default: '/pages/lets-get-to-work'
+-%}
+
+<article
+  id="{{ service_anchor }}"
+  class="service"
+  aria-labelledby="{{ title_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="service__media">
+    {%- render 'studio-image',
+      image: block.settings.image,
+      sizes: '(min-width: 750px) 50vw, 100vw',
+      class: 'service__image'
+    -%}
+  </div>
+
+  <div class="service__body">
+    <h2 id="{{ title_id }}" class="service__title h2">
+      <span class="service__number" aria-hidden="true"></span>
+      {{- block.settings.title | escape -}}
+    </h2>
+
+    {%- if block.settings.description != blank -%}
+      <div class="service__description rte">{{ block.settings.description }}</div>
+    {%- endif -%}
+
+    {%- if block.settings.included != blank -%}
+      <div class="service__included">
+        {%- if block.settings.included_heading != blank -%}
+          <h3 class="service__included-heading studio-label">{{ block.settings.included_heading | escape }}</h3>
+        {%- endif -%}
+        <div class="rte">{{ block.settings.included }}</div>
+      </div>
+    {%- endif -%}
+
+    {%- if block.settings.minimums != blank -%}
+      <p class="service__minimums">{{ block.settings.minimums | escape }}</p>
+    {%- endif -%}
+
+    {%- if block.settings.button_label != blank -%}
+      <a class="button service__button" href="{{ button_link }}">
+        {{- block.settings.button_label | escape -}}
+      </a>
+    {%- endif -%}
+  </div>
+</article>
+
+{% stylesheet %}
+  .service {
+    display: grid;
+    gap: var(--gap-xl);
+    align-items: start;
+    counter-increment: service;
+  }
+
+  .service__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .service__body {
+    display: grid;
+    gap: var(--gap-lg);
+    min-width: 0;
+  }
+
+  .service__title {
+    display: grid;
+    gap: var(--gap-2xs);
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* Big auto number (01, 02...), styled like an ink stamp numeral. */
+  .service__number::before {
+    content: counter(service, decimal-leading-zero);
+    font-size: 0.5em;
+    letter-spacing: 0.05em;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-50, 0.5));
+  }
+
+  .service__included {
+    display: grid;
+    gap: var(--gap-sm);
+  }
+
+  .service__included-heading {
+    margin: 0;
+  }
+
+  .service__description > :first-child,
+  .service__included .rte > :first-child {
+    margin-block-start: 0;
+  }
+
+  .service__description > :last-child,
+  .service__included .rte > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Minimums read like a ticket stub: dashed tear line on top. */
+  .service__minimums {
+    margin: 0;
+    padding-block-start: var(--padding-md);
+    border-block-start: 1px dashed currentcolor;
+    font-weight: 600;
+  }
+
+  .service__button {
+    justify-self: start;
+  }
+
+  @media screen and (min-width: 750px) {
+    .service {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: center;
+    }
+
+    /* Alternate sides for a looser, editorial rhythm. */
+    .service:nth-child(even) .service__media {
+      order: 2;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.service.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:gls.common.title",
+      "default": "Service name"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:gls.common.image"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:gls.common.description",
+      "default": "<p>A couple of lines about this service: what it is and who it's for.</p>"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.service.details"
+    },
+    {
+      "type": "text",
+      "id": "included_heading",
+      "label": "t:gls.service.included_heading",
+      "default": "What's included"
+    },
+    {
+      "type": "richtext",
+      "id": "included",
+      "label": "t:gls.service.included",
+      "info": "t:gls.service.included_info",
+      "default": "<ul><li>First thing included</li><li>Second thing included</li><li>Third thing included</li></ul>"
+    },
+    {
+      "type": "text",
+      "id": "minimums",
+      "label": "t:gls.service.minimums",
+      "info": "t:gls.service.minimums_info",
+      "default": "Minimum order: 00 pieces"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.common.button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:gls.common.button_label",
+      "default": "Start a project"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:gls.common.button_link",
+      "info": "t:gls.common.button_link_info"
+    }
+  ]
+}
+{% endschema %}

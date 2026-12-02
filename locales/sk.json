@@ -393,5 +393,18 @@
       "default_title": "Predvolený názov",
       "sticky_add_to_cart": "Panel rýchleho pridania do košíka"
     }
+  },
+  "gls": {
+    "form": {
+      "required": "Required",
+      "choose": "Choose an option",
+      "sent_from": "Sent from",
+      "work_order": "Work order",
+      "received": "Received"
+    },
+    "project": {
+      "work_done": "What I did",
+      "technique": "Technique"
+    }
   }
 }

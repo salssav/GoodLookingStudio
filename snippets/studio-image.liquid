@@ -1,0 +1,45 @@
+{% doc %}
+  Renders one image for the GoodLooking sections (services, projects, about),
+  or a neutral placeholder when the merchant hasn't picked one yet.
+
+  Every studio section routes its images through this snippet on purpose: the
+  halftone effect will be added here later, so it reaches every image at once.
+
+  @param {object} image - Image object from an image_picker setting (may be blank)
+  @param {string} sizes - `sizes` attribute matching the rendered layout
+  @param {string} [class] - Extra class for the <img> or placeholder
+  @param {string} [loading] - 'lazy' (default) or 'eager' for above-the-fold images
+  @param {string} [placeholder] - Placeholder SVG name (default 'image')
+
+  @example
+  {% render 'studio-image', image: block.settings.image, sizes: '(min-width: 750px) 50vw, 100vw' %}
+{% enddoc %}
+
+{%- liquid
+  assign image_class = 'studio-image ' | append: class | strip
+  assign image_loading = loading | default: 'lazy'
+  assign placeholder_name = placeholder | default: 'image'
+-%}
+
+{%- if image != blank -%}
+  {%- liquid
+    if image_loading == 'eager'
+      assign fetch_priority = 'high'
+    else
+      assign fetch_priority = 'auto'
+    endif
+  -%}
+  {{-
+    image
+    | image_url: width: 2400
+    | image_tag:
+      widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400',
+      sizes: sizes,
+      loading: image_loading,
+      fetchpriority: fetch_priority,
+      class: image_class
+  -}}
+{%- else -%}
+  {%- assign placeholder_class = image_class | append: ' studio-image--placeholder' -%}
+  {{- placeholder_name | placeholder_svg_tag: placeholder_class -}}
+{%- endif -%}

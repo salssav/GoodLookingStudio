@@ -379,5 +379,18 @@
       "success_moderated": "ความคิดเห็นถูกโพสต์แล้ว กำลังรอการตรวจสอบ",
       "success": "ความคิดเห็นถูกโพสต์แล้ว"
     }
+  },
+  "gls": {
+    "form": {
+      "required": "Required",
+      "choose": "Choose an option",
+      "sent_from": "Sent from",
+      "work_order": "Work order",
+      "received": "Received"
+    },
+    "project": {
+      "work_done": "What I did",
+      "technique": "Technique"
+    }
   }
 }

@@ -386,5 +386,18 @@
       "default_title": "Titolo predefinito",
       "sticky_add_to_cart": "Barra per l'aggiunta rapida al carrello"
     }
+  },
+  "gls": {
+    "form": {
+      "required": "Required",
+      "choose": "Choose an option",
+      "sent_from": "Sent from",
+      "work_order": "Work order",
+      "received": "Received"
+    },
+    "project": {
+      "work_done": "What I did",
+      "technique": "Technique"
+    }
   }
 }

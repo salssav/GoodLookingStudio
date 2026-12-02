@@ -1163,5 +1163,112 @@
     "when_will_order_arrive": "Millal ma oma tellimuse kätte saan?",
     "where_are_products_made": "Kus teie tooteid toodetakse?",
     "disclosures": "Avalikustamine"
+  },
+  "gls": {
+    "common": {
+      "category": "GoodLooking",
+      "label": "Small label above the heading",
+      "heading": "Heading",
+      "intro": "Intro text",
+      "title": "Title",
+      "text": "Text",
+      "description": "Description",
+      "image": "Image",
+      "style": "Style",
+      "background_color": "Background colour",
+      "background_color_info": "Leave empty to use the page background.",
+      "spacing": "Space above and below",
+      "spacing_compact": "Compact",
+      "spacing_regular": "Regular",
+      "spacing_roomy": "Roomy",
+      "button": "Button",
+      "button_label": "Button text",
+      "button_link": "Button link",
+      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+    },
+    "services": {
+      "name": "Services"
+    },
+    "service": {
+      "name": "Service",
+      "details": "Details",
+      "included_heading": "\"What's included\" title",
+      "included": "What's included",
+      "included_info": "Use a bulleted list.",
+      "minimums": "Minimums",
+      "minimums_info": "E.g. \"From 20 pieces\" or \"Minimum order: 30 T-shirts\". Leave empty to hide."
+    },
+    "recent_work": {
+      "name": "Recent work"
+    },
+    "project": {
+      "name": "Project",
+      "client": "Client",
+      "year": "Year",
+      "work_done": "What I did",
+      "work_done_info": "E.g. \"Logo, T-shirt design, packaging\".",
+      "technique": "Technique",
+      "technique_info": "E.g. \"Screen printing, 3 colours on organic cotton\".",
+      "work_done_label": "\"What I did\" label",
+      "technique_label": "\"Technique\" label"
+    },
+    "project_image": {
+      "name": "Project image",
+      "size": "Width",
+      "size_small": "Small",
+      "size_medium": "Medium (half)",
+      "size_large": "Large",
+      "size_full": "Full width",
+      "shape": "Shape",
+      "shape_original": "Original (no crop)",
+      "shape_square": "Square",
+      "shape_portrait": "Portrait",
+      "shape_landscape": "Landscape",
+      "caption": "Caption"
+    },
+    "about": {
+      "name": "About",
+      "image": "Photo",
+      "caption": "Photo caption",
+      "story": "Your story",
+      "points_heading": "\"How I work\" title"
+    },
+    "about_point": {
+      "name": "How I work point"
+    },
+    "request": {
+      "name": "Let's get to work form",
+      "about_header": "About you",
+      "about_help": "Name and email are always asked at the end of the form, so you can reply to every request.",
+      "name_label": "Name field label",
+      "email_label": "Email field label",
+      "submit_label": "Send button text",
+      "success_header": "After sending"
+    },
+    "request_heading": {
+      "name": "Group title"
+    },
+    "request_question": {
+      "name": "Question",
+      "question": "Question",
+      "help": "Hint",
+      "help_info": "Optional small text under the question.",
+      "field_type": "Answer type",
+      "type_short_text": "Short text",
+      "type_long_text": "Long text",
+      "type_choice": "Pick one (chips)",
+      "type_multiple": "Pick several (chips)",
+      "type_dropdown": "Dropdown",
+      "type_link": "Link",
+      "type_date": "Date",
+      "type_number": "Number",
+      "type_phone": "Phone",
+      "options": "Options",
+      "options_info": "One option per line.",
+      "placeholder": "Example answer",
+      "placeholder_info": "Light grey text shown inside the empty field.",
+      "required": "Required",
+      "required_info": "Visitors must answer before sending."
+    }
   }
 }

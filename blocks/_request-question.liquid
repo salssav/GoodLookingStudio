@@ -1,0 +1,241 @@
+{% doc %}
+  One question in the "Let's get to work" form. Tibo picks the wording, an
+  optional hint, the answer type and whether it's required. Choice-type
+  questions read their options from a textarea, one option per line.
+
+  Answers are sent with Shopify's contact form as `contact[<question>]`,
+  so the question text itself labels each answer in Tibo's email.
+  Multiple-choice answers are sent as `contact[<question>: <option>]`.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  render 'request-field-styles'
+
+  assign field_id = 'RequestQuestion-' | append: block.id
+  assign help_id = field_id | append: '-help'
+  assign question = block.settings.question | strip_html | strip
+
+  # Square brackets would break the contact[...] field name.
+  assign field_key = question | replace: '[', '(' | replace: ']', ')'
+  if field_key == blank
+    assign field_key = block.id
+  endif
+  assign field_name = 'contact[' | append: field_key | append: ']'
+
+  assign options = block.settings.options | newline_to_br | split: '<br />'
+
+  case block.settings.field_type
+    when 'long_text'
+      assign input_type = 'textarea'
+    when 'link'
+      assign input_type = 'url'
+    when 'phone'
+      assign input_type = 'tel'
+    when 'number'
+      assign input_type = 'number'
+    when 'date'
+      assign input_type = 'date'
+    else
+      assign input_type = 'text'
+  endcase
+-%}
+
+{%- if block.settings.field_type == 'choice' or block.settings.field_type == 'multiple' -%}
+  <fieldset
+    class="request-field request-field--numbered"
+    {% if block.settings.help != blank %}
+      aria-describedby="{{ help_id }}"
+    {% endif %}
+    {{ block.shopify_attributes }}
+  >
+    <legend class="request-field__label">
+      {{- question | escape -}}
+      {%- if block.settings.required and block.settings.field_type == 'choice' -%}
+        <span class="request-field__required" aria-hidden="true">*</span>
+      {%- endif -%}
+    </legend>
+
+    {%- if block.settings.help != blank -%}
+      <p id="{{ help_id }}" class="request-field__help">{{ block.settings.help | escape }}</p>
+    {%- endif -%}
+
+    <div class="request-field__choices">
+      {%- for option in options -%}
+        {%- assign option_text = option | strip -%}
+        {%- if option_text == blank -%}
+          {%- continue -%}
+        {%- endif -%}
+        {%- assign option_id = field_id | append: '-' | append: forloop.index -%}
+        <div class="request-choice">
+          {%- if block.settings.field_type == 'choice' -%}
+            <input
+              type="radio"
+              id="{{ option_id }}"
+              class="request-choice__input"
+              name="{{ field_name | escape }}"
+              value="{{ option_text | escape }}"
+              {% if block.settings.required %}
+                required
+              {% endif %}
+            >
+          {%- else -%}
+            {%- assign option_key = option_text | replace: '[', '(' | replace: ']', ')' -%}
+            <input
+              type="checkbox"
+              id="{{ option_id }}"
+              class="request-choice__input"
+              name="contact[{{ field_key | escape }}: {{ option_key | escape }}]"
+              value="✓"
+            >
+          {%- endif -%}
+          <label class="request-choice__label" for="{{ option_id }}">{{ option_text | escape }}</label>
+        </div>
+      {%- endfor -%}
+    </div>
+  </fieldset>
+{%- else -%}
+  <div class="request-field request-field--numbered" {{ block.shopify_attributes }}>
+    <label class="request-field__label" for="{{ field_id }}">
+      {{- question | escape -}}
+      {%- if block.settings.required -%}
+        <span class="request-field__required" aria-hidden="true">*</span>
+      {%- endif -%}
+    </label>
+
+    {%- if block.settings.help != blank -%}
+      <p id="{{ help_id }}" class="request-field__help">{{ block.settings.help | escape }}</p>
+    {%- endif -%}
+
+    {%- capture shared_attributes -%}
+      id="{{ field_id }}"
+      class="request-field__input"
+      name="{{ field_name | escape }}"
+      {% if block.settings.help != blank %}aria-describedby="{{ help_id }}"{% endif %}
+      {% if block.settings.required %}required{% endif %}
+    {%- endcapture -%}
+
+    {%- case block.settings.field_type -%}
+      {%- when 'long_text' -%}
+        <textarea
+          {{ shared_attributes }}
+          rows="5"
+          {% if block.settings.placeholder != blank %}
+            placeholder="{{ block.settings.placeholder | escape }}"
+          {% endif %}
+        ></textarea>
+      {%- when 'dropdown' -%}
+        <select {{ shared_attributes }}>
+          <option value="">{{ 'gls.form.choose' | t }}</option>
+          {%- for option in options -%}
+            {%- assign option_text = option | strip -%}
+            {%- if option_text != blank -%}
+              <option value="{{ option_text | escape }}">{{ option_text | escape }}</option>
+            {%- endif -%}
+          {%- endfor -%}
+        </select>
+      {%- else -%}
+        <input
+          type="{{ input_type }}"
+          {{ shared_attributes }}
+          {% if input_type == 'tel' %}
+            autocomplete="tel"
+          {% endif %}
+          {% if block.settings.placeholder != blank and input_type != 'date' %}
+            placeholder="{{ block.settings.placeholder | escape }}"
+          {% endif %}
+        >
+    {%- endcase -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:gls.request_question.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "question",
+      "label": "t:gls.request_question.question",
+      "default": "Your question"
+    },
+    {
+      "type": "text",
+      "id": "help",
+      "label": "t:gls.request_question.help",
+      "info": "t:gls.request_question.help_info"
+    },
+    {
+      "type": "select",
+      "id": "field_type",
+      "label": "t:gls.request_question.field_type",
+      "options": [
+        {
+          "value": "short_text",
+          "label": "t:gls.request_question.type_short_text"
+        },
+        {
+          "value": "long_text",
+          "label": "t:gls.request_question.type_long_text"
+        },
+        {
+          "value": "choice",
+          "label": "t:gls.request_question.type_choice"
+        },
+        {
+          "value": "multiple",
+          "label": "t:gls.request_question.type_multiple"
+        },
+        {
+          "value": "dropdown",
+          "label": "t:gls.request_question.type_dropdown"
+        },
+        {
+          "value": "link",
+          "label": "t:gls.request_question.type_link"
+        },
+        {
+          "value": "date",
+          "label": "t:gls.request_question.type_date"
+        },
+        {
+          "value": "number",
+          "label": "t:gls.request_question.type_number"
+        },
+        {
+          "value": "phone",
+          "label": "t:gls.request_question.type_phone"
+        }
+      ],
+      "default": "short_text"
+    },
+    {
+      "type": "textarea",
+      "id": "options",
+      "label": "t:gls.request_question.options",
+      "info": "t:gls.request_question.options_info",
+      "default": "Option one\nOption two\nOption three",
+      "visible_if": "{{ block.settings.field_type == 'choice' or block.settings.field_type == 'multiple' or block.settings.field_type == 'dropdown' }}"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "t:gls.request_question.placeholder",
+      "info": "t:gls.request_question.placeholder_info",
+      "visible_if": "{{ block.settings.field_type == 'short_text' or block.settings.field_type == 'long_text' or block.settings.field_type == 'link' or block.settings.field_type == 'number' or block.settings.field_type == 'phone' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "required",
+      "label": "t:gls.request_question.required",
+      "info": "t:gls.request_question.required_info",
+      "default": false,
+      "visible_if": "{{ block.settings.field_type != 'multiple' }}"
+    }
+  ]
+}
+{% endschema %}

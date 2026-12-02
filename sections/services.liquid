@@ -1,0 +1,137 @@
+{% comment %}
+  Section contract.
+  Lists the studio's services as numbered rows (image + details), one
+  `_service` block per service. Tibo adds, removes and reorders services in
+  the theme editor; numbering (01, 02...) is automatic via a CSS counter.
+  Each service gets an anchor id from its title, so other pages can link to
+  e.g. /pages/services#screen-printing.
+  @example
+  <!-- Services page template (page.services.json), or added on any page as "Services" -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign heading_id = 'ServicesHeading-' | append: section.id
+-%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<section
+  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="services">
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
+
+    <div class="services__list">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .services__list {
+    display: grid;
+    gap: clamp(3rem, 8vw, 6rem);
+    counter-reset: service;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.services.name",
+  "tag": "div",
+  "blocks": [
+    {
+      "type": "_service"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label",
+      "default": "Services"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "What I can make for you"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "t:gls.common.intro"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.common.style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:gls.common.background_color",
+      "info": "t:gls.common.background_color_info"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "t:gls.common.spacing",
+      "options": [
+        {
+          "value": "compact",
+          "label": "t:gls.common.spacing_compact"
+        },
+        {
+          "value": "regular",
+          "label": "t:gls.common.spacing_regular"
+        },
+        {
+          "value": "roomy",
+          "label": "t:gls.common.spacing_roomy"
+        }
+      ],
+      "default": "regular"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.services.name",
+      "category": "t:gls.common.category",
+      "blocks": {
+        "service_design": {
+          "type": "_service",
+          "settings": {
+            "title": "Graphic design"
+          }
+        },
+        "service_screen_printing": {
+          "type": "_service",
+          "settings": {
+            "title": "Screen printing"
+          }
+        },
+        "service_embroidery": {
+          "type": "_service",
+          "settings": {
+            "title": "Embroidery"
+          }
+        }
+      },
+      "block_order": ["service_design", "service_screen_printing", "service_embroidery"]
+    }
+  ]
+}
+{% endschema %}

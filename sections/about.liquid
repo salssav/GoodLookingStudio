@@ -1,0 +1,256 @@
+{% comment %}
+  Section contract.
+  The About page: Tibo's photo next to his story, followed by a numbered
+  "How I work" list built from `_about-point` blocks he can add and reorder.
+  @example
+  <!-- About page template (page.about.json), or added on any page as "About" -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign heading_id = 'AboutHeading-' | append: section.id
+  assign points_heading_id = 'AboutPointsHeading-' | append: section.id
+
+  # The portrait sits near the top of the About page, so don't lazy-load it there.
+  assign photo_loading = 'lazy'
+  if section.index == 1
+    assign photo_loading = 'eager'
+  endif
+
+  capture points
+    content_for 'blocks'
+  endcapture
+-%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<section
+  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="about">
+    <div class="about__intro">
+      <figure class="about__photo">
+        {%- render 'studio-image',
+          image: section.settings.image,
+          sizes: '(min-width: 750px) 40vw, 100vw',
+          class: 'about__image',
+          loading: photo_loading
+        -%}
+        {%- if section.settings.caption != blank -%}
+          <figcaption class="about__caption">{{ section.settings.caption | escape }}</figcaption>
+        {%- endif -%}
+      </figure>
+
+      <div class="about__story">
+        {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
+
+        {%- if section.settings.story != blank -%}
+          <div class="about__text rte">{{ section.settings.story }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- if points != blank -%}
+      <div class="about__points">
+        {%- if section.settings.points_heading != blank -%}
+          <h2 id="{{ points_heading_id }}" class="about__points-heading h2">
+            {{- section.settings.points_heading | escape -}}
+          </h2>
+        {%- endif -%}
+        <ol
+          class="about__points-list"
+          role="list"
+          {% if section.settings.points_heading != blank %}
+            aria-labelledby="{{ points_heading_id }}"
+          {% endif %}
+        >
+          {{ points }}
+        </ol>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .about {
+    display: grid;
+    gap: clamp(3rem, 10vw, 7rem);
+  }
+
+  .about__intro {
+    display: grid;
+    gap: var(--gap-xl);
+  }
+
+  .about__photo {
+    display: grid;
+    gap: var(--gap-xs);
+    margin: 0;
+    min-width: 0;
+  }
+
+  .about__image {
+    aspect-ratio: 4 / 5;
+  }
+
+  .about__caption {
+    font-size: 0.875rem;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  .about__story {
+    min-width: 0;
+  }
+
+  /* In this layout the header sits beside the photo, so trim its bottom gap. */
+  .about__story .studio-header {
+    margin-block-end: var(--gap-xl);
+  }
+
+  .about__text > :first-child {
+    margin-block-start: 0;
+  }
+
+  .about__points {
+    display: grid;
+    gap: var(--gap-xl);
+  }
+
+  .about__points-heading {
+    margin: 0;
+  }
+
+  .about__points-list {
+    display: grid;
+    gap: var(--gap-xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: about-point;
+  }
+
+  @media screen and (min-width: 750px) {
+    .about__intro {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: clamp(2rem, 6vw, 6rem);
+      align-items: start;
+    }
+
+    .about__points-list {
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.about.name",
+  "tag": "div",
+  "blocks": [
+    {
+      "type": "_about-point"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:gls.about.image"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "t:gls.about.caption"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label",
+      "default": "About"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "Hi, I'm Tibo"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "t:gls.common.intro"
+    },
+    {
+      "type": "richtext",
+      "id": "story",
+      "label": "t:gls.about.story",
+      "default": "<p>Your story goes here: where you started, how you ended up in Lisbon, and why you love making things.</p>"
+    },
+    {
+      "type": "text",
+      "id": "points_heading",
+      "label": "t:gls.about.points_heading",
+      "default": "How I work"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.common.style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:gls.common.background_color",
+      "info": "t:gls.common.background_color_info"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "t:gls.common.spacing",
+      "options": [
+        {
+          "value": "compact",
+          "label": "t:gls.common.spacing_compact"
+        },
+        {
+          "value": "regular",
+          "label": "t:gls.common.spacing_regular"
+        },
+        {
+          "value": "roomy",
+          "label": "t:gls.common.spacing_roomy"
+        }
+      ],
+      "default": "regular"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.about.name",
+      "category": "t:gls.common.category",
+      "blocks": {
+        "point_1": {
+          "type": "_about-point"
+        },
+        "point_2": {
+          "type": "_about-point"
+        },
+        "point_3": {
+          "type": "_about-point"
+        }
+      },
+      "block_order": ["point_1", "point_2", "point_3"]
+    }
+  ]
+}
+{% endschema %}

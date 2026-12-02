@@ -1,0 +1,222 @@
+{% doc %}
+  One project on the Recent Work page: title, client, year, description,
+  "what I did" and technique tags, followed by a loose collage of
+  `_project-image` blocks that Tibo adds and sizes himself.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign project_anchor = block.settings.title | handleize
+  if project_anchor == blank
+    assign project_anchor = 'project-' | append: block.id
+  endif
+  assign title_id = 'ProjectTitle-' | append: block.id
+
+  # If Tibo clears a label, fall back to the translated default rather than an empty <dt>.
+  assign work_done_label = block.settings.work_done_label
+  if work_done_label == blank
+    assign work_done_label = 'gls.project.work_done' | t
+  endif
+  assign technique_label = block.settings.technique_label
+  if technique_label == blank
+    assign technique_label = 'gls.project.technique' | t
+  endif
+-%}
+
+<article
+  id="{{ project_anchor }}"
+  class="project"
+  aria-labelledby="{{ title_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="project__info">
+    <h2 id="{{ title_id }}" class="project__title h2">{{ block.settings.title | escape }}</h2>
+
+    {%- if block.settings.client != blank or block.settings.year != blank -%}
+      <p class="project__client">
+        {%- if block.settings.client != blank -%}
+          <span>{{ block.settings.client | escape }}</span>
+        {%- endif -%}
+        {%- if block.settings.year != blank -%}
+          <span class="project__year">{{ block.settings.year | escape }}</span>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+
+    {%- if block.settings.description != blank -%}
+      <div class="project__description rte">{{ block.settings.description }}</div>
+    {%- endif -%}
+
+    {%- if block.settings.work_done != blank or block.settings.technique != blank -%}
+      <dl class="project__facts">
+        {%- if block.settings.work_done != blank -%}
+          <div class="project__fact">
+            <dt class="studio-label">{{ work_done_label | escape }}</dt>
+            <dd>{{ block.settings.work_done | escape }}</dd>
+          </div>
+        {%- endif -%}
+        {%- if block.settings.technique != blank -%}
+          <div class="project__fact">
+            <dt class="studio-label">{{ technique_label | escape }}</dt>
+            <dd>{{ block.settings.technique | escape }}</dd>
+          </div>
+        {%- endif -%}
+      </dl>
+    {%- endif -%}
+  </div>
+
+  <div class="project__collage">
+    {% content_for 'blocks' %}
+  </div>
+</article>
+
+{% stylesheet %}
+  .project {
+    display: grid;
+    gap: var(--gap-xl);
+  }
+
+  .project__info {
+    display: grid;
+    gap: var(--gap-md);
+    align-content: start;
+    min-width: 0;
+  }
+
+  .project__title {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .project__client {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-sm);
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .project__year {
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-50, 0.5));
+  }
+
+  .project__description > :first-child {
+    margin-block-start: 0;
+  }
+
+  .project__description > :last-child {
+    margin-block-end: 0;
+  }
+
+  .project__facts {
+    display: grid;
+    gap: var(--gap-md);
+    margin: 0;
+  }
+
+  .project__fact {
+    display: grid;
+    gap: var(--gap-2xs);
+  }
+
+  .project__fact dd {
+    margin: 0;
+  }
+
+  /* Collage: a 6-column grid; each image picks how many columns it spans. */
+  .project__collage {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--gap-md);
+    align-items: start;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 990px) {
+    /* Info in a narrow sticky column next to the collage, like notes pinned beside prints. */
+    .project {
+      grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.5fr);
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .project__info {
+      position: sticky;
+      inset-block-start: calc(var(--header-height, 0px) + var(--gap-xl));
+    }
+
+    .project__collage {
+      gap: var(--gap-lg);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.project.name",
+  "blocks": [
+    {
+      "type": "_project-image"
+    }
+  ],
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:gls.common.title",
+      "default": "Project title"
+    },
+    {
+      "type": "text",
+      "id": "client",
+      "label": "t:gls.project.client",
+      "default": "Client name"
+    },
+    {
+      "type": "text",
+      "id": "year",
+      "label": "t:gls.project.year",
+      "default": "2026"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:gls.common.description",
+      "default": "<p>A short story about the project: the brief, the idea, how it turned out.</p>"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.service.details"
+    },
+    {
+      "type": "text",
+      "id": "work_done",
+      "label": "t:gls.project.work_done",
+      "info": "t:gls.project.work_done_info",
+      "default": "Logo, T-shirt design"
+    },
+    {
+      "type": "text",
+      "id": "technique",
+      "label": "t:gls.project.technique",
+      "info": "t:gls.project.technique_info",
+      "default": "Screen printing, 2 colours"
+    },
+    {
+      "type": "text",
+      "id": "work_done_label",
+      "label": "t:gls.project.work_done_label",
+      "default": "What I did"
+    },
+    {
+      "type": "text",
+      "id": "technique_label",
+      "label": "t:gls.project.technique_label",
+      "default": "Technique"
+    }
+  ]
+}
+{% endschema %}

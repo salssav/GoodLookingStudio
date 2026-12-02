@@ -1,0 +1,126 @@
+{% doc %}
+  Style owner for project request form fields (labels, inputs, choices).
+  Shared by the fixed name/email fields in `sections/project-request.liquid`
+  and the `_request-question` / `_request-heading` blocks, so each of them
+  renders this snippet. Outputs no markup.
+
+  Inputs follow the global Theme settings → Input fields colours and borders.
+
+  @example
+  {% render 'request-field-styles' %}
+{% enddoc %}
+
+{% stylesheet %}
+  .request-field {
+    display: grid;
+    gap: var(--gap-sm);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .request-field__label {
+    padding: 0;
+    font-weight: 600;
+    overflow-wrap: break-word;
+  }
+
+  /* Auto question numbers ("01 /"), like the line numbers on an order form. */
+  .request-field--numbered .request-field__label::before {
+    content: counter(request-question, decimal-leading-zero) ' / ';
+    counter-increment: request-question;
+    font-weight: 400;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-50, 0.5));
+  }
+
+  .request-field__required {
+    margin-inline-start: 0.15em;
+  }
+
+  .request-field__help {
+    margin: 0;
+    font-size: 0.875rem;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  .request-field__input {
+    inline-size: 100%;
+    min-width: 0;
+    padding: var(--input-padding-y, var(--padding-md)) var(--input-padding-x, var(--padding-lg));
+    border: var(--style-border-width-inputs) solid var(--color-input-border);
+    border-radius: var(--style-border-radius-inputs);
+    background-color: var(--color-input-background);
+    color: var(--color-input-text);
+    font: inherit;
+  }
+
+  .request-field__input:focus-visible {
+    outline: var(--focus-outline-width) solid var(--color-input-text);
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  textarea.request-field__input {
+    min-block-size: var(--input-textarea-min-height, 8rem);
+    resize: vertical;
+  }
+
+  /* Radio / checkbox options as "chips" you tick, wrapping like tags. */
+  .request-field__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+  }
+
+  .request-choice {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .request-choice__input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .request-choice__label {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.4em 0.9em;
+    border: var(--style-border-width-inputs, 1px) solid currentcolor;
+    border-radius: var(--style-border-radius-inputs);
+    cursor: pointer;
+    transition:
+      background-color var(--animation-speed) var(--animation-easing),
+      color var(--animation-speed) var(--animation-easing);
+  }
+
+  .request-choice__input:checked + .request-choice__label {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .request-choice__input:focus-visible + .request-choice__label {
+    outline: var(--focus-outline-width) solid var(--color-foreground);
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  /* Group headings that split the form into parts. */
+  .request-heading {
+    display: grid;
+    gap: var(--gap-xs);
+    padding-block-start: var(--padding-xl);
+    border-block-start: 2px solid currentcolor;
+  }
+
+  .request-heading__title {
+    margin: 0;
+  }
+
+  .request-heading__text {
+    margin: 0;
+  }
+{% endstylesheet %}

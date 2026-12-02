@@ -1,0 +1,39 @@
+{% doc %}
+  A heading that starts a new group of questions in the "Let's get to work"
+  form (e.g. "Your project", "The details"), with an optional line of text.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- render 'request-field-styles' -%}
+
+<div class="request-heading" {{ block.shopify_attributes }}>
+  {%- if block.settings.title != blank -%}
+    <h2 class="request-heading__title h3">{{ block.settings.title | escape }}</h2>
+  {%- endif -%}
+  {%- if block.settings.text != blank -%}
+    <p class="request-heading__text">{{ block.settings.text | escape }}</p>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:gls.request_heading.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:gls.common.title",
+      "default": "Group title"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:gls.common.text"
+    }
+  ]
+}
+{% endschema %}

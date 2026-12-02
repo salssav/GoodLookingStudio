@@ -1,0 +1,497 @@
+{% comment %}
+  Section contract.
+  The "Let's get to work" project request form. Sends through Shopify's
+  native contact form, so every answer arrives in Tibo's inbox (store
+  notification email). Works without JavaScript.
+
+  - Questions are `_request-question` blocks (Tibo adds, rewords, reorders
+    and deletes them); `_request-heading` blocks split them into groups.
+  - Name and email are fixed fields at the end, because Shopify needs an
+    email to send the message; they can't be deleted by accident.
+  - After sending, the form is replaced by a work-order "ticket" with a
+    RECEIVED stamp. (A JS-built answer summary can be layered on later.)
+  @example
+  <!-- "Let's get to work" page template (page.lets-get-to-work.json) -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+  render 'request-field-styles'
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign heading_id = 'RequestHeading-' | append: section.id
+  assign form_id = 'RequestForm-' | append: section.id
+  assign about_heading_id = 'RequestAboutHeading-' | append: section.id
+  # Tells Tibo which page/form the email came from.
+  assign source_label = page.title | default: section.settings.heading
+-%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<section
+  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="project-request">
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
+
+    {%- form 'contact', id: form_id, class: 'project-request__form' -%}
+      {%- if form.posted_successfully? -%}
+        {%- comment -%} Success: the work-order ticket replaces the form. {%- endcomment -%}
+        <div
+          class="request-ticket"
+          role="status"
+          tabindex="-1"
+          autofocus
+        >
+          <div class="request-ticket__top">
+            <span class="studio-label">{{ 'gls.form.work_order' | t }}</span>
+            <span class="request-ticket__date">{{ 'now' | date: '%d.%m.%Y' }}</span>
+          </div>
+
+          {%- if section.settings.success_heading != blank -%}
+            <p class="request-ticket__heading h3">{{ section.settings.success_heading | escape }}</p>
+          {%- endif -%}
+
+          {%- if section.settings.success_text != blank -%}
+            <div class="request-ticket__text rte">{{ section.settings.success_text }}</div>
+          {%- endif -%}
+
+          <span class="request-ticket__stamp" aria-hidden="true">{{ 'gls.form.received' | t }}</span>
+        </div>
+      {%- else -%}
+        {%- if form.errors -%}
+          <div
+            class="project-request__errors"
+            role="alert"
+            tabindex="-1"
+            autofocus
+          >
+            {{ form.errors | default_errors }}
+          </div>
+        {%- endif -%}
+
+        <input type="hidden" name="contact[{{ 'gls.form.sent_from' | t | escape }}]" value="{{ source_label | escape }}">
+
+        <p class="project-request__required-note">
+          <span aria-hidden="true">*</span>
+          {{ 'gls.form.required' | t -}}
+        </p>
+
+        <div class="project-request__questions">
+          {% content_for 'blocks' %}
+        </div>
+
+        <fieldset
+          class="project-request__about"
+          {% if section.settings.about_heading != blank %}
+            aria-labelledby="{{ about_heading_id }}"
+          {% endif %}
+        >
+          {%- if section.settings.about_heading != blank -%}
+            <h2 id="{{ about_heading_id }}" class="request-heading__title h3">
+              {{- section.settings.about_heading | escape -}}
+            </h2>
+          {%- endif -%}
+
+          <div class="request-field">
+            <label class="request-field__label" for="{{ form_id }}-name">
+              {{- section.settings.name_label | escape }}
+              <span class="request-field__required" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="{{ form_id }}-name"
+              class="request-field__input"
+              name="contact[name]"
+              autocomplete="name"
+              required
+              value="{% if form.name %}{{ form.name | escape }}{% elsif customer %}{{ customer.name | escape }}{% endif %}"
+            >
+          </div>
+
+          <div class="request-field">
+            <label class="request-field__label" for="{{ form_id }}-email">
+              {{- section.settings.email_label | escape }}
+              <span class="request-field__required" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="email"
+              id="{{ form_id }}-email"
+              class="request-field__input"
+              name="contact[email]"
+              autocomplete="email"
+              spellcheck="false"
+              autocapitalize="off"
+              required
+              value="{% if form.email %}{{ form.email | escape }}{% elsif customer %}{{ customer.email | escape }}{% endif %}"
+              {% if form.errors contains 'email' %}
+                aria-invalid="true"
+              {% endif %}
+            >
+          </div>
+        </fieldset>
+
+        <button type="submit" class="button project-request__submit">
+          {{- section.settings.submit_label | escape -}}
+        </button>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .project-request {
+    max-inline-size: 48rem;
+  }
+
+  .project-request__form {
+    display: grid;
+    gap: var(--gap-2xl, 2.5rem);
+  }
+
+  .project-request__questions {
+    display: grid;
+    gap: var(--gap-2xl, 2.5rem);
+    counter-reset: request-question;
+  }
+
+  .project-request__required-note {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+
+  .project-request__errors {
+    padding: var(--padding-lg);
+    border: 2px solid currentcolor;
+  }
+
+  .project-request__about {
+    display: grid;
+    gap: var(--gap-xl);
+    margin: 0;
+    padding: var(--padding-xl) 0 0;
+    border: 0;
+    border-block-start: 2px solid currentcolor;
+    min-width: 0;
+  }
+
+  .project-request__submit {
+    justify-self: start;
+  }
+
+  /* ---- Work-order ticket (success state) ---- */
+  .request-ticket {
+    --ticket-notch: 0.75rem;
+
+    position: relative;
+    display: grid;
+    gap: var(--gap-md);
+    max-inline-size: 30rem;
+    padding: var(--padding-xl) var(--padding-xl) calc(var(--padding-xl) * 2);
+    border: 1px solid currentcolor;
+    border-block-start: 2px dashed currentcolor;
+    overflow: hidden;
+    animation: request-ticket-print 0.6s var(--animation-timing-fade-in, ease-out) both;
+  }
+
+  .request-ticket:focus {
+    outline: none;
+  }
+
+  .request-ticket:focus-visible {
+    outline: var(--focus-outline-width) solid currentcolor;
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  .request-ticket__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--gap-sm);
+    padding-block-end: var(--padding-md);
+    border-block-end: 1px dashed currentcolor;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .request-ticket__heading {
+    margin: 0;
+  }
+
+  .request-ticket__text > :first-child {
+    margin-block-start: 0;
+  }
+
+  .request-ticket__text > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Rubber stamp: outlined, rotated, slightly see-through like real ink. */
+  .request-ticket__stamp {
+    justify-self: end;
+    padding: 0.2em 0.5em;
+    border: 3px solid currentcolor;
+    font-family: var(--font-heading--family);
+    font-size: clamp(1.5rem, 5vw, 2.25rem);
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    opacity: 0.8;
+    transform: rotate(-10deg);
+    animation: request-ticket-stamp 0.25s 0.6s var(--animation-timing-bounce, ease-out) both;
+  }
+
+  /* The ticket feeds out from above, like a receipt printer. */
+  @keyframes request-ticket-print {
+    from {
+      opacity: 0;
+      transform: translateY(-1.5rem);
+      clip-path: inset(0 0 100% 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes request-ticket-stamp {
+    from {
+      opacity: 0;
+      transform: rotate(-10deg) scale(1.6);
+    }
+
+    to {
+      opacity: 0.8;
+      transform: rotate(-10deg) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .request-ticket,
+    .request-ticket__stamp {
+      animation: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.request.name",
+  "tag": "div",
+  "limit": 1,
+  "blocks": [
+    {
+      "type": "_request-question"
+    },
+    {
+      "type": "_request-heading"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "Let's get to work"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "t:gls.common.intro",
+      "default": "<p>Tell me a bit about your project. No need to have it all figured out, I'll get back to you within a couple of days.</p>"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.request.about_header"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:gls.request.about_help"
+    },
+    {
+      "type": "text",
+      "id": "about_heading",
+      "label": "t:gls.common.heading",
+      "default": "Last thing: who are you?"
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "t:gls.request.name_label",
+      "default": "Your name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "t:gls.request.email_label",
+      "default": "Your email"
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "t:gls.request.submit_label",
+      "default": "Send my request"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.request.success_header"
+    },
+    {
+      "type": "text",
+      "id": "success_heading",
+      "label": "t:gls.common.heading",
+      "default": "Got it, thank you!"
+    },
+    {
+      "type": "richtext",
+      "id": "success_text",
+      "label": "t:gls.common.text",
+      "default": "<p>Your request is on my desk. I'll reply by email within 2 working days.</p>"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.common.style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:gls.common.background_color",
+      "info": "t:gls.common.background_color_info"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "t:gls.common.spacing",
+      "options": [
+        {
+          "value": "compact",
+          "label": "t:gls.common.spacing_compact"
+        },
+        {
+          "value": "regular",
+          "label": "t:gls.common.spacing_regular"
+        },
+        {
+          "value": "roomy",
+          "label": "t:gls.common.spacing_roomy"
+        }
+      ],
+      "default": "regular"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.request.name",
+      "category": "t:gls.common.category",
+      "blocks": {
+        "heading_project": {
+          "type": "_request-heading",
+          "settings": {
+            "title": "Your project"
+          }
+        },
+        "question_need": {
+          "type": "_request-question",
+          "settings": {
+            "question": "What do you need?",
+            "field_type": "choice",
+            "options": "Graphic design\nScreen printing\nEmbroidery\nDesign + production\nNot sure yet",
+            "required": true
+          }
+        },
+        "question_about": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Tell me about your project",
+            "help": "What is it for, what are we making, any ideas you already have.",
+            "field_type": "long_text",
+            "required": true
+          }
+        },
+        "question_quantity": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Roughly how many pieces?",
+            "field_type": "short_text",
+            "placeholder": "e.g. 50 T-shirts, 20 caps"
+          }
+        },
+        "question_garments": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Who supplies the garments?",
+            "field_type": "choice",
+            "options": "You do\nI'll bring my own\nNot sure yet"
+          }
+        },
+        "heading_details": {
+          "type": "_request-heading",
+          "settings": {
+            "title": "The details"
+          }
+        },
+        "question_files": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Link to your files or references",
+            "help": "WeTransfer, Google Drive, Dropbox, Instagram... anything works.",
+            "field_type": "link",
+            "placeholder": "https://"
+          }
+        },
+        "question_deadline": {
+          "type": "_request-question",
+          "settings": {
+            "question": "When do you need it?",
+            "field_type": "date"
+          }
+        },
+        "question_budget": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Budget range",
+            "field_type": "dropdown",
+            "options": "Under €500\n€500 – €1,500\n€1,500 – €5,000\nOver €5,000\nNo idea yet"
+          }
+        },
+        "question_brand": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Your brand or Instagram",
+            "field_type": "short_text",
+            "placeholder": "@yourbrand"
+          }
+        }
+      },
+      "block_order": [
+        "heading_project",
+        "question_need",
+        "question_about",
+        "question_quantity",
+        "question_garments",
+        "heading_details",
+        "question_files",
+        "question_deadline",
+        "question_budget",
+        "question_brand"
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -379,5 +379,18 @@
       "default_title": "ڈیفالٹ عنوان",
       "sticky_add_to_cart": "کوئیک ایڈ ٹو کارٹ بار"
     }
+  },
+  "gls": {
+    "form": {
+      "required": "Required",
+      "choose": "Choose an option",
+      "sent_from": "Sent from",
+      "work_order": "Work order",
+      "received": "Received"
+    },
+    "project": {
+      "work_done": "What I did",
+      "technique": "Technique"
+    }
   }
 }

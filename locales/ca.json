@@ -379,5 +379,18 @@
       "default_title": "Títol per defecte",
       "sticky_add_to_cart": "Barra per afegir ràpidament al carretó"
     }
+  },
+  "gls": {
+    "form": {
+      "required": "Required",
+      "choose": "Choose an option",
+      "sent_from": "Sent from",
+      "work_order": "Work order",
+      "received": "Received"
+    },
+    "project": {
+      "work_done": "What I did",
+      "technique": "Technique"
+    }
   }
 }

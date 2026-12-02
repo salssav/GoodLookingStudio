@@ -1,0 +1,153 @@
+{% comment %}
+  Section contract.
+  The Recent Work page: one long page of projects, one `_project` block per
+  project. Each project holds its own image blocks (a loose collage) plus
+  client, what was done and the technique. Tibo adds and reorders projects
+  and their images in the theme editor.
+  @example
+  <!-- Recent Work page template (page.recent-work.json) -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign heading_id = 'RecentWorkHeading-' | append: section.id
+-%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<section
+  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="recent-work">
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
+
+    <div class="recent-work__list">
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .recent-work__list {
+    display: grid;
+    gap: clamp(4rem, 12vw, 9rem);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.recent_work.name",
+  "tag": "div",
+  "blocks": [
+    {
+      "type": "_project"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label",
+      "default": "Recent work"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "Things I've made lately"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "t:gls.common.intro"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.common.style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:gls.common.background_color",
+      "info": "t:gls.common.background_color_info"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "t:gls.common.spacing",
+      "options": [
+        {
+          "value": "compact",
+          "label": "t:gls.common.spacing_compact"
+        },
+        {
+          "value": "regular",
+          "label": "t:gls.common.spacing_regular"
+        },
+        {
+          "value": "roomy",
+          "label": "t:gls.common.spacing_roomy"
+        }
+      ],
+      "default": "regular"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.recent_work.name",
+      "category": "t:gls.common.category",
+      "blocks": {
+        "project_1": {
+          "type": "_project",
+          "blocks": {
+            "image_1": {
+              "type": "_project-image",
+              "settings": {
+                "size": "large"
+              }
+            },
+            "image_2": {
+              "type": "_project-image",
+              "settings": {
+                "size": "small"
+              }
+            }
+          },
+          "block_order": ["image_1", "image_2"]
+        },
+        "project_2": {
+          "type": "_project",
+          "blocks": {
+            "image_1": {
+              "type": "_project-image",
+              "settings": {
+                "size": "medium"
+              }
+            },
+            "image_2": {
+              "type": "_project-image",
+              "settings": {
+                "size": "medium"
+              }
+            }
+          },
+          "block_order": ["image_1", "image_2"]
+        }
+      },
+      "block_order": ["project_1", "project_2"]
+    }
+  ]
+}
+{% endschema %}

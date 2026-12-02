@@ -13,7 +13,7 @@
 
 {%- liquid
   # Fallback so the sticker never renders a dead link before Tibo picks a page.
-  assign sticker_url = settings.sticker_link | default: '/pages/contact'
+  assign sticker_url = settings.sticker_link | default: '/pages/lets-get-to-work'
   assign sticker_label = settings.sticker_label | default: "Let's get to work"
 
   # Don't show "go to the request page" while you're already on it.

@@ -1,0 +1,100 @@
+{% doc %}
+  Style owner for the shared GoodLooking studio look: section spacing, the
+  section header (label + big headline + intro), print-style labels/tags and
+  image placeholders. Outputs no markup.
+
+  Render it from every studio section (services, recent-work, about,
+  project-request) so the CSS is delivered wherever one of them appears.
+
+  @example
+  {% render 'studio-styles' %}
+{% enddoc %}
+
+{% stylesheet %}
+  /* ---- Section spacing: one "Spacing" setting instead of pixel sliders ---- */
+  .studio-section {
+    --studio-space: clamp(3rem, 8vw, 6rem);
+
+    padding-block: var(--studio-space);
+  }
+
+  .studio-section--compact {
+    --studio-space: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .studio-section--roomy {
+    --studio-space: clamp(4rem, 12vw, 9rem);
+  }
+
+  /* ---- Section header ---- */
+  .studio-header {
+    display: grid;
+    gap: var(--gap-md);
+    max-inline-size: 60rem;
+    margin-block-end: clamp(2rem, 6vw, 4.5rem);
+  }
+
+  /* Type as a graphic element: the headline runs bigger than the h1 preset, scaled to the viewport. */
+  .studio-header__heading {
+    margin: 0;
+    font-family: var(--font-h1--family);
+    font-style: var(--font-h1--style);
+    font-weight: var(--font-h1--weight);
+    font-size: max(var(--font-h1--size), clamp(2.75rem, 9vw, 7rem));
+    line-height: 0.95;
+    letter-spacing: var(--font-h1--letter-spacing);
+    text-transform: var(--font-h1--case);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .studio-header__intro {
+    max-inline-size: 40rem;
+  }
+
+  .studio-header__intro > :first-child {
+    margin-block-start: 0;
+  }
+
+  .studio-header__intro > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* ---- Print label / tag: small caps text in a thin ink box ---- */
+  .studio-label {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.4em;
+    padding: 0.3em 0.6em;
+    border: 1px solid currentcolor;
+    font-family: var(--font-body--family);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .studio-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* ---- Images ---- */
+  .studio-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .studio-image--placeholder {
+    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5, 0.05));
+    fill: rgb(var(--color-foreground-rgb) / var(--opacity-30, 0.3));
+  }
+{% endstylesheet %}

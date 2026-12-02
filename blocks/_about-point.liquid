@@ -1,0 +1,68 @@
+{% doc %}
+  One numbered point in the About section's "How I work" list: a short
+  title and a sentence or two. Numbering (01, 02...) is automatic.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+<li class="about-point" {{ block.shopify_attributes }}>
+  <h3 class="about-point__title h4">{{ block.settings.title | escape }}</h3>
+  {%- if block.settings.text != blank -%}
+    <div class="about-point__text rte">{{ block.settings.text }}</div>
+  {%- endif -%}
+</li>
+
+{% stylesheet %}
+  .about-point {
+    display: grid;
+    gap: var(--gap-sm);
+    align-content: start;
+    padding-block-start: var(--padding-lg);
+    border-block-start: 2px solid currentcolor;
+    counter-increment: about-point;
+    min-width: 0;
+  }
+
+  .about-point::before {
+    content: counter(about-point, decimal-leading-zero);
+    font-family: var(--font-heading--family);
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .about-point__title {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .about-point__text > :first-child {
+    margin-block-start: 0;
+  }
+
+  .about-point__text > :last-child {
+    margin-block-end: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.about_point.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:gls.common.title",
+      "default": "A step or value"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:gls.common.text",
+      "default": "<p>One or two sentences about how you work.</p>"
+    }
+  ]
+}
+{% endschema %}

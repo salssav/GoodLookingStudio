@@ -386,5 +386,18 @@
       "success_moderated": "Commentaire publié, en attente de modération",
       "success": "Commentaire publié"
     }
+  },
+  "gls": {
+    "form": {
+      "required": "Obligatoire",
+      "choose": "Choisis une option",
+      "sent_from": "Envoyé depuis",
+      "work_order": "Bon de commande",
+      "received": "Reçu"
+    },
+    "project": {
+      "work_done": "Ce que j'ai fait",
+      "technique": "Technique"
+    }
   }
 }
