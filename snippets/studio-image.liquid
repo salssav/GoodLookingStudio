@@ -1,9 +1,11 @@
 {% doc %}
-  Renders one image for the GoodLooking sections (services, projects, about),
-  or a neutral placeholder when the merchant hasn't picked one yet.
+  Renders one image for the GoodLooking sections (home collage, services,
+  projects, about), or a neutral placeholder when none is picked yet.
 
-  Every studio section routes its images through this snippet on purpose: the
-  halftone effect will be added here later, so it reaches every image at once.
+  This is the single hook for the HALFTONE effect: when it's on (Theme
+  settings → Halftone), the <img> is wrapped in <halftone-image>, which adds a
+  canvas layer on top (assets/halftone.js). The plain <img> always stays in
+  the HTML for SEO, accessibility and the no-JS fallback.
 
   @param {object} image - Image object from an image_picker setting (may be blank)
   @param {string} sizes - `sizes` attribute matching the rendered layout
@@ -11,6 +13,7 @@
   @param {string} [loading] - 'lazy' (default) or 'eager' for above-the-fold images
   @param {string} [placeholder] - Placeholder SVG name (default 'image')
   @param {string} [fetchpriority] - 'high' only for the single most important image (default 'auto')
+  @param {boolean} [halftone] - Set to false to opt one image out of the effect (default true)
 
   @example
   {% render 'studio-image', image: block.settings.image, sizes: '(min-width: 750px) 50vw, 100vw' %}
@@ -20,21 +23,68 @@
   assign image_class = 'studio-image ' | append: class | strip
   assign image_loading = loading | default: 'lazy'
   assign placeholder_name = placeholder | default: 'image'
+
+  assign use_halftone = settings.halftone_enabled
+  if halftone == false
+    assign use_halftone = false
+  endif
 -%}
 
 {%- if image != blank -%}
-  {%- assign fetch_priority = fetchpriority | default: 'auto' -%}
-  {{-
-    image
-    | image_url: width: 2400
-    | image_tag:
-      widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400',
-      sizes: sizes,
-      loading: image_loading,
-      fetchpriority: fetch_priority,
-      class: image_class
-  -}}
+  {%- liquid
+    assign fetch_priority = fetchpriority | default: 'auto'
+
+    capture image_markup
+      echo image | image_url: width: 2400 | image_tag: widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400', sizes: sizes, loading: image_loading, fetchpriority: fetch_priority, class: image_class
+    endcapture
+  -%}
+
+  {%- if use_halftone -%}
+    {%- comment -%}
+      data-sample-src: a small copy the canvas reads pixels from (Shopify's CDN allows
+      CORS). data-reveal: dots-to-photo on scroll, the touch-friendly version.
+    {%- endcomment -%}
+    <halftone-image
+      class="halftone"
+      data-sample-src="{{ image | image_url: width: 400 }}"
+      data-dot="{{ settings.halftone_dot_size }}"
+      data-shape="{{ settings.halftone_shape }}"
+      data-mode="{{ settings.halftone_color_mode }}"
+      data-radius="{{ settings.halftone_radius }}"
+      data-reveal="{{ settings.halftone_reveal }}"
+      data-speed="{{ settings.halftone_reveal_speed }}"
+      style="--halftone-ink: {{ settings.halftone_ink_color }};"
+    >
+      {{- image_markup -}}
+    </halftone-image>
+  {%- else -%}
+    {{- image_markup -}}
+  {%- endif -%}
 {%- else -%}
   {%- assign placeholder_class = image_class | append: ' studio-image--placeholder' -%}
   {{- placeholder_name | placeholder_svg_tag: placeholder_class -}}
 {%- endif -%}
+
+{% stylesheet %}
+  /* The wrapper takes the image's place in every layout; the canvas sits on top. */
+  .halftone {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .halftone__canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .halftone__canvas {
+      display: none;
+    }
+  }
+{% endstylesheet %}

@@ -26,6 +26,11 @@
     {%- comment -%} GoodLooking: Tibo's uploaded font files; must follow theme-styles-variables. {%- endcomment -%}
     {%- render 'custom-fonts' -%}
 
+    {%- comment -%} GoodLooking: halftone image effect, loaded once when switched on. {%- endcomment -%}
+    {%- if settings.halftone_enabled -%}
+      <script type="module" src="{{ 'halftone.js' | asset_url }}"></script>
+    {%- endif -%}
+
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
     {% endif %}
