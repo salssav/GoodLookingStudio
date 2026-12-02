@@ -1,0 +1,260 @@
+{% comment %}
+  Section contract.
+  GoodLooking's header: one quiet line of text. Name (or logo) on one side,
+  the menu as plain words, and "Cart (2)". No icon row, no announcement bar.
+  Replaces Horizon's header in the header group.
+
+  - Cart: opens Horizon's existing cart drawer (on:click="#cart-drawer/toggle")
+    and reuses Horizon's <cart-icon> + cart-bubble so the count stays live.
+  - "See-through" option blends the text with whatever scrolls underneath
+    (mix-blend-mode), so it reads over Tibo's colourful images.
+  @example
+  <!-- Header group (sections/header-group.json) -->
+{% endcomment %}
+
+{%- liquid
+  assign menu = section.settings.menu
+  assign cart_uses_drawer = false
+  if settings.cart_type == 'drawer' and template.name != 'cart'
+    assign cart_uses_drawer = true
+  endif
+-%}
+
+<script
+  type="module"
+  src="{{ 'cart-icon.js' | asset_url }}"
+  fetchpriority="low"
+></script>
+
+<header
+  class="studio-nav{% if section.settings.blend %} studio-nav--blend{% endif %}{% if section.settings.sticky %} studio-nav--sticky{% endif %}"
+>
+  <a class="studio-nav__brand" href="{{ routes.root_url }}">
+    {%- if section.settings.logo != blank -%}
+      {%- liquid
+        assign logo_sizes = section.settings.logo_width | append: 'px'
+        assign logo_style = 'width: ' | append: logo_sizes
+      -%}
+      {{-
+        section.settings.logo
+        | image_url: width: 600
+        | image_tag:
+          widths: '150, 300, 450, 600',
+          sizes: logo_sizes,
+          alt: shop.name,
+          class: 'studio-nav__logo',
+          style: logo_style
+      -}}
+    {%- else -%}
+      {{- shop.name | escape -}}
+    {%- endif -%}
+  </a>
+
+  {%- if menu.links.size > 0 -%}
+    <nav class="studio-nav__menu" aria-label="{{ 'gls.nav.main' | t }}">
+      <ul class="studio-nav__list" role="list">
+        {%- for link in menu.links -%}
+          <li>
+            <a
+              class="studio-nav__link"
+              href="{{ link.url }}"
+              {% if link.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{- link.title | escape -}}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+  {%- endif -%}
+
+  {%- capture cart_label -%}
+    <cart-icon class="studio-nav__cart-icon">
+      <span>{{ 'content.cart_title' | t }}</span>
+      {% render 'cart-bubble', limit: 100 %}
+    </cart-icon>
+  {%- endcapture -%}
+
+  {%- if cart_uses_drawer -%}
+    <button
+      type="button"
+      class="studio-nav__link studio-nav__cart button-unstyled"
+      on:click="#cart-drawer/toggle"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="cart-drawer"
+      aria-describedby="cart-bubble-text"
+    >
+      {{ cart_label }}
+    </button>
+  {%- else -%}
+    <a
+      class="studio-nav__link studio-nav__cart"
+      href="{{ routes.cart_url }}"
+      aria-describedby="cart-bubble-text"
+    >
+      {{ cart_label }}
+    </a>
+  {%- endif -%}
+</header>
+
+{% stylesheet %}
+  /* Sticky from the header group, so it sticks for the whole page, not just its own wrapper. */
+  #header-group:has(.studio-nav--sticky) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--layer-sticky);
+  }
+
+  /* See-through: the whole header group blends with the page below (blending needs the
+     outermost stacking context, which is the sticky group itself). */
+  #header-group:has(.studio-nav--blend) {
+    mix-blend-mode: difference;
+  }
+
+  .studio-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--gap-xs) clamp(1rem, 3vw, 2.5rem);
+    padding: var(--padding-lg) var(--page-margin, 1rem);
+    font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
+    line-height: 1.2;
+  }
+
+  .studio-nav--blend {
+    color: #fff;
+  }
+
+  .studio-nav:not(.studio-nav--blend) {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  .studio-nav__brand {
+    color: inherit;
+    font-family: var(--font-heading--family);
+    font-style: var(--font-heading--style);
+    font-weight: var(--font-heading--weight);
+    font-size: 1.15em;
+    text-decoration: none;
+  }
+
+  .studio-nav__logo {
+    display: block;
+    block-size: auto;
+  }
+
+  .studio-nav__menu {
+    min-width: 0;
+  }
+
+  .studio-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-2xs) clamp(0.75rem, 2vw, 1.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .studio-nav__link {
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+  }
+
+  .studio-nav__link:hover,
+  .studio-nav__link[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .studio-nav__brand:focus-visible,
+  .studio-nav__link:focus-visible {
+    outline: var(--focus-outline-width) solid currentcolor;
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  .studio-nav__cart {
+    margin-inline-start: auto;
+    cursor: pointer;
+  }
+
+  /* Horizon's cart bubble, restyled from a dot into "(2)". */
+  .studio-nav__cart-icon {
+    display: inline-flex;
+    gap: 0.25em;
+  }
+
+  .studio-nav__cart-icon .cart-bubble {
+    width: auto;
+    aspect-ratio: auto;
+    padding: 0;
+    color: inherit;
+  }
+
+  .studio-nav__cart-icon .cart-bubble__background {
+    display: none;
+  }
+
+  .studio-nav__cart-icon .cart-bubble__text-count::before {
+    content: '(';
+  }
+
+  .studio-nav__cart-icon .cart-bubble__text-count::after {
+    content: ')';
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.studio_header.name",
+  "tag": "div",
+  "class": "studio-header-section",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:gls.studio_header.logo",
+      "info": "t:gls.studio_header.logo_info"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "t:gls.studio_header.logo_width",
+      "min": 40,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 120,
+      "visible_if": "{{ section.settings.logo != blank }}"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:gls.studio_header.menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "t:gls.studio_header.sticky",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "blend",
+      "label": "t:gls.studio_header.blend",
+      "info": "t:gls.studio_header.blend_info",
+      "default": true
+    }
+  ]
+}
+{% endschema %}
