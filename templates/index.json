@@ -6,90 +6,157 @@
  * or related systems. Please exercise caution as any changes
  * made to this file may be overwritten.
  * ------------------------------------------------------------
- */{
+ */
+{
   "sections": {
-    "hero_jVaWmY": {
-      "type": "hero",
+    "statement": {
+      "type": "statement",
+      "blocks": {},
+      "block_order": [],
+      "settings": {}
+    },
+    "work_collage": {
+      "type": "work-collage",
       "blocks": {
-        "text_YLPk4p": {
-          "type": "text",
-          "name": "t:names.heading",
+        "image_1": {
+          "type": "_collage-image",
           "settings": {
-            "text": "<p>Browse our latest products</p>",
-            "text_color": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "size": "large"
+          }
         },
-        "button_H9gpTf": {
-          "type": "button",
-          "name": "t:names.button",
+        "image_2": {
+          "type": "_collage-image",
           "settings": {
-            "label": "Shop all",
-            "link": "shopify://collections/all",
-            "open_in_new_tab": false,
-            "style_class": "button-custom",
-            "custom_button_background": "rgba(0,0,0,0)",
-            "custom_button_text": "{{ settings.color_palette.background }}",
-            "custom_button_border": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "custom_width": 100,
-            "width_mobile": "fit-content",
-            "custom_width_mobile": 100
-          },
-          "blocks": {}
+            "size": "medium"
+          }
+        },
+        "image_3": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "small"
+          }
+        },
+        "image_4": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "medium"
+          }
+        },
+        "image_5": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "large"
+          }
         }
       },
       "block_order": [
-        "text_YLPk4p",
-        "button_H9gpTf"
+        "image_1",
+        "image_2",
+        "image_3",
+        "image_4",
+        "image_5"
       ],
-      "name": "t:names.hero",
-      "settings": {
-        "media_type_1": "image",
-        "media_type_2": "image",
-        "stack_media_on_mobile": false,
-        "custom_mobile_media": false,
-        "media_type_1_mobile": "image",
-        "media_type_2_mobile": "image",
-        "open_in_new_tab": false,
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "space-between",
-        "vertical_alignment": "flex-end",
-        "align_baseline": true,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 24,
-        "section_width": "page-width",
-        "section_height": "medium",
-        "section_height_custom": 50,
-        "background_color": "rgba(0,0,0,0)",
-        "toggle_overlay": true,
-        "overlay_color": "#12121266",
-        "overlay_style": "solid",
-        "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
-        "padding-block-start": 100,
-        "padding-block-end": 72
-      }
+      "settings": {}
+    },
+    "services_snapshot": {
+      "type": "services-snapshot",
+      "blocks": {
+        "design": {
+          "type": "_service-link",
+          "settings": {
+            "title": "Graphic design",
+            "text": "Logos, prints and artwork for your brand."
+          }
+        },
+        "screen_printing": {
+          "type": "_service-link",
+          "settings": {
+            "title": "Screen printing",
+            "text": "Bold, lasting prints on tees, totes and more."
+          }
+        },
+        "embroidery": {
+          "type": "_service-link",
+          "settings": {
+            "title": "Embroidery",
+            "text": "Stitched logos and details that feel premium."
+          }
+        }
+      },
+      "block_order": [
+        "design",
+        "screen_printing",
+        "embroidery"
+      ],
+      "settings": {}
+    },
+    "steps": {
+      "type": "steps",
+      "blocks": {
+        "step_1": {
+          "type": "_about-point",
+          "settings": {
+            "title": "Tell me about it",
+            "text": "<p>Send a request with your idea, quantities and timing. Rough is fine.</p>"
+          }
+        },
+        "step_2": {
+          "type": "_about-point",
+          "settings": {
+            "title": "We shape the design",
+            "text": "<p>I sketch, propose and adjust until it feels right, then we lock the details.</p>"
+          }
+        },
+        "step_3": {
+          "type": "_about-point",
+          "settings": {
+            "title": "I make it",
+            "text": "<p>Printed or stitched in my Lisbon studio, checked by hand and ready to wear.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "settings": {}
+    },
+    "brands": {
+      "type": "brands",
+      "blocks": {
+        "brand_1": {
+          "type": "_brand",
+          "settings": {
+            "name": "Brand one"
+          }
+        },
+        "brand_2": {
+          "type": "_brand",
+          "settings": {
+            "name": "Brand two"
+          }
+        },
+        "brand_3": {
+          "type": "_brand",
+          "settings": {
+            "name": "Brand three"
+          }
+        },
+        "brand_4": {
+          "type": "_brand",
+          "settings": {
+            "name": "Brand four"
+          }
+        }
+      },
+      "block_order": [
+        "brand_1",
+        "brand_2",
+        "brand_3",
+        "brand_4"
+      ],
+      "settings": {}
     },
     "product_list_fa6P9H": {
       "type": "product-list",
@@ -276,10 +343,21 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "cta": {
+      "type": "cta",
+      "blocks": {},
+      "block_order": [],
+      "settings": {}
     }
   },
   "order": [
-    "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "statement",
+    "work_collage",
+    "services_snapshot",
+    "steps",
+    "brands",
+    "product_list_fa6P9H",
+    "cta"
   ]
 }
