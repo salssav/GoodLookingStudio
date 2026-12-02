@@ -30,6 +30,8 @@
     "text": "Text"
   },
   "content": {
+    "custom_fonts": "Custom fonts (optional)",
+    "custom_fonts_help": "Using your own font that isn't in Shopify's library? Upload the font file in Content → Files, copy its link and paste it below. It replaces the font picked above. Leave empty to use the font picker.",
     "visible_if_collection_has_more_products": "Visible si la col·lecció té més productes dels que es mostren",
     "advanced": "Avançat",
     "appearance": "Aparença",
@@ -215,6 +217,11 @@
     "work_quickly_to_ship": "<p>Treballarem ràpidament per enviar la comanda al més aviat possible. Quan s'hagi enviat la comanda, rebràs un correu electrònic amb més informació. Els terminis de lliurament varien en funció de la teva ubicació.</p>"
   },
   "info": {
+    "custom_font_url": "Link to a .woff2, .woff, .otf or .ttf file. .woff2 loads fastest.",
+    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
+    "sticker_image": "Optional: use your own sticker artwork instead of the text circle. A PNG with a transparent background works best.",
+    "sticker_animate": "The sticker flips its tilt when hovered. Turned off automatically for visitors who prefer reduced motion.",
+    "sticker_offset_color": "A flat, slightly shifted second colour behind the sticker, like misregistered ink. Make it transparent to remove it.",
     "actions_display_style": "Les icones s'utilitzen sempre a la versió per a mòbils",
     "applies_on_image_only": "Només s'aplica a les imatges",
     "aspect_ratio_adjusted": "Ajustada en alguns dissenys",
@@ -246,6 +253,7 @@
     "show_physical_stores_help": "Mostra també les ubicacions marcades com a aparador físic que tenen el producte en estoc, encara que no ofereixin recollida."
   },
   "names": {
+    "work_sticker": "\"Let's get to work\" sticker",
     "column": "Columna",
     "product_title": "Nom del producte",
     "custom_liquid": "Liquid personalitzat",
@@ -690,6 +698,18 @@
     "below_media": "Sota els elements multimèdia"
   },
   "settings": {
+    "sticker_link": "Link",
+    "sticker_image": "Sticker artwork",
+    "sticker_animate": "Wiggle on hover",
+    "sticker_offset_color": "Off-register ink colour",
+    "custom_heading_font_url": "Heading font file link",
+    "custom_body_font_url": "Body font file link",
+    "sticker_enabled": "Show sticker on every page",
+    "sticker_label": "Text",
+    "sticker_position": "Corner",
+    "sticker_tilt": "Tilt",
+    "sticker_background": "Sticker colour",
+    "sticker_text_color": "Text colour",
     "accordion": "Acordió",
     "account": "Compte",
     "actions_display_style": "Estil del menú",

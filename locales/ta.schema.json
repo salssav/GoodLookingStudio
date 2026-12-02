@@ -30,6 +30,8 @@
     "text": "உரை"
   },
   "content": {
+    "custom_fonts": "Custom fonts (optional)",
+    "custom_fonts_help": "Using your own font that isn't in Shopify's library? Upload the font file in Content → Files, copy its link and paste it below. It replaces the font picked above. Leave empty to use the font picker.",
     "visible_if_collection_has_more_products": "காட்டப்படுவதைவிடத் தொகுப்பில் அதிக தயாரிப்புகள் இருந்தால் புலப்படும்",
     "advanced": "மேம்பட்ட",
     "appearance": "தோற்றம்",
@@ -215,6 +217,11 @@
     "work_quickly_to_ship": "<p>கூடிய விரைவில் உங்கள் ஆர்டரை ஷிப்பிங் செய்ய நாங்கள் துரிதமாகச் செயல்படுவோம். உங்கள் ஆர்டர் ஷிப்பிங் செய்யப்பட்டவுடன், மேலதிகத் தகவல்களுடன் உங்களுக்கு ஒரு மின்னஞ்சல் வரும். டெலிவரி நேரங்கள் உங்கள் இருப்பிடத்தைப் பொறுத்து மாறுபடும்.</p>"
   },
   "info": {
+    "custom_font_url": "Link to a .woff2, .woff, .otf or .ttf file. .woff2 loads fastest.",
+    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
+    "sticker_image": "Optional: use your own sticker artwork instead of the text circle. A PNG with a transparent background works best.",
+    "sticker_animate": "The sticker flips its tilt when hovered. Turned off automatically for visitors who prefer reduced motion.",
+    "sticker_offset_color": "A flat, slightly shifted second colour behind the sticker, like misregistered ink. Make it transparent to remove it.",
     "actions_display_style": "மொபைலில் ஐகான்கள் எப்போதும் பயன்படுத்தப்படும்",
     "applies_on_image_only": "படங்களுக்கு மட்டுமே பொருந்தும்",
     "aspect_ratio_adjusted": "சில தளவமைப்புகளில் சரிசெய்யப்படும்",
@@ -246,6 +253,7 @@
     "show_physical_stores_help": "நேரில் பெறுதல் வசதியை வழங்காவிட்டாலும், தயாரிப்பு சரக்கு இருப்பில் உள்ள, நேரடி ஸ்டோர்ஃபிரண்ட் எனக் குறிக்கப்பட்டுள்ள இடங்களையும் பட்டியலிடவும்."
   },
   "names": {
+    "work_sticker": "\"Let's get to work\" sticker",
     "column": "நெடுவரிசை",
     "product_title": "தயாரிப்புத் தலைப்பு",
     "custom_liquid": "தனிப்பயன் Liquid",
@@ -690,6 +698,18 @@
     "below_media": "மீடியாவுக்குக் கீழே"
   },
   "settings": {
+    "sticker_link": "Link",
+    "sticker_image": "Sticker artwork",
+    "sticker_animate": "Wiggle on hover",
+    "sticker_offset_color": "Off-register ink colour",
+    "custom_heading_font_url": "Heading font file link",
+    "custom_body_font_url": "Body font file link",
+    "sticker_enabled": "Show sticker on every page",
+    "sticker_label": "Text",
+    "sticker_position": "Corner",
+    "sticker_tilt": "Tilt",
+    "sticker_background": "Sticker colour",
+    "sticker_text_color": "Text colour",
     "accordion": "அக்கார்டியன்",
     "account": "கணக்கு",
     "actions_display_style": "மெனு ஸ்டைல்",

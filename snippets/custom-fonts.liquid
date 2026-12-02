@@ -1,0 +1,45 @@
+{% doc %}
+  Loads Tibo's own font files when they aren't in Shopify's font library.
+
+  Reads two global settings (Theme settings → Typography → Custom fonts):
+  `custom_heading_font_url` and `custom_body_font_url`. Each one is a link to a
+  font file uploaded in Shopify admin → Content → Files. When a link is set, it
+  overrides the matching font picker by redefining `--font-heading--family` or
+  `--font-body--family`, so every heading/body style in the theme follows along.
+  When both are empty this snippet outputs nothing.
+
+  Must render after `theme-styles-variables` so these declarations win.
+
+  @example
+  {% render 'custom-fonts' %}
+{% enddoc %}
+
+{%- liquid
+  assign heading_url = settings.custom_heading_font_url | strip
+  assign body_url = settings.custom_body_font_url | strip
+-%}
+
+{%- if heading_url != blank or body_url != blank -%}
+  {% style %}
+    {%- if heading_url != blank -%}
+      {%- render 'custom-font-face', family: 'GLS Custom Heading', url: heading_url -%}
+    {%- endif -%}
+    {%- if body_url != blank -%}
+      {%- render 'custom-font-face', family: 'GLS Custom Body', url: body_url -%}
+    {%- endif -%}
+
+    :root {
+      {%- if heading_url != blank %}
+        --font-heading--family: 'GLS Custom Heading', {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+        /* Custom files are loaded as a single weight/style; don't synthesize from the picker's values. */
+        --font-heading--weight: normal;
+        --font-heading--style: normal;
+      {%- endif %}
+      {%- if body_url != blank %}
+        --font-body--family: 'GLS Custom Body', {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+        --font-body--weight: normal;
+        --font-body--style: normal;
+      {%- endif %}
+    }
+  {% endstyle %}
+{%- endif -%}

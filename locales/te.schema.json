@@ -30,6 +30,8 @@
     "text": "టెక్స్ట్"
   },
   "content": {
+    "custom_fonts": "Custom fonts (optional)",
+    "custom_fonts_help": "Using your own font that isn't in Shopify's library? Upload the font file in Content → Files, copy its link and paste it below. It replaces the font picked above. Leave empty to use the font picker.",
     "visible_if_collection_has_more_products": "చూపిన వాటి కంటే కలెక్షన్‌లో మరిన్ని ఉత్పత్తులు ఉంటే కనిపిస్తుంది",
     "advanced": "అధునాతనం",
     "appearance": "స్వరూపం",
@@ -215,6 +217,11 @@
     "work_quickly_to_ship": "<p>వీలైనంత త్వరగా మీ ఆర్డర్‌ను షిప్ చేయడానికి మేము వేగంగా పని చేస్తాము. మీ ఆర్డర్ షిప్ చేయబడిన తర్వాత, మీరు తదుపరి సమాచారంతో కూడిన ఇమెయిల్‌ను అందుకుంటారు. మీ లొకేషన్‌ను బట్టి డెలివరీ సమయాలు మారుతూ ఉంటాయి.</p>"
   },
   "info": {
+    "custom_font_url": "Link to a .woff2, .woff, .otf or .ttf file. .woff2 loads fastest.",
+    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
+    "sticker_image": "Optional: use your own sticker artwork instead of the text circle. A PNG with a transparent background works best.",
+    "sticker_animate": "The sticker flips its tilt when hovered. Turned off automatically for visitors who prefer reduced motion.",
+    "sticker_offset_color": "A flat, slightly shifted second colour behind the sticker, like misregistered ink. Make it transparent to remove it.",
     "actions_display_style": "మొబైల్‌లో ఎల్లప్పుడూ ఐకాన్‌లు ఉపయోగించబడతాయి",
     "applies_on_image_only": "చిత్రాలకు మాత్రమే వర్తిస్తుంది",
     "aspect_ratio_adjusted": "కొన్ని లేఅవుట్‌లలో అడ్జస్ట్ చేయబడింది",
@@ -246,6 +253,7 @@
     "show_physical_stores_help": "పికప్‌ను అందించనప్పటికీ, ఉత్పత్తి స్టాక్‌లో ఉన్న భౌతిక స్టోర్‌ఫ్రంట్‌గా మార్క్ చేయబడిన లొకేషన్‌లను కూడా జాబితా చేయండి."
   },
   "names": {
+    "work_sticker": "\"Let's get to work\" sticker",
     "column": "నిలువు వరుస",
     "product_title": "ఉత్పత్తి శీర్షిక",
     "custom_liquid": "కస్టమ్ Liquid",
@@ -690,6 +698,18 @@
     "below_media": "మీడియా దిగువన"
   },
   "settings": {
+    "sticker_link": "Link",
+    "sticker_image": "Sticker artwork",
+    "sticker_animate": "Wiggle on hover",
+    "sticker_offset_color": "Off-register ink colour",
+    "custom_heading_font_url": "Heading font file link",
+    "custom_body_font_url": "Body font file link",
+    "sticker_enabled": "Show sticker on every page",
+    "sticker_label": "Text",
+    "sticker_position": "Corner",
+    "sticker_tilt": "Tilt",
+    "sticker_background": "Sticker colour",
+    "sticker_text_color": "Text colour",
     "accordion": "అకార్డియన్",
     "account": "ఖాతా",
     "actions_display_style": "మెనూ స్టైల్",

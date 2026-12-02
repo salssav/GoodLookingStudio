@@ -30,6 +30,8 @@
     "text": "টেক্সট"
   },
   "content": {
+    "custom_fonts": "Custom fonts (optional)",
+    "custom_fonts_help": "Using your own font that isn't in Shopify's library? Upload the font file in Content → Files, copy its link and paste it below. It replaces the font picked above. Leave empty to use the font picker.",
     "visible_if_collection_has_more_products": "প্রদর্শিত পরিমাণের চেয়ে কালেকশনে বেশি পণ্য থাকলে দেখা যাবে",
     "advanced": "অ্যাডভান্সড",
     "appearance": "অ্যাপিয়ারেন্স",
@@ -215,6 +217,11 @@
     "work_quickly_to_ship": "<p>যত তাড়াতাড়ি সম্ভব আপনার অর্ডার শিপ করতে আমরা দ্রুত কাজ করব। আপনার অর্ডার শিপ করা হলে, আপনি আরও বিস্তারিত তথ্য সহ একটি ইমেইল পাবেন। আপনার লোকেশনের ওপর ভিত্তি করে ডেলিভারির সময় ভিন্ন হতে পারে।</p>"
   },
   "info": {
+    "custom_font_url": "Link to a .woff2, .woff, .otf or .ttf file. .woff2 loads fastest.",
+    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
+    "sticker_image": "Optional: use your own sticker artwork instead of the text circle. A PNG with a transparent background works best.",
+    "sticker_animate": "The sticker flips its tilt when hovered. Turned off automatically for visitors who prefer reduced motion.",
+    "sticker_offset_color": "A flat, slightly shifted second colour behind the sticker, like misregistered ink. Make it transparent to remove it.",
     "actions_display_style": "মোবাইলে সবসময় আইকন ব্যবহৃত হয়",
     "applies_on_image_only": "শুধুমাত্র ছবির ক্ষেত্রে প্রযোজ্য",
     "aspect_ratio_adjusted": "কিছু লেআউটে অ্যাডজাস্ট করা হয়েছে",
@@ -246,6 +253,7 @@
     "show_physical_stores_help": "পিকআপ অফার না করলেও, ফিজিক্যাল স্টোরফ্রন্ট হিসেবে চিহ্নিত এবং পণ্যটি স্টকে আছে এমন লোকেশনগুলোও তালিকাভুক্ত করুন।"
   },
   "names": {
+    "work_sticker": "\"Let's get to work\" sticker",
     "column": "কলাম",
     "product_title": "পণ্যের শিরোনাম",
     "custom_liquid": "Custom Liquid",
@@ -690,6 +698,18 @@
     "below_media": "মিডিয়ার নিচে"
   },
   "settings": {
+    "sticker_link": "Link",
+    "sticker_image": "Sticker artwork",
+    "sticker_animate": "Wiggle on hover",
+    "sticker_offset_color": "Off-register ink colour",
+    "custom_heading_font_url": "Heading font file link",
+    "custom_body_font_url": "Body font file link",
+    "sticker_enabled": "Show sticker on every page",
+    "sticker_label": "Text",
+    "sticker_position": "Corner",
+    "sticker_tilt": "Tilt",
+    "sticker_background": "Sticker colour",
+    "sticker_text_color": "Text colour",
     "accordion": "অ্যাকর্ডিয়ন",
     "account": "অ্যাকাউন্ট",
     "actions_display_style": "মেনুর স্টাইল",

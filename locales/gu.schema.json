@@ -30,6 +30,8 @@
     "text": "ટેક્સ્ટ"
   },
   "content": {
+    "custom_fonts": "Custom fonts (optional)",
+    "custom_fonts_help": "Using your own font that isn't in Shopify's library? Upload the font file in Content → Files, copy its link and paste it below. It replaces the font picked above. Leave empty to use the font picker.",
     "visible_if_collection_has_more_products": "જો કલેક્શનમાં બતાવ્યા કરતાં વધુ પ્રોડક્ટ હોય, તો દૃશ્યમાન થાય છે",
     "advanced": "ઍડવાન્સ્ડ",
     "appearance": "દેખાવ",
@@ -215,6 +217,11 @@
     "work_quickly_to_ship": "<p>અમે શક્ય તેટલી વહેલી તકે તમારો ઑર્ડર શિપ કરવા માટે ઝડપથી કામ કરીશું. એકવાર તમારો ઑર્ડર શિપ થઈ જાય, પછી તમને વધુ માહિતી સાથેનો ઇમેઇલ મળશે. ડિલિવરીનો સમય તમારા લોકેશનના આધારે બદલાય છે.</p>"
   },
   "info": {
+    "custom_font_url": "Link to a .woff2, .woff, .otf or .ttf file. .woff2 loads fastest.",
+    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
+    "sticker_image": "Optional: use your own sticker artwork instead of the text circle. A PNG with a transparent background works best.",
+    "sticker_animate": "The sticker flips its tilt when hovered. Turned off automatically for visitors who prefer reduced motion.",
+    "sticker_offset_color": "A flat, slightly shifted second colour behind the sticker, like misregistered ink. Make it transparent to remove it.",
     "actions_display_style": "આઇકનનો હંમેશાં મોબાઇલ પર ઉપયોગ થાય છે",
     "applies_on_image_only": "માત્ર ઇમેજ પર લાગુ પડે છે",
     "aspect_ratio_adjusted": "કેટલાક લેઆઉટમાં ઍડજસ્ટ કરવામાં આવે છે",
@@ -246,6 +253,7 @@
     "show_physical_stores_help": "ફિઝિકલ સ્ટોરફ્રન્ટ તરીકે ચિહ્નિત કરેલા અને પ્રોડક્ટ સ્ટૉકમાં હોય તેવા સ્થાનો પણ સૂચિબદ્ધ કરો, ભલે તેઓ પિકઅપ ઑફર ન કરતા હોય."
   },
   "names": {
+    "work_sticker": "\"Let's get to work\" sticker",
     "column": "કૉલમ",
     "product_title": "પ્રોડક્ટનું શીર્ષક",
     "custom_liquid": "કસ્ટમ Liquid",
@@ -690,6 +698,18 @@
     "below_media": "મીડિયાની નીચે"
   },
   "settings": {
+    "sticker_link": "Link",
+    "sticker_image": "Sticker artwork",
+    "sticker_animate": "Wiggle on hover",
+    "sticker_offset_color": "Off-register ink colour",
+    "custom_heading_font_url": "Heading font file link",
+    "custom_body_font_url": "Body font file link",
+    "sticker_enabled": "Show sticker on every page",
+    "sticker_label": "Text",
+    "sticker_position": "Corner",
+    "sticker_tilt": "Tilt",
+    "sticker_background": "Sticker colour",
+    "sticker_text_color": "Text colour",
     "accordion": "એકોર્ડિયન",
     "account": "એકાઉન્ટ",
     "actions_display_style": "મેનૂની સ્ટાઇલ",

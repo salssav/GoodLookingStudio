@@ -9,6 +9,7 @@
  */
 {
   "names": {
+    "work_sticker": "Autocolante \"Let's get to work\"",
     "404": "404",
     "colors": "Paleta de cores",
     "custom_section": "Secção personalizada",
@@ -171,6 +172,18 @@
     "disclosures": "Divulgações"
   },
   "settings": {
+    "sticker_link": "Link",
+    "sticker_image": "Arte do autocolante",
+    "sticker_animate": "Movimento ao passar o rato",
+    "sticker_offset_color": "Cor da tinta desviada",
+    "custom_heading_font_url": "Link do ficheiro do tipo de letra dos títulos",
+    "custom_body_font_url": "Link do ficheiro do tipo de letra do texto",
+    "sticker_enabled": "Mostrar autocolante em todas as páginas",
+    "sticker_label": "Texto",
+    "sticker_position": "Canto",
+    "sticker_tilt": "Inclinação",
+    "sticker_background": "Cor do autocolante",
+    "sticker_text_color": "Cor do texto",
     "alignment": "Alinhamento",
     "autoplay": "Reprodução automática",
     "background": "Fundo",
@@ -870,6 +883,8 @@
     "direction_top_start": "Superior esquerdo"
   },
   "content": {
+    "custom_fonts": "Tipos de letra personalizados (opcional)",
+    "custom_fonts_help": "Usas um tipo de letra próprio que não está na biblioteca da Shopify? Carrega o ficheiro em Conteúdo → Ficheiros, copia o link e cola-o abaixo. Substitui o tipo de letra escolhido acima. Deixa vazio para usar o seletor.",
     "advanced": "Avançado",
     "background_image": "Imagem de fundo",
     "background_video": "Vídeo de fundo",
@@ -1093,6 +1108,11 @@
     "disclosures": "Divulgações"
   },
   "info": {
+    "custom_font_url": "Link para um ficheiro .woff2, .woff, .otf ou .ttf. O .woff2 carrega mais rápido.",
+    "sticker_link": "Escolhe a página \"Let's get to work\". O autocolante esconde-se nessa página.",
+    "sticker_image": "Opcional: usa a tua própria arte de autocolante em vez do círculo com texto. Um PNG com fundo transparente funciona melhor.",
+    "sticker_animate": "O autocolante inverte a inclinação ao passar o rato. Desativado automaticamente para visitantes que preferem menos movimento.",
+    "sticker_offset_color": "Uma segunda cor plana, ligeiramente desviada atrás do autocolante, como tinta fora de registo. Torna-a transparente para a remover.",
     "video_alt_text": "Descreva o vídeo para utilizadores de tecnologia de apoio",
     "video_autoplay": "Os vídeos serão silenciados por predefinição",
     "video_external": "Utilize um URL do YouTube ou do Vimeo",

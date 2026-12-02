@@ -30,6 +30,8 @@
     "text": "मजकूर"
   },
   "content": {
+    "custom_fonts": "Custom fonts (optional)",
+    "custom_fonts_help": "Using your own font that isn't in Shopify's library? Upload the font file in Content → Files, copy its link and paste it below. It replaces the font picked above. Leave empty to use the font picker.",
     "visible_if_collection_has_more_products": "दर्शवल्यापेक्षा जास्त उत्पादने संग्रहामध्ये असल्यास दृश्यमान",
     "advanced": "प्रगत",
     "appearance": "स्वरूप",
@@ -215,6 +217,11 @@
     "work_quickly_to_ship": "<p>तुमची ऑर्डर लवकरात लवकर शिप करण्यासाठी आम्ही तत्परतेने काम करू. तुमची ऑर्डर शिप झाल्यावर, तुम्हाला पुढील माहितीसह एक ईमेल मिळेल. डिलिव्हरीची वेळ तुमच्या ठिकाणानुसार बदलू शकते.</p>"
   },
   "info": {
+    "custom_font_url": "Link to a .woff2, .woff, .otf or .ttf file. .woff2 loads fastest.",
+    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
+    "sticker_image": "Optional: use your own sticker artwork instead of the text circle. A PNG with a transparent background works best.",
+    "sticker_animate": "The sticker flips its tilt when hovered. Turned off automatically for visitors who prefer reduced motion.",
+    "sticker_offset_color": "A flat, slightly shifted second colour behind the sticker, like misregistered ink. Make it transparent to remove it.",
     "actions_display_style": "मोबाइलवर नेहमी आयकन्स वापरले जातात",
     "applies_on_image_only": "फक्त इमेजेसना लागू होते",
     "aspect_ratio_adjusted": "काही लेआउट्समध्ये ॲडजस्ट केले आहे",
@@ -246,6 +253,7 @@
     "show_physical_stores_help": "जरी तेथे पिकअपची सुविधा नसली, तरीही प्रत्यक्ष स्टोअरफ्रंट म्हणून चिन्हांकित केलेली आणि उत्पादन स्टॉकमध्ये असलेली ठिकाणे देखील सूचीबद्ध करा."
   },
   "names": {
+    "work_sticker": "\"Let's get to work\" sticker",
     "column": "कॉलम",
     "product_title": "उत्पादन शीर्षक",
     "custom_liquid": "कस्टम Liquid",
@@ -690,6 +698,18 @@
     "below_media": "मीडियाच्या खाली"
   },
   "settings": {
+    "sticker_link": "Link",
+    "sticker_image": "Sticker artwork",
+    "sticker_animate": "Wiggle on hover",
+    "sticker_offset_color": "Off-register ink colour",
+    "custom_heading_font_url": "Heading font file link",
+    "custom_body_font_url": "Body font file link",
+    "sticker_enabled": "Show sticker on every page",
+    "sticker_label": "Text",
+    "sticker_position": "Corner",
+    "sticker_tilt": "Tilt",
+    "sticker_background": "Sticker colour",
+    "sticker_text_color": "Text colour",
     "accordion": "अ‍ॅकॉर्डियन",
     "account": "खाते",
     "actions_display_style": "मेनूची स्टाईल",

@@ -9,6 +9,7 @@
  */
 {
   "names": {
+    "work_sticker": "Sticker « Let's get to work »",
     "404": "404",
     "custom_section": "Section personnalisée",
     "icon": "Icône",
@@ -171,6 +172,18 @@
     "disclosures": "Divulgations"
   },
   "settings": {
+    "sticker_link": "Lien",
+    "sticker_image": "Visuel du sticker",
+    "sticker_animate": "Petit mouvement au survol",
+    "sticker_offset_color": "Couleur d'encre décalée",
+    "custom_heading_font_url": "Lien du fichier de police des titres",
+    "custom_body_font_url": "Lien du fichier de police du texte",
+    "sticker_enabled": "Afficher le sticker sur toutes les pages",
+    "sticker_label": "Texte",
+    "sticker_position": "Coin",
+    "sticker_tilt": "Inclinaison",
+    "sticker_background": "Couleur du sticker",
+    "sticker_text_color": "Couleur du texte",
     "autoplay": "Lecture automatique",
     "background": "Arrière-plan",
     "border_radius": "Rayon de la bordure",
@@ -870,6 +883,8 @@
     "input_field": "Champ de saisie"
   },
   "content": {
+    "custom_fonts": "Polices personnalisées (facultatif)",
+    "custom_fonts_help": "Tu utilises ta propre police, absente de la bibliothèque Shopify ? Importe le fichier dans Contenu → Fichiers, copie son lien et colle-le ci-dessous. Il remplace la police choisie plus haut. Laisse vide pour utiliser le sélecteur de police.",
     "background_video": "Vidéo de fond",
     "describe_the_video_for": "Décrivez la vidéo pour les clients utilisant des lecteurs d’écran. [En savoir plus](https://help.shopify.com/manual/online-store/themes/theme-structure/theme-features#video-block)",
     "width_is_automatically_optimized": "La largeur est automatiquement optimisée pour les appareils mobiles.",
@@ -1093,6 +1108,11 @@
     "disclosures": "Divulgations"
   },
   "info": {
+    "custom_font_url": "Lien vers un fichier .woff2, .woff, .otf ou .ttf. Le .woff2 se charge le plus vite.",
+    "sticker_link": "Choisis ta page « Let's get to work ». Le sticker se masque sur cette page.",
+    "sticker_image": "Facultatif : utilise ton propre visuel de sticker à la place du cercle texte. Un PNG à fond transparent fonctionne le mieux.",
+    "sticker_animate": "Le sticker inverse son inclinaison au survol. Désactivé automatiquement pour les visiteurs qui préfèrent réduire les animations.",
+    "sticker_offset_color": "Une deuxième couleur à plat, légèrement décalée derrière le sticker, comme une encre mal repérée. Rends-la transparente pour la retirer.",
     "carousel_layout_on_mobile": "Le carrousel est toujours utilisé sur mobile",
     "video_alt_text": "Décrivez la vidéo pour les utilisateurs de technologies d’assistance",
     "video_autoplay": "Les vidéos seront mises en sourdine par défaut",
