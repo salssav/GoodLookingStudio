@@ -10,18 +10,11 @@
 {%- liquid
   render 'studio-styles'
 
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
-  endif
-
   assign heading_id = 'StepsHeading-' | append: section.id
 -%}
 
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
 <section
-  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section section--page-width studio-section studio-section--regular"
   {% if section.settings.heading != blank %}
     aria-labelledby="{{ heading_id }}"
   {% endif %}
@@ -63,7 +56,10 @@
     }
   ],
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -81,36 +77,6 @@
       "type": "richtext",
       "id": "intro",
       "label": "t:gls.common.intro"
-    },
-    {
-      "type": "header",
-      "content": "t:gls.common.style"
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:gls.common.background_color",
-      "info": "t:gls.common.background_color_info"
-    },
-    {
-      "type": "select",
-      "id": "spacing",
-      "label": "t:gls.common.spacing",
-      "options": [
-        {
-          "value": "compact",
-          "label": "t:gls.common.spacing_compact"
-        },
-        {
-          "value": "regular",
-          "label": "t:gls.common.spacing_regular"
-        },
-        {
-          "value": "roomy",
-          "label": "t:gls.common.spacing_roomy"
-        }
-      ],
-      "default": "regular"
     }
   ],
   "presets": [
@@ -140,7 +106,11 @@
           }
         }
       },
-      "block_order": ["step_1", "step_2", "step_3"]
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3"
+      ]
     }
   ]
 }

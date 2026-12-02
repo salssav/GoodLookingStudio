@@ -173,17 +173,7 @@
   },
   "settings": {
     "sticker_link": "Link",
-    "sticker_image": "Sticker artwork",
-    "sticker_animate": "Wiggle on hover",
-    "sticker_offset_color": "Off-register ink colour",
-    "custom_heading_font_url": "Heading font file link",
-    "custom_body_font_url": "Body font file link",
-    "sticker_enabled": "Show sticker on every page",
     "sticker_label": "Text",
-    "sticker_position": "Corner",
-    "sticker_tilt": "Tilt",
-    "sticker_background": "Sticker colour",
-    "sticker_text_color": "Text colour",
     "alignment": "Zarovnání",
     "autoplay": "Automatické přehrávání",
     "background": "Pozadí",
@@ -883,8 +873,6 @@
     "direction_top_start": "Vlevo nahoře"
   },
   "content": {
-    "custom_fonts": "Custom fonts (optional)",
-    "custom_fonts_help": "Using your own font that isn't in Shopify's library? Upload the font file in Content → Files, copy its link and paste it below. It replaces the font picked above. Leave empty to use the font picker.",
     "advanced": "Pokročilé",
     "background_image": "Obrázek na pozadí",
     "background_video": "Video na pozadí",
@@ -1108,11 +1096,7 @@
     "disclosures": "Prohlášení"
   },
   "info": {
-    "custom_font_url": "Link to a .woff2, .woff, .otf or .ttf file. .woff2 loads fastest.",
     "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
-    "sticker_image": "Optional: use your own sticker artwork instead of the text circle. A PNG with a transparent background works best.",
-    "sticker_animate": "The sticker flips its tilt when hovered. Turned off automatically for visitors who prefer reduced motion.",
-    "sticker_offset_color": "A flat, slightly shifted second colour behind the sticker, like misregistered ink. Make it transparent to remove it.",
     "video_alt_text": "Popište video pro uživatele asistivních technologií",
     "video_autoplay": "Videa budou ve výchozím nastavení ztlumená",
     "video_external": "Použijte URL z YouTube nebo Vimeo",
@@ -1174,13 +1158,6 @@
       "text": "Text",
       "description": "Description",
       "image": "Image",
-      "style": "Style",
-      "background_color": "Background colour",
-      "background_color_info": "Leave empty to use the page background.",
-      "spacing": "Space above and below",
-      "spacing_compact": "Compact",
-      "spacing_regular": "Regular",
-      "spacing_roomy": "Roomy",
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
@@ -1238,8 +1215,6 @@
     },
     "work_collage": {
       "name": "Work collage",
-      "tilt": "Loose, tilted layout",
-      "tilt_info": "Images sit slightly tilted, like prints on a table, and straighten on hover.",
       "button_link_info": "Leave empty to link to the Recent Work page."
     },
     "collage_image": {
@@ -1262,9 +1237,7 @@
       "name": "Steps"
     },
     "brands": {
-      "name": "Brands strip",
-      "monochrome": "Logos in grey",
-      "monochrome_info": "Keeps the strip calm; logos show their colours on hover when linked."
+      "name": "Brands strip"
     },
     "brand": {
       "name": "Brand",
@@ -1277,33 +1250,11 @@
     "cta": {
       "name": "Call to action"
     },
-    "halftone": {
-      "name": "Halftone",
-      "help": "The signature effect: on computers, photos turn into print dots around the mouse. On phones, dots follow your finger and images print themselves in as they scroll into view. Visitors who prefer reduced motion always see the plain photos.",
-      "enabled": "Halftone on images",
-      "dot_size": "Dot size",
-      "shape": "Dot shape",
-      "shape_circle": "Round",
-      "shape_square": "Square",
-      "color_mode": "Colour",
-      "color_mode_full": "Full colour (dots take the photo colours)",
-      "color_mode_ink": "Single ink",
-      "ink_color": "Ink colour",
-      "radius": "Hover size",
-      "radius_info": "How far the dots spread around the mouse or finger.",
-      "reveal": "Print in on scroll",
-      "reveal_info": "Images below the first screen start as big dots and resolve into the photo when they scroll into view.",
-      "reveal_speed": "Print-in duration"
-    },
     "studio_header": {
       "name": "Header",
       "logo": "Logo",
       "logo_info": "Leave empty to show your shop name as text.",
-      "logo_width": "Logo width",
-      "menu": "Menu",
-      "sticky": "Stay at the top when scrolling",
-      "blend": "See-through text",
-      "blend_info": "The text inverts over whatever is underneath, so it stays readable over colourful images."
+      "menu": "Menu"
     },
     "request": {
       "name": "Let's get to work form",

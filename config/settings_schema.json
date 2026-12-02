@@ -117,26 +117,6 @@
       },
       {
         "type": "header",
-        "content": "t:content.custom_fonts"
-      },
-      {
-        "type": "paragraph",
-        "content": "t:content.custom_fonts_help"
-      },
-      {
-        "type": "text",
-        "id": "custom_heading_font_url",
-        "label": "t:settings.custom_heading_font_url",
-        "info": "t:info.custom_font_url"
-      },
-      {
-        "type": "text",
-        "id": "custom_body_font_url",
-        "label": "t:settings.custom_body_font_url",
-        "info": "t:info.custom_font_url"
-      },
-      {
-        "type": "header",
         "content": "t:content.text_presets"
       },
       {
@@ -1121,193 +1101,16 @@
     "name": "t:names.work_sticker",
     "settings": [
       {
-        "type": "checkbox",
-        "id": "sticker_enabled",
-        "label": "t:settings.sticker_enabled",
-        "default": true
-      },
-      {
         "type": "text",
         "id": "sticker_label",
         "label": "t:settings.sticker_label",
-        "default": "Let's get to work",
-        "visible_if": "{{ settings.sticker_enabled }}"
+        "default": "Let's get to work"
       },
       {
         "type": "url",
         "id": "sticker_link",
         "label": "t:settings.sticker_link",
-        "info": "t:info.sticker_link",
-        "visible_if": "{{ settings.sticker_enabled }}"
-      },
-      {
-        "type": "image_picker",
-        "id": "sticker_image",
-        "label": "t:settings.sticker_image",
-        "info": "t:info.sticker_image",
-        "visible_if": "{{ settings.sticker_enabled }}"
-      },
-      {
-        "type": "select",
-        "id": "sticker_position",
-        "label": "t:settings.sticker_position",
-        "options": [
-          {
-            "value": "end",
-            "label": "t:options.bottom_right"
-          },
-          {
-            "value": "start",
-            "label": "t:options.bottom_left"
-          }
-        ],
-        "default": "end",
-        "visible_if": "{{ settings.sticker_enabled }}"
-      },
-      {
-        "type": "range",
-        "id": "sticker_tilt",
-        "label": "t:settings.sticker_tilt",
-        "min": -20,
-        "max": 20,
-        "step": 1,
-        "unit": "°",
-        "default": -8,
-        "visible_if": "{{ settings.sticker_enabled }}"
-      },
-      {
-        "type": "checkbox",
-        "id": "sticker_animate",
-        "label": "t:settings.sticker_animate",
-        "info": "t:info.sticker_animate",
-        "default": true,
-        "visible_if": "{{ settings.sticker_enabled }}"
-      },
-      {
-        "type": "header",
-        "content": "t:content.colors",
-        "visible_if": "{{ settings.sticker_enabled and settings.sticker_image == blank }}"
-      },
-      {
-        "type": "color",
-        "id": "sticker_background",
-        "label": "t:settings.sticker_background",
-        "default": "{{ settings.color_palette.foreground }}",
-        "visible_if": "{{ settings.sticker_enabled and settings.sticker_image == blank }}"
-      },
-      {
-        "type": "color",
-        "id": "sticker_text_color",
-        "label": "t:settings.sticker_text_color",
-        "default": "{{ settings.color_palette.background }}",
-        "visible_if": "{{ settings.sticker_enabled and settings.sticker_image == blank }}"
-      },
-      {
-        "type": "color",
-        "id": "sticker_offset_color",
-        "label": "t:settings.sticker_offset_color",
-        "info": "t:info.sticker_offset_color",
-        "default": "{{ settings.color_palette.color2 }}",
-        "alpha": true,
-        "visible_if": "{{ settings.sticker_enabled and settings.sticker_image == blank }}"
-      }
-    ]
-  },
-  {
-    "name": "t:gls.halftone.name",
-    "settings": [
-      {
-        "type": "paragraph",
-        "content": "t:gls.halftone.help"
-      },
-      {
-        "type": "checkbox",
-        "id": "halftone_enabled",
-        "label": "t:gls.halftone.enabled",
-        "default": true
-      },
-      {
-        "type": "range",
-        "id": "halftone_dot_size",
-        "label": "t:gls.halftone.dot_size",
-        "min": 4,
-        "max": 24,
-        "step": 1,
-        "unit": "px",
-        "default": 9,
-        "visible_if": "{{ settings.halftone_enabled }}"
-      },
-      {
-        "type": "select",
-        "id": "halftone_shape",
-        "label": "t:gls.halftone.shape",
-        "options": [
-          {
-            "value": "circle",
-            "label": "t:gls.halftone.shape_circle"
-          },
-          {
-            "value": "square",
-            "label": "t:gls.halftone.shape_square"
-          }
-        ],
-        "default": "circle",
-        "visible_if": "{{ settings.halftone_enabled }}"
-      },
-      {
-        "type": "select",
-        "id": "halftone_color_mode",
-        "label": "t:gls.halftone.color_mode",
-        "options": [
-          {
-            "value": "full",
-            "label": "t:gls.halftone.color_mode_full"
-          },
-          {
-            "value": "ink",
-            "label": "t:gls.halftone.color_mode_ink"
-          }
-        ],
-        "default": "full",
-        "visible_if": "{{ settings.halftone_enabled }}"
-      },
-      {
-        "type": "color",
-        "id": "halftone_ink_color",
-        "label": "t:gls.halftone.ink_color",
-        "default": "{{ settings.color_palette.foreground }}",
-        "visible_if": "{{ settings.halftone_enabled and settings.halftone_color_mode == 'ink' }}"
-      },
-      {
-        "type": "range",
-        "id": "halftone_radius",
-        "label": "t:gls.halftone.radius",
-        "info": "t:gls.halftone.radius_info",
-        "min": 60,
-        "max": 400,
-        "step": 10,
-        "unit": "px",
-        "default": 160,
-        "visible_if": "{{ settings.halftone_enabled }}"
-      },
-      {
-        "type": "checkbox",
-        "id": "halftone_reveal",
-        "label": "t:gls.halftone.reveal",
-        "info": "t:gls.halftone.reveal_info",
-        "default": true,
-        "visible_if": "{{ settings.halftone_enabled }}"
-      },
-      {
-        "type": "range",
-        "id": "halftone_reveal_speed",
-        "label": "t:gls.halftone.reveal_speed",
-        "min": 0.4,
-        "max": 3,
-        "step": 0.1,
-        "unit": "s",
-        "default": 1.2,
-        "visible_if": "{{ settings.halftone_enabled and settings.halftone_reveal }}"
+        "info": "t:info.sticker_link"
       }
     ]
   },

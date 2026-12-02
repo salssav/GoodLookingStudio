@@ -4,7 +4,7 @@
 Website for **GoodLooking Studio**: Tibo's one-person graphic design and clothing production studio in Lisbon (graphic design, screen printing, embroidery), plus a small merch shop.
 - **Launch date: December 15, 2026.** Prefer simple, solid solutions over ambitious ones that risk the deadline.
 - Built by Valentina (UX/UI + creative coding). This is also her web dev portfolio piece, so the code should be clean, well structured and well commented.
-- Tibo is the designer: he decides fonts, colours, logo and illustrations. Never hard-code those. Expose them as theme settings.
+- Tibo is the designer: he decides fonts, colours, logo and illustrations, but **Valentina implements them in code** (she is providing the typography). Tibo does not get design settings.
 
 ## Hand-off: Tibo must be independent (key requirement)
 After launch Tibo edits the site himself, without Valentina. Build every feature so he can add, remove, reorder and edit it in the theme editor.
@@ -13,6 +13,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - Use clear setting labels and `info` help text written for a designer, not a developer.
 - Sensible defaults and presets, so a newly added section already looks right.
 - Every image setting must look good with **any** image: no fixed crops that break with his photos, and a tidy empty state before images are added.
+- Settings are content-only (see Design principles): no style/design settings in sections, blocks or Theme settings.
 
 ## Stack and setup
 - Shopify Online Store 2.0 theme based on **Horizon 4.5.0** (Liquid, JSON templates, sections, theme blocks in `blocks/`).
@@ -47,7 +48,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - **2D and print-inspired.** No 3D.
 - It must **not feel like a generic Shopify store.**
 - Mobile-first, fast, accessible. Respect `prefers-reduced-motion`.
-- **Everything editable in the theme editor:** texts, images, links, colours, on/off toggles for effects.
+- **The editor is for content only (decided Dec 3, 2026).** Tibo can add, remove, reorder and edit texts, images, links and blocks. No design settings for him: no colours, fonts, spacing, sizes, effect toggles or effect tuning. Design values live in code (CSS / JS constants). Horizon's own Theme settings stay as they are, but don't add new ones.
 
 ## Visual direction
 **In one line:** a print studio's table, not a website template. Bold, colourful work on a calm, simple layout, with playful details that feel hand-made and 2D.
@@ -74,19 +75,18 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 ## Brand assets and content (status: pending from Tibo)
 Fonts, colour palette, logo, illustrations, stickers and all photos/copy are coming from Tibo (expected the week of Dec 2, 2026).
 - **Build structure first, with neutral placeholders**, so dropping in his assets is a settings/editor change, not a code change.
-- Fonts and colours use Horizon's existing settings (Typography font pickers, Colors → colour schemes). Don't duplicate them.
-- If his font isn't in Shopify's font library, use the theme's custom-font setting (font file uploaded to Shopify Files, URL pasted in settings).
+- Fonts: Valentina is providing the typography; add font files to `assets/` and wire them in code (`@font-face` + the theme's font variables). No font settings for Tibo.
 - Placeholder content must be obviously placeholder (e.g. "Project title", Shopify placeholder SVGs), never fake real-looking content.
 
 ## Sitemap
-1. **Home (decided Dec 3, 2026): a full, image-only collage.** No header text, no intro, no titles or captions on the images. The page opens straight on Tibo's work, and halftone is the interaction. Section `work-collage` (images = `_collage-image` blocks, optional links). The draggable "print table" was tried and dropped; the earlier stacked text sections were "super generic".
+1. **Home (decided Dec 3, 2026): an image-only gallery, scattered at random** (like quentinchambry.com / jonathancastro.pe). No header text, no intro, no titles or captions. Random sizes, odd gaps, slight overlaps, new arrangement per visit (`assets/scatter-gallery.js`); loose "misplaced" column on phones / no JS. Halftone is the interaction. Section `work-collage`, blocks `_collage-image` (image + optional link only). The draggable "print table" and the stacked text sections were both rejected.
 2. **Services:** one block per service with examples, what's included, minimums, and a "start a project" button.
 3. **Recent Work:** **one long page** (decided). One section, one block per project (images, client, what was done, technique). Tibo adds/reorders projects as blocks. Individual project pages may come after launch.
 4. **Shop:** simple grid of big product photos; product pages show garment, fit, sizes and technique.
 5. **Let's get to work:** a simple question-and-answer project request form (see Form notes).
 6. **About:** Tibo's story (France → Lisbon), photo, how he works.
 
-**Fixed element:** a "Let's get to work" sticker/button that stays on screen on every page.
+**Fixed element:** a "Let's get to work" sticker on every page (`snippets/work-sticker.liquid`): small, round, yellow, tilted; on hover one side peels up (face clipped + mirrored backside flap, animated `--peel` via `@property`). Editor: text + link only.
 
 ## Signature interaction: HALFTONE (decided)
 Images turn into print-style halftone dots. This is the site's "wow" moment.
@@ -95,7 +95,8 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - **Hover (desktop):** around the cursor, the image turns into halftone dots, like a magnifier showing the print underneath. The dots ease back to the normal image when the cursor leaves.
 - **Reveal (all devices):** when an image scrolls into view, it starts as coarse dots that shrink and fill in until the full photo appears. This is the touch/mobile version.
 - With `prefers-reduced-motion`: show the normal image, with no animation.
-- **Built (Dec 3, 2026):** `assets/halftone.js` (`<halftone-image>`, Canvas 2D) wraps images in `snippets/studio-image.liquid`; settings in Theme settings → Halftone; script loaded once from `layout/theme.liquid`. Touch: dots follow the finger (press + move). Reveal only plays for images that start off-screen.
+- **Built (Dec 3, 2026):** `assets/halftone.js` (`<halftone-image>`, Canvas 2D) wraps images in `snippets/studio-image.liquid`. The look is the `LOOK` constant at the top of halftone.js (no editor settings). Touch: dots follow the finger (press + move). Reveal only plays for images that start off-screen.
+- **TEMP demo photos:** `demo_photos = true` in `snippets/studio-image.liquid` fills empty image slots (that pass `demo_seed`) with picsum.photos test images. **Set it to false before launch.**
 
 **Implementation**
 - A reusable component: one JS file in `assets/` (e.g. `halftone.js`) and one snippet that any image can use (e.g. a `halftone-image` snippet or a theme block). It should work on any image section without special files from Tibo.
@@ -103,7 +104,7 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - Performance: use `IntersectionObserver` so only visible images animate; use `requestAnimationFrame`; scale for `devicePixelRatio`; cap the canvas size; lazy-load the images.
 - Shopify CDN images: set `crossOrigin = "anonymous"` so the canvas can read pixels. If that fails, fall back to the plain image.
 - The plain `<img>` must always be in the HTML (for SEO, accessibility, and a no-JS fallback). The canvas is a visual layer on top.
-- **Theme settings** (global, with optional per-section overrides): on/off, dot size, dot shape (circle/square), ink colour(s) (single ink vs full colour), hover radius, reveal speed.
+- Tunables (in code, not settings): dot size, dot shape (circle/square), full colour vs single ink, hover radius, reveal on/off and speed.
 
 ## Smaller details
 - **Embroidery cursor:** a short trail of stitches that follows the mouse and fades. **Only in the Embroidery service section.** Desktop only; off with reduced motion. Nice-to-have: cut if time is short.

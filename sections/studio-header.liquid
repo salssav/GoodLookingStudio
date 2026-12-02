@@ -6,8 +6,9 @@
 
   - Cart: opens Horizon's existing cart drawer (on:click="#cart-drawer/toggle")
     and reuses Horizon's <cart-icon> + cart-bubble so the count stays live.
-  - "See-through" option blends the text with whatever scrolls underneath
-    (mix-blend-mode), so it reads over Tibo's colourful images.
+  - Sticky, with "see-through" text that blends with whatever scrolls
+    underneath (mix-blend-mode), so it reads over colourful images.
+  Editor: logo and menu only (content); the look lives here.
   @example
   <!-- Header group (sections/header-group.json) -->
 {% endcomment %}
@@ -27,13 +28,13 @@
 ></script>
 
 <header
-  class="studio-nav{% if section.settings.blend %} studio-nav--blend{% endif %}{% if section.settings.sticky %} studio-nav--sticky{% endif %}"
+  class="studio-nav studio-nav--blend studio-nav--sticky"
 >
   <a class="studio-nav__brand" href="{{ routes.root_url }}">
     {%- if section.settings.logo != blank -%}
       {%- liquid
-        assign logo_sizes = section.settings.logo_width | append: 'px'
-        assign logo_style = 'width: ' | append: logo_sizes
+        # Logo height follows the nav text; width comes from the logo's own proportions.
+        assign logo_sizes = '240px'
       -%}
       {{-
         section.settings.logo
@@ -42,8 +43,7 @@
           widths: '150, 300, 450, 600',
           sizes: logo_sizes,
           alt: shop.name,
-          class: 'studio-nav__logo',
-          style: logo_style
+          class: 'studio-nav__logo'
       -}}
     {%- else -%}
       {{- shop.name | escape -}}
@@ -144,7 +144,9 @@
 
   .studio-nav__logo {
     display: block;
-    block-size: auto;
+    block-size: 1.6em;
+    inline-size: auto;
+    max-inline-size: 12rem;
   }
 
   .studio-nav__menu {
@@ -216,7 +218,9 @@
   "tag": "div",
   "class": "studio-header-section",
   "enabled_on": {
-    "groups": ["header"]
+    "groups": [
+      "header"
+    ]
   },
   "settings": [
     {
@@ -226,34 +230,10 @@
       "info": "t:gls.studio_header.logo_info"
     },
     {
-      "type": "range",
-      "id": "logo_width",
-      "label": "t:gls.studio_header.logo_width",
-      "min": 40,
-      "max": 300,
-      "step": 5,
-      "unit": "px",
-      "default": 120,
-      "visible_if": "{{ section.settings.logo != blank }}"
-    },
-    {
       "type": "link_list",
       "id": "menu",
       "label": "t:gls.studio_header.menu",
       "default": "main-menu"
-    },
-    {
-      "type": "checkbox",
-      "id": "sticky",
-      "label": "t:gls.studio_header.sticky",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "blend",
-      "label": "t:gls.studio_header.blend",
-      "info": "t:gls.studio_header.blend_info",
-      "default": true
     }
   ]
 }

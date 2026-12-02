@@ -10,19 +10,12 @@
 {%- liquid
   render 'studio-styles'
 
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
-  endif
-
   assign heading_id = 'CtaHeading-' | append: section.id
   assign button_link = section.settings.button_link | default: settings.sticker_link | default: '/pages/lets-get-to-work'
 -%}
 
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
 <section
-  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section section--page-width studio-section studio-section--regular"
   {% if section.settings.heading != blank %}
     aria-labelledby="{{ heading_id }}"
   {% endif %}
@@ -58,7 +51,9 @@
   "name": "t:gls.cta.name",
   "tag": "div",
   "disabled_on": {
-    "groups": ["header"]
+    "groups": [
+      "header"
+    ]
   },
   "settings": [
     {
@@ -93,36 +88,6 @@
       "id": "button_link",
       "label": "t:gls.common.button_link",
       "info": "t:gls.common.button_link_info"
-    },
-    {
-      "type": "header",
-      "content": "t:gls.common.style"
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:gls.common.background_color",
-      "info": "t:gls.common.background_color_info"
-    },
-    {
-      "type": "select",
-      "id": "spacing",
-      "label": "t:gls.common.spacing",
-      "options": [
-        {
-          "value": "compact",
-          "label": "t:gls.common.spacing_compact"
-        },
-        {
-          "value": "regular",
-          "label": "t:gls.common.spacing_regular"
-        },
-        {
-          "value": "roomy",
-          "label": "t:gls.common.spacing_roomy"
-        }
-      ],
-      "default": "regular"
     }
   ],
   "presets": [
