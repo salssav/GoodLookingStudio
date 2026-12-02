@@ -31,7 +31,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - Small, focused commits with clear messages.
 
 ## Code conventions (established Dec 2, 2026)
-- **Studio sections** (pages: `services`, `recent-work`, `about`, `project-request`; extra, addable anywhere: `work-collage`, `services-snapshot`, `steps`, `brands`, `cta`; home: `print-table`) share: `studio-styles` (CSS owner), `studio-section-header` (label + headline + intro; h1 when first section on a page template, else h2) and `studio-image`.
+- **Studio sections** (pages: `services`, `recent-work`, `about`, `project-request`; home: `work-collage` (image-only); extra, addable anywhere: `services-snapshot`, `steps`, `brands`, `cta`) share: `studio-styles` (CSS owner), `studio-section-header` (label + headline + intro; h1 when first section on a page template, else h2) and `studio-image`.
 - **All studio images go through `snippets/studio-image.liquid`.** The halftone effect gets added there, once.
 - **Translations:** our keys live under a top-level `gls` namespace in every locale file. Editor labels: English + French (Tibo's admin is in French). Storefront strings: EN/FR/PT. Every locale file needs the keys (Theme Check `MatchingTranslations`).
 - **Page handles** the theme expects: `services`, `recent-work`, `about`, `lets-get-to-work` (each page uses the template of the same name). The sticker and service buttons fall back to `/pages/lets-get-to-work`.
@@ -40,6 +40,8 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 
 ## Design principles
 - **Professional but fun and personal.** It's one person, not an agency. Copy is in first person: "Let's talk about your project."
+- **Tibo's name appears only on the About page.** Never in defaults, presets, templates, alt text fallbacks or storefront strings anywhere else.
+- **English is the main storefront language** (store default language set in Shopify admin; theme copy and defaults in English).
 - **Straight to it:** no hero image, intro video or loading screen.
 - **The work carries the vibe.** The layout stays simple so Tibo's colourful work and images stand out.
 - **2D and print-inspired.** No 3D.
@@ -77,7 +79,7 @@ Fonts, colour palette, logo, illustrations, stickers and all photos/copy are com
 - Placeholder content must be obviously placeholder (e.g. "Project title", Shopify placeholder SVGs), never fake real-looking content.
 
 ## Sitemap
-1. **Home (decided Dec 3, 2026): the "print table".** No header text, no intro, no statement line: the page opens straight on a full-screen collage of Tibo's work (prints, tees, photos) plus a few notes/stickers that link to other pages. Desktop: drag items, Shuffle, Tidy up. Phones / no JS: loose tilted collage. Section `print-table` + blocks `_table-item`, `_table-note` + `assets/print-table.js`. Valentina found the earlier stacked-sections home "super generic": keep the home page about the work, not about text sections.
+1. **Home (decided Dec 3, 2026): a full, image-only collage.** No header text, no intro, no titles or captions on the images. The page opens straight on Tibo's work, and halftone is the interaction. Section `work-collage` (images = `_collage-image` blocks, optional links). The draggable "print table" was tried and dropped; the earlier stacked text sections were "super generic".
 2. **Services:** one block per service with examples, what's included, minimums, and a "start a project" button.
 3. **Recent Work:** **one long page** (decided). One section, one block per project (images, client, what was done, technique). Tibo adds/reorders projects as blocks. Individual project pages may come after launch.
 4. **Shop:** simple grid of big product photos; product pages show garment, fit, sizes and technique.
@@ -93,7 +95,7 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - **Hover (desktop):** around the cursor, the image turns into halftone dots, like a magnifier showing the print underneath. The dots ease back to the normal image when the cursor leaves.
 - **Reveal (all devices):** when an image scrolls into view, it starts as coarse dots that shrink and fill in until the full photo appears. This is the touch/mobile version.
 - With `prefers-reduced-motion`: show the normal image, with no animation.
-- **Priority:** build the reveal first. The hover comes second and is the first thing to cut if the deadline gets tight.
+- **Built (Dec 3, 2026):** `assets/halftone.js` (`<halftone-image>`, Canvas 2D) wraps images in `snippets/studio-image.liquid`; settings in Theme settings → Halftone; script loaded once from `layout/theme.liquid`. Touch: dots follow the finger (press + move). Reveal only plays for images that start off-screen.
 
 **Implementation**
 - A reusable component: one JS file in `assets/` (e.g. `halftone.js`) and one snippet that any image can use (e.g. a `halftone-image` snippet or a theme block). It should work on any image section without special files from Tibo.

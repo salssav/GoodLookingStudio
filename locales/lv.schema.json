@@ -1246,8 +1246,6 @@
       "name": "Collage image",
       "size_medium": "Medium",
       "size_wide": "Wide",
-      "title": "Title",
-      "title_info": "Optional, shown under the image (e.g. client or project name).",
       "link": "Link",
       "link_info": "Optional, e.g. the project on your Recent Work page."
     },
@@ -1279,27 +1277,23 @@
     "cta": {
       "name": "Call to action"
     },
-    "print_table": {
-      "name": "Print table",
-      "help": "Your home page: a table covered in your work. On computers visitors can drag things around, shuffle or tidy up; on phones it becomes a loose collage. Add prints and notes as blocks.",
-      "hint": "Small hint next to the buttons",
-      "tape": "Masking tape on prints",
-      "title": "Hidden page title",
-      "title_info": "Not shown, but read by search engines and screen readers. Leave empty to use your shop name."
-    },
-    "table_item": {
-      "name": "Print",
-      "image_info": "Work photos, tees, prints… PNGs with transparent backgrounds look great here too.",
-      "meta": "Details",
-      "meta_info": "E.g. \"Client · Screen printing\". Shown small under the image.",
-      "link_info": "Optional, e.g. the project on your Recent Work page. Dragging never opens the link; a click does."
-    },
-    "table_note": {
-      "name": "Note",
-      "shape_note": "Paper note",
-      "shape_sticker": "Round sticker",
-      "shape_ticket": "Ticket stub",
-      "text_color": "Text colour"
+    "halftone": {
+      "name": "Halftone",
+      "help": "The signature effect: on computers, photos turn into print dots around the mouse. On phones, dots follow your finger and images print themselves in as they scroll into view. Visitors who prefer reduced motion always see the plain photos.",
+      "enabled": "Halftone on images",
+      "dot_size": "Dot size",
+      "shape": "Dot shape",
+      "shape_circle": "Round",
+      "shape_square": "Square",
+      "color_mode": "Colour",
+      "color_mode_full": "Full colour (dots take the photo colours)",
+      "color_mode_ink": "Single ink",
+      "ink_color": "Ink colour",
+      "radius": "Hover size",
+      "radius_info": "How far the dots spread around the mouse or finger.",
+      "reveal": "Print in on scroll",
+      "reveal_info": "Images below the first screen start as big dots and resolve into the photo when they scroll into view.",
+      "reveal_speed": "Print-in duration"
     },
     "studio_header": {
       "name": "Header",

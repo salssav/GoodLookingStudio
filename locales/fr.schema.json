@@ -1246,8 +1246,6 @@
       "name": "Image du collage",
       "size_medium": "Moyenne",
       "size_wide": "Large",
-      "title": "Titre",
-      "title_info": "Facultatif, affiché sous l'image (par ex. nom du client ou du projet).",
       "link": "Lien",
       "link_info": "Facultatif, par ex. le projet sur ta page Projets récents."
     },
@@ -1279,27 +1277,23 @@
     "cta": {
       "name": "Appel à l'action"
     },
-    "print_table": {
-      "name": "Table d'impression",
-      "help": "Ta page d'accueil : une table couverte de ton travail. Sur ordinateur, les visiteurs peuvent déplacer les éléments, mélanger ou ranger ; sur téléphone, ça devient un collage libre. Ajoute des tirages et des notes comme blocs.",
-      "hint": "Petit indice à côté des boutons",
-      "tape": "Ruban adhésif sur les tirages",
-      "title": "Titre de page caché",
-      "title_info": "Pas affiché, mais lu par les moteurs de recherche et les lecteurs d'écran. Laisse vide pour utiliser le nom de ta boutique."
-    },
-    "table_item": {
-      "name": "Tirage",
-      "image_info": "Photos de projets, tees, tirages… Les PNG à fond transparent rendent très bien ici aussi.",
-      "meta": "Détails",
-      "meta_info": "Par ex. « Client · Sérigraphie ». Affiché en petit sous l'image.",
-      "link_info": "Facultatif, par ex. le projet sur ta page Projets récents. Déplacer n'ouvre jamais le lien ; un clic, oui."
-    },
-    "table_note": {
-      "name": "Note",
-      "shape_note": "Note papier",
-      "shape_sticker": "Sticker rond",
-      "shape_ticket": "Ticket",
-      "text_color": "Couleur du texte"
+    "halftone": {
+      "name": "Trame (halftone)",
+      "help": "L'effet signature : sur ordinateur, les photos se transforment en points d'impression autour de la souris. Sur téléphone, les points suivent le doigt et les images s'impriment en apparaissant au défilement. Les visiteurs qui préfèrent réduire les animations voient toujours les photos normales.",
+      "enabled": "Trame sur les images",
+      "dot_size": "Taille des points",
+      "shape": "Forme des points",
+      "shape_circle": "Ronds",
+      "shape_square": "Carrés",
+      "color_mode": "Couleur",
+      "color_mode_full": "Quadri (les points prennent les couleurs de la photo)",
+      "color_mode_ink": "Une seule encre",
+      "ink_color": "Couleur de l'encre",
+      "radius": "Taille au survol",
+      "radius_info": "Jusqu'où les points s'étendent autour de la souris ou du doigt.",
+      "reveal": "S'imprimer au défilement",
+      "reveal_info": "Les images sous le premier écran commencent en gros points et deviennent la photo en apparaissant.",
+      "reveal_speed": "Durée d'impression"
     },
     "studio_header": {
       "name": "En-tête",

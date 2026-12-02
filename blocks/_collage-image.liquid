@@ -1,7 +1,8 @@
 {% doc %}
-  One image in the home page work collage. Tibo picks the image, its size,
-  an optional title and an optional link (e.g. to the project on the Recent
-  Work page). Tilt and offsets come from the collage section's CSS.
+  One image in the collage (the home page). Image only: no title or caption,
+  the work speaks for itself. Optional link (e.g. to the project on the
+  Recent Work page). Size is chosen per image; tilt and offsets come from
+  the collage section's CSS. Halftone comes from studio-image.
 
   Reads its own `block.settings`; takes no render parameters.
 
@@ -21,8 +22,14 @@
       assign image_sizes = '(min-width: 750px) 66vw, 100vw'
   endcase
 
-  # A link needs a name: title, else the image's alt text, else "View project".
+  # A link needs a name: the image's alt text, else "View project".
   assign link_fallback_name = 'gls.collage.view_project' | t
+
+  # First section on the page (the home collage) = above the fold.
+  assign image_loading = 'lazy'
+  if section.index == 1
+    assign image_loading = 'eager'
+  endif
 
   if block.settings.link != blank
     assign item_tag = 'a'
@@ -36,18 +43,18 @@
     class="collage-item__inner"
     {% if block.settings.link != blank %}
       href="{{ block.settings.link }}"
-      {% if block.settings.title == blank %}
-        {%- assign link_name = block.settings.image.alt | default: link_fallback_name -%}
-        aria-label="{{ link_name | escape }}"
-      {% endif %}
+      {%- assign link_name = block.settings.image.alt | default: link_fallback_name -%}
+      aria-label="{{ link_name | escape }}"
     {% endif %}
   >
     <div class="collage-item__media">
-      {%- render 'studio-image', image: block.settings.image, sizes: image_sizes, class: 'collage-item__image' -%}
+      {%- render 'studio-image',
+        image: block.settings.image,
+        sizes: image_sizes,
+        class: 'collage-item__image',
+        loading: image_loading
+      -%}
     </div>
-    {%- if block.settings.title != blank -%}
-      <span class="collage-item__title">{{ block.settings.title | escape }}</span>
-    {%- endif -%}
   </{{ item_tag }}>
 </li>
 
@@ -84,14 +91,6 @@
     aspect-ratio: 3 / 2;
   }
 
-  .collage-item__title {
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  a.collage-item__inner:hover .collage-item__title {
-    text-decoration: underline;
-  }
 
   a.collage-item__inner:focus-visible {
     outline: var(--focus-outline-width) solid currentcolor;
@@ -188,12 +187,6 @@
         }
       ],
       "default": "medium"
-    },
-    {
-      "type": "text",
-      "id": "title",
-      "label": "t:gls.collage_image.title",
-      "info": "t:gls.collage_image.title_info"
     },
     {
       "type": "url",

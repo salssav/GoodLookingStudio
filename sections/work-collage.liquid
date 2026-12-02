@@ -1,10 +1,14 @@
 {% comment %}
   Section contract.
-  A loose collage of work images (`_collage-image` blocks), slightly tilted
-  and offset like prints scattered on a table; each straightens on hover and
-  can link to a project. Ends with a "see all work" button.
+  A loose, image-only collage of work (`_collage-image` blocks), slightly
+  tilted and offset; each straightens on hover and can link to a project.
+  Every image gets the halftone effect through studio-image.
+  This IS the home page: no intro, no text. When it's the first section, a
+  visually hidden h1 (shop name) keeps the page meaningful for search
+  engines and screen readers. Heading, intro and button are optional and
+  empty by default.
   @example
-  <!-- Home page, right after the statement line -->
+  <!-- Home page (index.json), the only section -->
 {% endcomment %}
 
 {%- liquid
@@ -28,6 +32,9 @@
   {% endif %}
 >
   <div class="work-collage{% if section.settings.tilt %} work-collage--tilted{% endif %}">
+    {%- if section.index == 1 and section.settings.heading == blank -%}
+      <h1 class="visually-hidden">{{ shop.name | escape }}</h1>
+    {%- endif -%}
     {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
 
     <ul class="work-collage__grid" role="list">
@@ -81,7 +88,10 @@
     }
   ],
   "disabled_on": {
-    "groups": ["header", "footer"]
+    "groups": [
+      "header",
+      "footer"
+    ]
   },
   "settings": [
     {
@@ -113,8 +123,7 @@
     {
       "type": "text",
       "id": "button_label",
-      "label": "t:gls.common.button_label",
-      "default": "See all my work"
+      "label": "t:gls.common.button_label"
     },
     {
       "type": "url",
@@ -185,11 +194,38 @@
         "image_5": {
           "type": "_collage-image",
           "settings": {
+            "size": "wide"
+          }
+        },
+        "image_6": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "small"
+          }
+        },
+        "image_7": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "medium"
+          }
+        },
+        "image_8": {
+          "type": "_collage-image",
+          "settings": {
             "size": "large"
           }
         }
       },
-      "block_order": ["image_1", "image_2", "image_3", "image_4", "image_5"]
+      "block_order": [
+        "image_1",
+        "image_2",
+        "image_3",
+        "image_4",
+        "image_5",
+        "image_6",
+        "image_7",
+        "image_8"
+      ]
     }
   ]
 }

@@ -9,107 +9,72 @@
  */
 {
   "sections": {
-    "print_table": {
-      "type": "print-table",
+    "collage": {
+      "type": "work-collage",
       "blocks": {
-        "print_1": {
-          "type": "_table-item",
-          "settings": {
-            "size": "large",
-            "title": "Project title",
-            "meta": "Client · Screen printing"
-          }
-        },
-        "note_services": {
-          "type": "_table-note",
-          "settings": {
-            "text": "I do graphic design, screen printing & embroidery →",
-            "link": "shopify://pages/services",
-            "shape": "note"
-          }
-        },
-        "print_2": {
-          "type": "_table-item",
-          "settings": {
-            "size": "medium",
-            "title": "Project title",
-            "meta": "Client · Embroidery"
-          }
-        },
-        "print_3": {
-          "type": "_table-item",
-          "settings": {
-            "size": "small"
-          }
-        },
-        "note_shop": {
-          "type": "_table-note",
-          "settings": {
-            "text": "Merch shop",
-            "link": "shopify://collections/all",
-            "shape": "sticker"
-          }
-        },
-        "print_4": {
-          "type": "_table-item",
-          "settings": {
-            "size": "medium",
-            "title": "Project title",
-            "meta": "Client · Design + print"
-          }
-        },
-        "print_5": {
-          "type": "_table-item",
-          "settings": {
-            "size": "small"
-          }
-        },
-        "note_work": {
-          "type": "_table-note",
-          "settings": {
-            "text": "All my work",
-            "link": "shopify://pages/recent-work",
-            "shape": "ticket"
-          }
-        },
-        "print_6": {
-          "type": "_table-item",
+        "image_1": {
+          "type": "_collage-image",
           "settings": {
             "size": "large"
           }
         },
-        "note_about": {
-          "type": "_table-note",
-          "settings": {
-            "text": "Who's Tibo?",
-            "link": "shopify://pages/about",
-            "shape": "note"
-          }
-        },
-        "print_7": {
-          "type": "_table-item",
+        "image_2": {
+          "type": "_collage-image",
           "settings": {
             "size": "medium"
+          }
+        },
+        "image_3": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "small"
+          }
+        },
+        "image_4": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "medium"
+          }
+        },
+        "image_5": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "wide"
+          }
+        },
+        "image_6": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "small"
+          }
+        },
+        "image_7": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "medium"
+          }
+        },
+        "image_8": {
+          "type": "_collage-image",
+          "settings": {
+            "size": "large"
           }
         }
       },
       "block_order": [
-        "print_1",
-        "note_services",
-        "print_2",
-        "print_3",
-        "note_shop",
-        "print_4",
-        "print_5",
-        "note_work",
-        "print_6",
-        "note_about",
-        "print_7"
+        "image_1",
+        "image_2",
+        "image_3",
+        "image_4",
+        "image_5",
+        "image_6",
+        "image_7",
+        "image_8"
       ],
       "settings": {}
     }
   },
   "order": [
-    "print_table"
+    "collage"
   ]
 }
