@@ -1,0 +1,61 @@
+{
+  "sections": {
+    "main": {
+      "type": "recent-work",
+      "blocks": {
+        "project_1": {
+          "type": "_project",
+          "settings": {},
+          "blocks": {
+            "image_1": {
+              "type": "_project-image",
+              "settings": {
+                "size": "large"
+              }
+            },
+            "image_2": {
+              "type": "_project-image",
+              "settings": {
+                "size": "small"
+              }
+            }
+          },
+          "block_order": [
+            "image_1",
+            "image_2"
+          ]
+        },
+        "project_2": {
+          "type": "_project",
+          "settings": {},
+          "blocks": {
+            "image_1": {
+              "type": "_project-image",
+              "settings": {
+                "size": "medium"
+              }
+            },
+            "image_2": {
+              "type": "_project-image",
+              "settings": {
+                "size": "medium"
+              }
+            }
+          },
+          "block_order": [
+            "image_1",
+            "image_2"
+          ]
+        }
+      },
+      "block_order": [
+        "project_1",
+        "project_2"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

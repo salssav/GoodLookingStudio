@@ -1,0 +1,103 @@
+{
+  "sections": {
+    "main": {
+      "type": "project-request",
+      "blocks": {
+        "heading_project": {
+          "type": "_request-heading",
+          "settings": {
+            "title": "Your project"
+          }
+        },
+        "question_need": {
+          "type": "_request-question",
+          "settings": {
+            "question": "What do you need?",
+            "field_type": "choice",
+            "options": "Graphic design\nScreen printing\nEmbroidery\nDesign + production\nNot sure yet",
+            "required": true
+          }
+        },
+        "question_about": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Tell me about your project",
+            "help": "What is it for, what are we making, any ideas you already have.",
+            "field_type": "long_text",
+            "required": true
+          }
+        },
+        "question_quantity": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Roughly how many pieces?",
+            "field_type": "short_text",
+            "placeholder": "e.g. 50 T-shirts, 20 caps"
+          }
+        },
+        "question_garments": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Who supplies the garments?",
+            "field_type": "choice",
+            "options": "You do\nI'll bring my own\nNot sure yet"
+          }
+        },
+        "heading_details": {
+          "type": "_request-heading",
+          "settings": {
+            "title": "The details"
+          }
+        },
+        "question_files": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Link to your files or references",
+            "help": "WeTransfer, Google Drive, Dropbox, Instagram... anything works.",
+            "field_type": "link",
+            "placeholder": "https://"
+          }
+        },
+        "question_deadline": {
+          "type": "_request-question",
+          "settings": {
+            "question": "When do you need it?",
+            "field_type": "date"
+          }
+        },
+        "question_budget": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Budget range",
+            "field_type": "dropdown",
+            "options": "Under €500\n€500 – €1,500\n€1,500 – €5,000\nOver €5,000\nNo idea yet"
+          }
+        },
+        "question_brand": {
+          "type": "_request-question",
+          "settings": {
+            "question": "Your brand or Instagram",
+            "field_type": "short_text",
+            "placeholder": "@yourbrand"
+          }
+        }
+      },
+      "block_order": [
+        "heading_project",
+        "question_need",
+        "question_about",
+        "question_quantity",
+        "question_garments",
+        "heading_details",
+        "question_files",
+        "question_deadline",
+        "question_budget",
+        "question_brand"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

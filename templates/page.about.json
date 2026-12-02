@@ -1,0 +1,30 @@
+{
+  "sections": {
+    "main": {
+      "type": "about",
+      "blocks": {
+        "point_1": {
+          "type": "_about-point",
+          "settings": {}
+        },
+        "point_2": {
+          "type": "_about-point",
+          "settings": {}
+        },
+        "point_3": {
+          "type": "_about-point",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "point_1",
+        "point_2",
+        "point_3"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

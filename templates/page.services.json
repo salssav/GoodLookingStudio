@@ -1,0 +1,36 @@
+{
+  "sections": {
+    "main": {
+      "type": "services",
+      "blocks": {
+        "service_design": {
+          "type": "_service",
+          "settings": {
+            "title": "Graphic design"
+          }
+        },
+        "service_screen_printing": {
+          "type": "_service",
+          "settings": {
+            "title": "Screen printing"
+          }
+        },
+        "service_embroidery": {
+          "type": "_service",
+          "settings": {
+            "title": "Embroidery"
+          }
+        }
+      },
+      "block_order": [
+        "service_design",
+        "service_screen_printing",
+        "service_embroidery"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
