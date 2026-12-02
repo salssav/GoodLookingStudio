@@ -1,0 +1,166 @@
+{% comment %}
+  Section contract.
+  The home page opener: one big first-person sentence, no hero image.
+  Words Tibo makes bold in the editor get an ink "highlighter" colour.
+  It is the page's h1 when it's the first section on the page.
+  @example
+  <!-- First section of the home page (index.json) -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign text_tag = 'p'
+  if section.index == 1
+    assign text_tag = 'h1'
+  endif
+-%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<section
+  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+>
+  <div
+    class="statement statement--{{ section.settings.size }}"
+    style="--statement-ink: {{ section.settings.highlight_color }};"
+  >
+    {%- if section.settings.label != blank -%}
+      <p class="studio-label">{{ section.settings.label | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.text != blank -%}
+      <{{ text_tag }} class="statement__text">{{ section.settings.text }}</{{ text_tag }}>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .statement {
+    display: grid;
+    gap: var(--gap-lg);
+  }
+
+  .statement__text {
+    margin: 0;
+    max-inline-size: 22ch;
+    font-family: var(--font-h1--family);
+    font-style: var(--font-h1--style);
+    font-weight: var(--font-h1--weight);
+    font-size: clamp(2.25rem, 7vw, 6rem);
+    line-height: 1;
+    letter-spacing: var(--font-h1--letter-spacing);
+    text-transform: var(--font-h1--case);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .statement--huge .statement__text {
+    max-inline-size: 18ch;
+    font-size: clamp(2.75rem, 10vw, 9rem);
+    line-height: 0.92;
+  }
+
+  /* Bold words = highlighter ink laid flat behind the type. */
+  .statement__text strong {
+    padding-inline: 0.08em;
+    background-color: var(--statement-ink);
+    font-weight: inherit;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .statement__text a {
+    color: inherit;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.statement.name",
+  "tag": "div",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "t:gls.statement.text",
+      "info": "t:gls.statement.text_info",
+      "default": "Hi, I'm Tibo. I design and make clothes in Lisbon: <strong>graphic design, screen printing and embroidery</strong>."
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:gls.statement.size",
+      "options": [
+        {
+          "value": "large",
+          "label": "t:gls.project_image.size_large"
+        },
+        {
+          "value": "huge",
+          "label": "t:gls.statement.size_huge"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "t:gls.statement.highlight_color",
+      "alpha": true,
+      "default": "{{ settings.color_palette.color2 }}"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.common.style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:gls.common.background_color",
+      "info": "t:gls.common.background_color_info"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "t:gls.common.spacing",
+      "options": [
+        {
+          "value": "compact",
+          "label": "t:gls.common.spacing_compact"
+        },
+        {
+          "value": "regular",
+          "label": "t:gls.common.spacing_regular"
+        },
+        {
+          "value": "roomy",
+          "label": "t:gls.common.spacing_roomy"
+        }
+      ],
+      "default": "regular"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.statement.name",
+      "category": "t:gls.common.category"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,151 @@
+{% comment %}
+  Section contract.
+  A static strip of brands Tibo has worked with, one `_brand` block each.
+  Shows the logo when uploaded, otherwise the brand name in big type.
+  Deliberately not a carousel.
+  @example
+  <!-- Home page, after "How we work together" -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign heading_id = 'BrandsHeading-' | append: section.id
+-%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<section
+  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="brands{% if section.settings.monochrome %} brands--monochrome{% endif %}">
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
+
+    <ul class="brands__list" role="list">
+      {% content_for 'blocks' %}
+    </ul>
+  </div>
+</section>
+
+{% stylesheet %}
+  .brands__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 6vw, 5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.brands.name",
+  "tag": "div",
+  "blocks": [
+    {
+      "type": "_brand"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label",
+      "default": "Brands I've worked with"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "t:gls.common.intro"
+    },
+    {
+      "type": "checkbox",
+      "id": "monochrome",
+      "label": "t:gls.brands.monochrome",
+      "info": "t:gls.brands.monochrome_info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:gls.common.style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:gls.common.background_color",
+      "info": "t:gls.common.background_color_info"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "t:gls.common.spacing",
+      "options": [
+        {
+          "value": "compact",
+          "label": "t:gls.common.spacing_compact"
+        },
+        {
+          "value": "regular",
+          "label": "t:gls.common.spacing_regular"
+        },
+        {
+          "value": "roomy",
+          "label": "t:gls.common.spacing_roomy"
+        }
+      ],
+      "default": "compact"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.brands.name",
+      "category": "t:gls.common.category",
+      "blocks": {
+        "brand_1": {
+          "type": "_brand",
+          "settings": {
+            "name": "Brand one"
+          }
+        },
+        "brand_2": {
+          "type": "_brand",
+          "settings": {
+            "name": "Brand two"
+          }
+        },
+        "brand_3": {
+          "type": "_brand",
+          "settings": {
+            "name": "Brand three"
+          }
+        },
+        "brand_4": {
+          "type": "_brand",
+          "settings": {
+            "name": "Brand four"
+          }
+        }
+      },
+      "block_order": ["brand_1", "brand_2", "brand_3", "brand_4"]
+    }
+  ]
+}
+{% endschema %}

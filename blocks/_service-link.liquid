@@ -1,0 +1,136 @@
+{% doc %}
+  One row in the home page services snapshot: auto-number, big service
+  name, a short line and an arrow, all one link. With no link set, it points
+  to the matching service on the Services page (/pages/services#<title>),
+  which works when the title matches a service there.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign service_link = block.settings.link
+  if service_link == blank
+    assign service_anchor = block.settings.title | handleize
+    assign service_link = '/pages/services#' | append: service_anchor
+  endif
+-%}
+
+<li class="service-link" {{ block.shopify_attributes }}>
+  <a class="service-link__inner" href="{{ service_link }}">
+    <span class="service-link__number" aria-hidden="true"></span>
+    <span class="service-link__title">{{ block.settings.title | escape }}</span>
+    {%- if block.settings.text != blank -%}
+      <span class="service-link__text">{{ block.settings.text | escape }}</span>
+    {%- endif -%}
+    <span class="service-link__arrow" aria-hidden="true">→</span>
+  </a>
+</li>
+
+{% stylesheet %}
+  .service-link {
+    border-block-start: 2px solid currentcolor;
+    counter-increment: service-link;
+  }
+
+  .service-link__inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'number title arrow'
+      '. text text';
+    gap: var(--gap-2xs) var(--gap-md);
+    align-items: baseline;
+    padding-block: clamp(1rem, 3vw, 2rem);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .service-link__number {
+    grid-area: number;
+  }
+
+  .service-link__number::before {
+    content: counter(service-link, decimal-leading-zero);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .service-link__title {
+    grid-area: title;
+    font-family: var(--font-h2--family);
+    font-style: var(--font-h2--style);
+    font-weight: var(--font-h2--weight);
+    font-size: clamp(1.75rem, 6vw, 4.5rem);
+    line-height: 1;
+    text-transform: var(--font-h2--case);
+    overflow-wrap: break-word;
+  }
+
+  .service-link__text {
+    grid-area: text;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  .service-link__arrow {
+    grid-area: arrow;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    line-height: 1;
+    transition: transform var(--animation-speed-slow) var(--animation-timing-hover);
+  }
+
+  /* Mirror the arrow in right-to-left languages. */
+  :dir(rtl) .service-link__arrow {
+    transform: scaleX(-1);
+  }
+
+  .service-link__inner:focus-visible {
+    outline: var(--focus-outline-width) solid currentcolor;
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .service-link__inner:hover .service-link__arrow {
+      transform: translateX(0.4em);
+    }
+
+    :dir(rtl) .service-link__inner:hover .service-link__arrow {
+      transform: scaleX(-1) translateX(0.4em);
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .service-link__inner {
+      grid-template-columns: 3rem minmax(0, 1.4fr) minmax(0, 1fr) auto;
+      grid-template-areas: 'number title text arrow';
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.service_link.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:gls.common.title",
+      "default": "Service name"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:gls.service_link.text",
+      "default": "One short line about it."
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:gls.service_link.link",
+      "info": "t:gls.service_link.link_info"
+    }
+  ]
+}
+{% endschema %}

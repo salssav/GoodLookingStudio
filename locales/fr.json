@@ -398,6 +398,9 @@
     "project": {
       "work_done": "Ce que j'ai fait",
       "technique": "Technique"
+    },
+    "collage": {
+      "view_project": "Voir le projet"
     }
   }
 }

@@ -1,0 +1,115 @@
+{% doc %}
+  One brand in the brands strip: logo image (optional), name and optional
+  link. Without a logo, the name is shown as type; with a logo, the name
+  becomes the logo's alt text.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  if block.settings.link != blank
+    assign brand_tag = 'a'
+  else
+    assign brand_tag = 'span'
+  endif
+-%}
+
+<li class="brand" {{ block.shopify_attributes }}>
+  <{{ brand_tag }}
+    class="brand__inner"
+    {% if block.settings.link != blank %}
+      href="{{ block.settings.link }}"
+    {% endif %}
+  >
+    {%- if block.settings.logo != blank -%}
+      {{-
+        block.settings.logo
+        | image_url: width: 480
+        | image_tag:
+          widths: '160, 240, 320, 480',
+          sizes: '10rem',
+          alt: block.settings.name,
+          loading: 'lazy',
+          class: 'brand__logo'
+      -}}
+    {%- else -%}
+      <span class="brand__name">{{ block.settings.name | escape }}</span>
+    {%- endif -%}
+  </{{ brand_tag }}>
+</li>
+
+{% stylesheet %}
+  .brand {
+    min-width: 0;
+  }
+
+  .brand__inner {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Logos share one height so different shapes sit on the same line. */
+  .brand__logo {
+    display: block;
+    block-size: clamp(2rem, 5vw, 3.25rem);
+    inline-size: auto;
+    max-inline-size: 10rem;
+    object-fit: contain;
+  }
+
+  .brands--monochrome .brand__logo {
+    filter: grayscale(1);
+    transition: filter var(--animation-speed-slow) var(--animation-easing);
+  }
+
+  .brands--monochrome a.brand__inner:hover .brand__logo {
+    filter: none;
+  }
+
+  .brand__name {
+    font-family: var(--font-heading--family);
+    font-weight: var(--font-heading--weight);
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    line-height: 1;
+    overflow-wrap: break-word;
+  }
+
+  a.brand__inner:hover .brand__name {
+    text-decoration: underline;
+  }
+
+  a.brand__inner:focus-visible {
+    outline: var(--focus-outline-width) solid currentcolor;
+    outline-offset: var(--focus-outline-offset);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.brand.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "name",
+      "label": "t:gls.brand.brand_name",
+      "info": "t:gls.brand.brand_name_info",
+      "default": "Brand name"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:gls.brand.logo",
+      "info": "t:gls.brand.logo_info"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:gls.brand.link"
+    }
+  ]
+}
+{% endschema %}

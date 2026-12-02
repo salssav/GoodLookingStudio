@@ -1332,7 +1332,58 @@
       "points_heading": "\"How I work\" title"
     },
     "about_point": {
-      "name": "How I work point"
+      "name": "Numbered point"
+    },
+    "statement": {
+      "name": "Statement line",
+      "text": "Statement",
+      "text_info": "Make words bold to highlight them with the ink colour.",
+      "size": "Text size",
+      "size_huge": "Huge",
+      "highlight_color": "Highlight ink colour"
+    },
+    "work_collage": {
+      "name": "Work collage",
+      "tilt": "Loose, tilted layout",
+      "tilt_info": "Images sit slightly tilted, like prints on a table, and straighten on hover.",
+      "button_link_info": "Leave empty to link to the Recent Work page."
+    },
+    "collage_image": {
+      "name": "Collage image",
+      "size_medium": "Medium",
+      "size_wide": "Wide",
+      "title": "Title",
+      "title_info": "Optional, shown under the image (e.g. client or project name).",
+      "link": "Link",
+      "link_info": "Optional, e.g. the project on your Recent Work page."
+    },
+    "services_snapshot": {
+      "name": "Services snapshot"
+    },
+    "service_link": {
+      "name": "Service",
+      "text": "Short line",
+      "link": "Link",
+      "link_info": "Leave empty to jump to the service with the same title on the Services page."
+    },
+    "steps": {
+      "name": "Steps"
+    },
+    "brands": {
+      "name": "Brands strip",
+      "monochrome": "Logos in grey",
+      "monochrome_info": "Keeps the strip calm; logos show their colours on hover when linked."
+    },
+    "brand": {
+      "name": "Brand",
+      "brand_name": "Brand name",
+      "brand_name_info": "Shown as text when there is no logo, and used to describe the logo otherwise.",
+      "logo": "Logo",
+      "logo_info": "PNG or SVG with a transparent background works best.",
+      "link": "Link"
+    },
+    "cta": {
+      "name": "Call to action"
     },
     "request": {
       "name": "Let's get to work form",

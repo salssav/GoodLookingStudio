@@ -1234,7 +1234,58 @@
       "points_heading": "Titre « Comment je travaille »"
     },
     "about_point": {
-      "name": "Point « Comment je travaille »"
+      "name": "Point numéroté"
+    },
+    "statement": {
+      "name": "Phrase d'accroche",
+      "text": "Phrase",
+      "text_info": "Mets des mots en gras pour les surligner avec la couleur d'encre.",
+      "size": "Taille du texte",
+      "size_huge": "Énorme",
+      "highlight_color": "Couleur d'encre du surlignage"
+    },
+    "work_collage": {
+      "name": "Collage de projets",
+      "tilt": "Mise en page libre et inclinée",
+      "tilt_info": "Les images sont légèrement inclinées, comme des tirages sur une table, et se redressent au survol.",
+      "button_link_info": "Laisse vide pour renvoyer vers la page Projets récents."
+    },
+    "collage_image": {
+      "name": "Image du collage",
+      "size_medium": "Moyenne",
+      "size_wide": "Large",
+      "title": "Titre",
+      "title_info": "Facultatif, affiché sous l'image (par ex. nom du client ou du projet).",
+      "link": "Lien",
+      "link_info": "Facultatif, par ex. le projet sur ta page Projets récents."
+    },
+    "services_snapshot": {
+      "name": "Aperçu des services"
+    },
+    "service_link": {
+      "name": "Service",
+      "text": "Phrase courte",
+      "link": "Lien",
+      "link_info": "Laisse vide pour aller au service du même titre sur la page Services."
+    },
+    "steps": {
+      "name": "Étapes"
+    },
+    "brands": {
+      "name": "Bande de marques",
+      "monochrome": "Logos en gris",
+      "monochrome_info": "Garde la bande calme ; les logos reprennent leurs couleurs au survol quand ils ont un lien."
+    },
+    "brand": {
+      "name": "Marque",
+      "brand_name": "Nom de la marque",
+      "brand_name_info": "Affiché en texte s'il n'y a pas de logo, sinon utilisé pour décrire le logo.",
+      "logo": "Logo",
+      "logo_info": "Un PNG ou SVG à fond transparent fonctionne le mieux.",
+      "link": "Lien"
+    },
+    "cta": {
+      "name": "Appel à l'action"
     },
     "request": {
       "name": "Formulaire « Let's get to work »",

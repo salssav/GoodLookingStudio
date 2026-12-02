@@ -1,0 +1,147 @@
+{% comment %}
+  Section contract.
+  "How we work together": a numbered row of steps. Reuses the `_about-point`
+  block (title + text, auto-numbered 01, 02, 03) so steps look the same here
+  and on the About page.
+  @example
+  <!-- Home page, after the services snapshot -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+
+  if section.settings.background_color != blank
+    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  endif
+
+  assign heading_id = 'StepsHeading-' | append: section.id
+-%}
+
+<div
+  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+></div>
+<section
+  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  <div class="steps">
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
+
+    <ol class="steps__list" role="list">
+      {% content_for 'blocks' %}
+    </ol>
+  </div>
+</section>
+
+{% stylesheet %}
+  .steps__list {
+    display: grid;
+    gap: var(--gap-xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: about-point;
+  }
+
+  @media screen and (min-width: 750px) {
+    .steps__list {
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      gap: clamp(1.5rem, 4vw, 3rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.steps.name",
+  "tag": "div",
+  "blocks": [
+    {
+      "type": "_about-point"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "How we work together"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "t:gls.common.intro"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.common.style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "t:gls.common.background_color",
+      "info": "t:gls.common.background_color_info"
+    },
+    {
+      "type": "select",
+      "id": "spacing",
+      "label": "t:gls.common.spacing",
+      "options": [
+        {
+          "value": "compact",
+          "label": "t:gls.common.spacing_compact"
+        },
+        {
+          "value": "regular",
+          "label": "t:gls.common.spacing_regular"
+        },
+        {
+          "value": "roomy",
+          "label": "t:gls.common.spacing_roomy"
+        }
+      ],
+      "default": "regular"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.steps.name",
+      "category": "t:gls.common.category",
+      "blocks": {
+        "step_1": {
+          "type": "_about-point",
+          "settings": {
+            "title": "Tell me about it",
+            "text": "<p>Send a request with your idea, quantities and timing. Rough is fine.</p>"
+          }
+        },
+        "step_2": {
+          "type": "_about-point",
+          "settings": {
+            "title": "We shape the design",
+            "text": "<p>I sketch, propose and adjust until it feels right, then we lock the details.</p>"
+          }
+        },
+        "step_3": {
+          "type": "_about-point",
+          "settings": {
+            "title": "I make it",
+            "text": "<p>Printed or stitched in my Lisbon studio, checked by hand and ready to wear.</p>"
+          }
+        }
+      },
+      "block_order": ["step_1", "step_2", "step_3"]
+    }
+  ]
+}
+{% endschema %}

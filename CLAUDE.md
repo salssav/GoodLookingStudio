@@ -31,7 +31,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - Small, focused commits with clear messages.
 
 ## Code conventions (established Dec 2, 2026)
-- **Studio sections** (`services`, `recent-work`, `about`, `project-request`) share: `studio-styles` (CSS owner), `studio-section-header` (label + headline + intro; h1 when first section on a page template, else h2) and `studio-image`.
+- **Studio sections** (pages: `services`, `recent-work`, `about`, `project-request`; home: `statement`, `work-collage`, `services-snapshot`, `steps`, `brands`, `cta`, plus Horizon's `product-list` as the shop teaser) share: `studio-styles` (CSS owner), `studio-section-header` (label + headline + intro; h1 when first section on a page template, else h2) and `studio-image`.
 - **All studio images go through `snippets/studio-image.liquid`.** The halftone effect gets added there, once.
 - **Translations:** our keys live under a top-level `gls` namespace in every locale file. Editor labels: English + French (Tibo's admin is in French). Storefront strings: EN/FR/PT. Every locale file needs the keys (Theme Check `MatchingTranslations`).
 - **Page handles** the theme expects: `services`, `recent-work`, `about`, `lets-get-to-work` (each page uses the template of the same name). The sticker and service buttons fall back to `/pages/lets-get-to-work`.

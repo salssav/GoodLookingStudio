@@ -405,6 +405,9 @@
     "project": {
       "work_done": "What I did",
       "technique": "Technique"
+    },
+    "collage": {
+      "view_project": "View project"
     }
   }
 }
