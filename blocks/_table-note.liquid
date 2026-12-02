@@ -1,0 +1,145 @@
+{% doc %}
+  A note on the home page print table: a few words in a paper note, round
+  sticker or ticket stub, usually linking to another page ("All my work",
+  "Merch shop"). This is how the home page points to the rest of the site
+  without an intro or a menu block. Draggable like the prints.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  if block.settings.link != blank
+    assign note_tag = 'a'
+  else
+    assign note_tag = 'p'
+  endif
+-%}
+
+<div
+  class="table-item table-note table-note--{{ block.settings.shape }}"
+  ref="items[]"
+  style="--note-background: {{ block.settings.background }}; --note-text: {{ block.settings.text_color }};"
+  {{ block.shopify_attributes }}
+>
+  <{{ note_tag }}
+    class="table-note__inner"
+    {% if block.settings.link != blank %}
+      href="{{ block.settings.link }}"
+    {% endif %}
+  >
+    {{- block.settings.text | escape -}}
+  </{{ note_tag }}>
+</div>
+
+{% stylesheet %}
+  .table-note {
+    --w: auto;
+
+    inline-size: auto;
+    max-inline-size: 16rem;
+  }
+
+  .table-note__inner {
+    display: block;
+    margin: 0;
+    padding: 1rem 1.1rem;
+    background-color: var(--note-background);
+    color: var(--note-text);
+    font-family: var(--font-heading--family);
+    font-style: var(--font-heading--style);
+    font-weight: var(--font-heading--weight);
+    font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+    line-height: 1.1;
+    text-decoration: none;
+    overflow-wrap: break-word;
+  }
+
+  a.table-note__inner:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+  }
+
+  a.table-note__inner:focus-visible {
+    outline: var(--focus-outline-width) solid var(--note-text);
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  /* Sticker: round, bold, centered. */
+  .table-note--sticker .table-note__inner {
+    display: grid;
+    place-items: center;
+    inline-size: 8rem;
+    aspect-ratio: 1;
+    padding: 0.75rem;
+    border-radius: 50%;
+    text-align: center;
+  }
+
+  /* Ticket: stub with a dashed tear line and punched notches. */
+  .table-note--ticket .table-note__inner {
+    position: relative;
+    padding-inline-start: 2rem;
+    border-inline-start: 2px dashed var(--note-text);
+    mask: radial-gradient(circle 0.45rem at 0 50%, transparent 98%, #000 100%);
+  }
+
+  @media screen and (min-width: 750px) {
+    .table-note--sticker .table-note__inner {
+      inline-size: 9.5rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.table_note.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:gls.common.text",
+      "default": "A few words →"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:gls.collage_image.link"
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "t:gls.project_image.shape",
+      "options": [
+        {
+          "value": "note",
+          "label": "t:gls.table_note.shape_note"
+        },
+        {
+          "value": "sticker",
+          "label": "t:gls.table_note.shape_sticker"
+        },
+        {
+          "value": "ticket",
+          "label": "t:gls.table_note.shape_ticket"
+        }
+      ],
+      "default": "note"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "t:gls.common.background_color",
+      "default": "{{ settings.color_palette.color2 }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:gls.table_note.text_color",
+      "default": "{{ settings.color_palette.foreground }}"
+    }
+  ]
+}
+{% endschema %}

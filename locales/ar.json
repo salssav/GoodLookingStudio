@@ -422,6 +422,13 @@
     },
     "collage": {
       "view_project": "View project"
+    },
+    "table": {
+      "shuffle": "Shuffle",
+      "tidy": "Tidy up"
+    },
+    "nav": {
+      "main": "Main"
     }
   }
 }

@@ -401,6 +401,13 @@
     },
     "collage": {
       "view_project": "Ver projeto"
+    },
+    "table": {
+      "shuffle": "Baralhar",
+      "tidy": "Arrumar"
+    },
+    "nav": {
+      "main": "Principal"
     }
   }
 }

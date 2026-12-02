@@ -1334,14 +1334,6 @@
     "about_point": {
       "name": "Numbered point"
     },
-    "statement": {
-      "name": "Statement line",
-      "text": "Statement",
-      "text_info": "Make words bold to highlight them with the ink colour.",
-      "size": "Text size",
-      "size_huge": "Huge",
-      "highlight_color": "Highlight ink colour"
-    },
     "work_collage": {
       "name": "Work collage",
       "tilt": "Loose, tilted layout",
@@ -1384,6 +1376,38 @@
     },
     "cta": {
       "name": "Call to action"
+    },
+    "print_table": {
+      "name": "Print table",
+      "help": "Your home page: a table covered in your work. On computers visitors can drag things around, shuffle or tidy up; on phones it becomes a loose collage. Add prints and notes as blocks.",
+      "hint": "Small hint next to the buttons",
+      "tape": "Masking tape on prints",
+      "title": "Hidden page title",
+      "title_info": "Not shown, but read by search engines and screen readers. Leave empty to use your shop name."
+    },
+    "table_item": {
+      "name": "Print",
+      "image_info": "Work photos, tees, prints… PNGs with transparent backgrounds look great here too.",
+      "meta": "Details",
+      "meta_info": "E.g. \"Client · Screen printing\". Shown small under the image.",
+      "link_info": "Optional, e.g. the project on your Recent Work page. Dragging never opens the link; a click does."
+    },
+    "table_note": {
+      "name": "Note",
+      "shape_note": "Paper note",
+      "shape_sticker": "Round sticker",
+      "shape_ticket": "Ticket stub",
+      "text_color": "Text colour"
+    },
+    "studio_header": {
+      "name": "Header",
+      "logo": "Logo",
+      "logo_info": "Leave empty to show your shop name as text.",
+      "logo_width": "Logo width",
+      "menu": "Menu",
+      "sticky": "Stay at the top when scrolling",
+      "blend": "See-through text",
+      "blend_info": "The text inverts over whatever is underneath, so it stays readable over colourful images."
     },
     "request": {
       "name": "Let's get to work form",

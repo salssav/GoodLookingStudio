@@ -1236,14 +1236,6 @@
     "about_point": {
       "name": "Point numéroté"
     },
-    "statement": {
-      "name": "Phrase d'accroche",
-      "text": "Phrase",
-      "text_info": "Mets des mots en gras pour les surligner avec la couleur d'encre.",
-      "size": "Taille du texte",
-      "size_huge": "Énorme",
-      "highlight_color": "Couleur d'encre du surlignage"
-    },
     "work_collage": {
       "name": "Collage de projets",
       "tilt": "Mise en page libre et inclinée",
@@ -1286,6 +1278,38 @@
     },
     "cta": {
       "name": "Appel à l'action"
+    },
+    "print_table": {
+      "name": "Table d'impression",
+      "help": "Ta page d'accueil : une table couverte de ton travail. Sur ordinateur, les visiteurs peuvent déplacer les éléments, mélanger ou ranger ; sur téléphone, ça devient un collage libre. Ajoute des tirages et des notes comme blocs.",
+      "hint": "Petit indice à côté des boutons",
+      "tape": "Ruban adhésif sur les tirages",
+      "title": "Titre de page caché",
+      "title_info": "Pas affiché, mais lu par les moteurs de recherche et les lecteurs d'écran. Laisse vide pour utiliser le nom de ta boutique."
+    },
+    "table_item": {
+      "name": "Tirage",
+      "image_info": "Photos de projets, tees, tirages… Les PNG à fond transparent rendent très bien ici aussi.",
+      "meta": "Détails",
+      "meta_info": "Par ex. « Client · Sérigraphie ». Affiché en petit sous l'image.",
+      "link_info": "Facultatif, par ex. le projet sur ta page Projets récents. Déplacer n'ouvre jamais le lien ; un clic, oui."
+    },
+    "table_note": {
+      "name": "Note",
+      "shape_note": "Note papier",
+      "shape_sticker": "Sticker rond",
+      "shape_ticket": "Ticket",
+      "text_color": "Couleur du texte"
+    },
+    "studio_header": {
+      "name": "En-tête",
+      "logo": "Logo",
+      "logo_info": "Laisse vide pour afficher le nom de ta boutique en texte.",
+      "logo_width": "Largeur du logo",
+      "menu": "Menu",
+      "sticky": "Rester en haut au défilement",
+      "blend": "Texte en transparence",
+      "blend_info": "Le texte s'inverse au-dessus de ce qui passe dessous, pour rester lisible sur les images colorées."
     },
     "request": {
       "name": "Formulaire « Let's get to work »",

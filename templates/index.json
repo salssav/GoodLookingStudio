@@ -9,355 +9,107 @@
  */
 {
   "sections": {
-    "statement": {
-      "type": "statement",
-      "blocks": {},
-      "block_order": [],
-      "settings": {}
-    },
-    "work_collage": {
-      "type": "work-collage",
+    "print_table": {
+      "type": "print-table",
       "blocks": {
-        "image_1": {
-          "type": "_collage-image",
+        "print_1": {
+          "type": "_table-item",
           "settings": {
-            "size": "large"
+            "size": "large",
+            "title": "Project title",
+            "meta": "Client · Screen printing"
           }
         },
-        "image_2": {
-          "type": "_collage-image",
+        "note_services": {
+          "type": "_table-note",
           "settings": {
-            "size": "medium"
+            "text": "I do graphic design, screen printing & embroidery →",
+            "link": "shopify://pages/services",
+            "shape": "note"
           }
         },
-        "image_3": {
-          "type": "_collage-image",
+        "print_2": {
+          "type": "_table-item",
+          "settings": {
+            "size": "medium",
+            "title": "Project title",
+            "meta": "Client · Embroidery"
+          }
+        },
+        "print_3": {
+          "type": "_table-item",
           "settings": {
             "size": "small"
           }
         },
-        "image_4": {
-          "type": "_collage-image",
+        "note_shop": {
+          "type": "_table-note",
           "settings": {
-            "size": "medium"
+            "text": "Merch shop",
+            "link": "shopify://collections/all",
+            "shape": "sticker"
           }
         },
-        "image_5": {
-          "type": "_collage-image",
+        "print_4": {
+          "type": "_table-item",
+          "settings": {
+            "size": "medium",
+            "title": "Project title",
+            "meta": "Client · Design + print"
+          }
+        },
+        "print_5": {
+          "type": "_table-item",
+          "settings": {
+            "size": "small"
+          }
+        },
+        "note_work": {
+          "type": "_table-note",
+          "settings": {
+            "text": "All my work",
+            "link": "shopify://pages/recent-work",
+            "shape": "ticket"
+          }
+        },
+        "print_6": {
+          "type": "_table-item",
           "settings": {
             "size": "large"
           }
-        }
-      },
-      "block_order": [
-        "image_1",
-        "image_2",
-        "image_3",
-        "image_4",
-        "image_5"
-      ],
-      "settings": {}
-    },
-    "services_snapshot": {
-      "type": "services-snapshot",
-      "blocks": {
-        "design": {
-          "type": "_service-link",
+        },
+        "note_about": {
+          "type": "_table-note",
           "settings": {
-            "title": "Graphic design",
-            "text": "Logos, prints and artwork for your brand."
+            "text": "Who's Tibo?",
+            "link": "shopify://pages/about",
+            "shape": "note"
           }
         },
-        "screen_printing": {
-          "type": "_service-link",
+        "print_7": {
+          "type": "_table-item",
           "settings": {
-            "title": "Screen printing",
-            "text": "Bold, lasting prints on tees, totes and more."
-          }
-        },
-        "embroidery": {
-          "type": "_service-link",
-          "settings": {
-            "title": "Embroidery",
-            "text": "Stitched logos and details that feel premium."
+            "size": "medium"
           }
         }
       },
       "block_order": [
-        "design",
-        "screen_printing",
-        "embroidery"
+        "print_1",
+        "note_services",
+        "print_2",
+        "print_3",
+        "note_shop",
+        "print_4",
+        "print_5",
+        "note_work",
+        "print_6",
+        "note_about",
+        "print_7"
       ],
-      "settings": {}
-    },
-    "steps": {
-      "type": "steps",
-      "blocks": {
-        "step_1": {
-          "type": "_about-point",
-          "settings": {
-            "title": "Tell me about it",
-            "text": "<p>Send a request with your idea, quantities and timing. Rough is fine.</p>"
-          }
-        },
-        "step_2": {
-          "type": "_about-point",
-          "settings": {
-            "title": "We shape the design",
-            "text": "<p>I sketch, propose and adjust until it feels right, then we lock the details.</p>"
-          }
-        },
-        "step_3": {
-          "type": "_about-point",
-          "settings": {
-            "title": "I make it",
-            "text": "<p>Printed or stitched in my Lisbon studio, checked by hand and ready to wear.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "step_1",
-        "step_2",
-        "step_3"
-      ],
-      "settings": {}
-    },
-    "brands": {
-      "type": "brands",
-      "blocks": {
-        "brand_1": {
-          "type": "_brand",
-          "settings": {
-            "name": "Brand one"
-          }
-        },
-        "brand_2": {
-          "type": "_brand",
-          "settings": {
-            "name": "Brand two"
-          }
-        },
-        "brand_3": {
-          "type": "_brand",
-          "settings": {
-            "name": "Brand three"
-          }
-        },
-        "brand_4": {
-          "type": "_brand",
-          "settings": {
-            "name": "Brand four"
-          }
-        }
-      },
-      "block_order": [
-        "brand_1",
-        "brand_2",
-        "brand_3",
-        "brand_4"
-      ],
-      "settings": {}
-    },
-    "product_list_fa6P9H": {
-      "type": "product-list",
-      "blocks": {
-        "static-header": {
-          "type": "_product-list-content",
-          "name": "t:names.header",
-          "static": true,
-          "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-end",
-            "align_baseline": true,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_list_text_YFtzcL": {
-              "type": "_product-list-text",
-              "name": "t:names.collection_title",
-              "settings": {
-                "text": "<h3>{{ closest.collection.title }}</h3>",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_list_button_MWeP9V": {
-              "type": "_product-list-button",
-              "name": "t:names.product_list_button",
-              "settings": {
-                "label": "View all",
-                "open_in_new_tab": false,
-                "style_class": "link",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
-          ]
-        },
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
-          "settings": {
-            "product_card_gap": 4,
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_677WP3": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "adapt",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_title_YXxMTj": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_JQzVV4": {
-              "type": "price",
-              "name": "t:names.product_price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
-          ]
-        }
-      },
-      "name": "t:names.product_list",
-      "settings": {
-        "collection": "all",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
-        "section_width": "page-width",
-        "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 48,
-        "padding-block-end": 48
-      }
-    },
-    "cta": {
-      "type": "cta",
-      "blocks": {},
-      "block_order": [],
       "settings": {}
     }
   },
   "order": [
-    "statement",
-    "work_collage",
-    "services_snapshot",
-    "steps",
-    "brands",
-    "product_list_fa6P9H",
-    "cta"
+    "print_table"
   ]
 }

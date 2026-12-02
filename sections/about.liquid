@@ -18,8 +18,10 @@
 
   # The portrait sits near the top of the About page, so don't lazy-load it there.
   assign photo_loading = 'lazy'
+  assign photo_priority = 'auto'
   if section.index == 1
     assign photo_loading = 'eager'
+    assign photo_priority = 'high'
   endif
 
   capture points
@@ -43,7 +45,8 @@
           image: section.settings.image,
           sizes: '(min-width: 750px) 40vw, 100vw',
           class: 'about__image',
-          loading: photo_loading
+          loading: photo_loading,
+          fetchpriority: photo_priority
         -%}
         {%- if section.settings.caption != blank -%}
           <figcaption class="about__caption">{{ section.settings.caption | escape }}</figcaption>

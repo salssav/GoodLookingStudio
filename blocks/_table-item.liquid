@@ -1,0 +1,247 @@
+{% doc %}
+  One print on the home page print table: an image (work photo, tee, print),
+  an optional label underneath ("Project · Client · Technique") and an
+  optional link. On desktop it can be dragged around; a plain click still
+  follows the link.
+
+  Reads its own `block.settings` (and `section.index` to load first-screen
+  images eagerly); takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  case block.settings.size
+    when 'small'
+      assign image_sizes = '(min-width: 750px) 15vw, 45vw'
+    when 'large'
+      assign image_sizes = '(min-width: 750px) 30vw, 90vw'
+    else
+      assign image_sizes = '(min-width: 750px) 22vw, 65vw'
+  endcase
+
+  # The table fills the first screen, so its images are above the fold.
+  assign image_loading = 'lazy'
+  if section.index == 1
+    assign image_loading = 'eager'
+  endif
+
+  if block.settings.link != blank
+    assign print_tag = 'a'
+  else
+    assign print_tag = 'div'
+  endif
+-%}
+
+<div
+  class="table-item table-item--{{ block.settings.size }}"
+  ref="items[]"
+  {{ block.shopify_attributes }}
+>
+  <{{ print_tag }}
+    class="table-item__print"
+    {% if block.settings.link != blank %}
+      href="{{ block.settings.link }}"
+    {% endif %}
+  >
+    <span class="table-item__media">
+      {%- render 'studio-image',
+        image: block.settings.image,
+        sizes: image_sizes,
+        class: 'table-item__image',
+        loading: image_loading
+      -%}
+    </span>
+
+    {%- if block.settings.title != blank or block.settings.meta != blank -%}
+      <span class="table-item__label">
+        {%- if block.settings.title != blank -%}
+          <span class="table-item__title">{{ block.settings.title | escape }}</span>
+        {%- endif -%}
+        {%- if block.settings.meta != blank -%}
+          <span class="table-item__meta">{{ block.settings.meta | escape }}</span>
+        {%- endif -%}
+      </span>
+    {%- endif -%}
+  </{{ print_tag }}>
+</div>
+
+{% stylesheet %}
+  .table-item {
+    --w: 60%;
+    --r: 0deg;
+
+    inline-size: var(--w);
+    max-inline-size: 26rem;
+    min-width: 0;
+    transform: rotate(var(--r));
+    transition: transform var(--animation-speed-slow) var(--animation-timing-hover);
+  }
+
+  /* Phone / no-JS collage: a repeating tilt pattern so it never looks gridded. */
+  .table-item:nth-child(4n + 1) {
+    --r: -2deg;
+  }
+
+  .table-item:nth-child(4n + 2) {
+    --r: 1.5deg;
+  }
+
+  .table-item:nth-child(4n + 3) {
+    --r: -1deg;
+  }
+
+  .table-item:nth-child(4n + 4) {
+    --r: 2.5deg;
+  }
+
+  .table-item--small {
+    --w: 42%;
+  }
+
+  .table-item--large {
+    --w: 88%;
+  }
+
+  .table-item__print {
+    position: relative;
+    display: grid;
+    gap: var(--gap-xs);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .table-item__media {
+    display: block;
+  }
+
+  .table-item__image {
+    block-size: auto;
+    pointer-events: none;
+  }
+
+  .table-item__media .studio-image--placeholder {
+    aspect-ratio: 4 / 5;
+  }
+
+  .table-item--large .studio-image--placeholder {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* A strip of masking tape holding the print down. */
+  .print-table--tape .table-item__print::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -0.6rem;
+    inset-inline-start: 50%;
+    inline-size: clamp(3rem, 30%, 6rem);
+    block-size: 1.25rem;
+    background-color: rgb(var(--color-foreground-rgb) / 0.14);
+    transform: translateX(-50%) rotate(-3deg);
+    pointer-events: none;
+  }
+
+  /* Label like a small printed tag, not a card caption. */
+  .table-item__label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6em;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .table-item__title {
+    font-weight: 700;
+  }
+
+  a.table-item__print:hover .table-item__title {
+    text-decoration: underline;
+  }
+
+  a.table-item__print:focus-visible {
+    outline: var(--focus-outline-width) solid currentcolor;
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .table-item:hover {
+      transform: rotate(var(--r)) translateY(-0.35rem);
+    }
+
+    .table-item.is-lifted {
+      transform: rotate(calc(var(--r) * 0.3)) scale(1.04);
+    }
+  }
+
+  @media screen and (min-width: 750px) {
+    .table-item {
+      --w: clamp(11rem, 19vw, 20rem);
+    }
+
+    .table-item--small {
+      --w: clamp(8rem, 13vw, 14rem);
+    }
+
+    .table-item--large {
+      --w: clamp(15rem, 27vw, 28rem);
+    }
+
+    .table-item {
+      max-inline-size: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.table_item.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:gls.common.image",
+      "info": "t:gls.table_item.image_info"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:gls.project_image.size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:gls.project_image.size_small"
+        },
+        {
+          "value": "medium",
+          "label": "t:gls.collage_image.size_medium"
+        },
+        {
+          "value": "large",
+          "label": "t:gls.project_image.size_large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:gls.common.title"
+    },
+    {
+      "type": "text",
+      "id": "meta",
+      "label": "t:gls.table_item.meta",
+      "info": "t:gls.table_item.meta_info"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:gls.collage_image.link",
+      "info": "t:gls.table_item.link_info"
+    }
+  ]
+}
+{% endschema %}

@@ -401,6 +401,13 @@
     },
     "collage": {
       "view_project": "Voir le projet"
+    },
+    "table": {
+      "shuffle": "Mélanger",
+      "tidy": "Ranger"
+    },
+    "nav": {
+      "main": "Principal"
     }
   }
 }

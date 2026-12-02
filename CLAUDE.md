@@ -31,11 +31,12 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - Small, focused commits with clear messages.
 
 ## Code conventions (established Dec 2, 2026)
-- **Studio sections** (pages: `services`, `recent-work`, `about`, `project-request`; home: `statement`, `work-collage`, `services-snapshot`, `steps`, `brands`, `cta`, plus Horizon's `product-list` as the shop teaser) share: `studio-styles` (CSS owner), `studio-section-header` (label + headline + intro; h1 when first section on a page template, else h2) and `studio-image`.
+- **Studio sections** (pages: `services`, `recent-work`, `about`, `project-request`; extra, addable anywhere: `work-collage`, `services-snapshot`, `steps`, `brands`, `cta`; home: `print-table`) share: `studio-styles` (CSS owner), `studio-section-header` (label + headline + intro; h1 when first section on a page template, else h2) and `studio-image`.
 - **All studio images go through `snippets/studio-image.liquid`.** The halftone effect gets added there, once.
 - **Translations:** our keys live under a top-level `gls` namespace in every locale file. Editor labels: English + French (Tibo's admin is in French). Storefront strings: EN/FR/PT. Every locale file needs the keys (Theme Check `MatchingTranslations`).
 - **Page handles** the theme expects: `services`, `recent-work`, `about`, `lets-get-to-work` (each page uses the template of the same name). The sticker and service buttons fall back to `/pages/lets-get-to-work`.
 - Locale files must stay LF line endings.
+- **Header:** `sections/studio-header.liquid` (one line of text: name/logo, menu, "Cart (n)"; optional see-through blend) replaces Horizon's header and announcement bar in `header-group.json`. It reuses Horizon's `<cart-icon>`/`cart-bubble` and opens the cart drawer via `on:click="#cart-drawer/toggle"`. Never bring back the icon-row Shopify look.
 
 ## Design principles
 - **Professional but fun and personal.** It's one person, not an agency. Copy is in first person: "Let's talk about your project."
@@ -76,7 +77,7 @@ Fonts, colour palette, logo, illustrations, stickers and all photos/copy are com
 - Placeholder content must be obviously placeholder (e.g. "Project title", Shopify placeholder SVGs), never fake real-looking content.
 
 ## Sitemap
-1. **Home:** statement line → work collage → services snapshot (Graphic design / Screen printing / Embroidery) → "how we work together" (3 steps) → brands strip → shop teaser → footer CTA.
+1. **Home (decided Dec 3, 2026): the "print table".** No header text, no intro, no statement line: the page opens straight on a full-screen collage of Tibo's work (prints, tees, photos) plus a few notes/stickers that link to other pages. Desktop: drag items, Shuffle, Tidy up. Phones / no JS: loose tilted collage. Section `print-table` + blocks `_table-item`, `_table-note` + `assets/print-table.js`. Valentina found the earlier stacked-sections home "super generic": keep the home page about the work, not about text sections.
 2. **Services:** one block per service with examples, what's included, minimums, and a "start a project" button.
 3. **Recent Work:** **one long page** (decided). One section, one block per project (images, client, what was done, technique). Tibo adds/reorders projects as blocks. Individual project pages may come after launch.
 4. **Shop:** simple grid of big product photos; product pages show garment, fit, sizes and technique.

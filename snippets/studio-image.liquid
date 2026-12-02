@@ -10,6 +10,7 @@
   @param {string} [class] - Extra class for the <img> or placeholder
   @param {string} [loading] - 'lazy' (default) or 'eager' for above-the-fold images
   @param {string} [placeholder] - Placeholder SVG name (default 'image')
+  @param {string} [fetchpriority] - 'high' only for the single most important image (default 'auto')
 
   @example
   {% render 'studio-image', image: block.settings.image, sizes: '(min-width: 750px) 50vw, 100vw' %}
@@ -22,13 +23,7 @@
 -%}
 
 {%- if image != blank -%}
-  {%- liquid
-    if image_loading == 'eager'
-      assign fetch_priority = 'high'
-    else
-      assign fetch_priority = 'auto'
-    endif
-  -%}
+  {%- assign fetch_priority = fetchpriority | default: 'auto' -%}
   {{-
     image
     | image_url: width: 2400
