@@ -1,80 +1,57 @@
 {% comment %}
   Section contract.
-  A loose, image-only collage of work (`_collage-image` blocks), slightly
-  tilted and offset; each straightens on hover and can link to a project.
-  Every image gets the halftone effect through studio-image.
-  This IS the home page: no intro, no text. When it's the first section, a
-  visually hidden h1 (shop name) keeps the page meaningful for search
-  engines and screen readers. Heading, intro and button are optional and
-  empty by default.
+  The home page: an image-only gallery, scattered at random like the work
+  is thrown across the page. Different sizes, odd gaps, slight overlaps; a
+  new arrangement on every visit (assets/scatter-gallery.js). No text, no
+  intro. Every image gets the halftone effect through studio-image.
+
+  - Desktop + JS: random scatter, re-laid out on resize with the same
+    randomness, so it doesn't jump around while you look.
+  - Phones / no JS: the same images in reading order, with varied widths
+    and offsets so it still feels loose rather than gridded.
+  - Visually hidden h1 (shop name) when it opens the page.
+  Tibo only adds, removes and reorders images (and optional links).
   @example
   <!-- Home page (index.json), the only section -->
 {% endcomment %}
 
-{%- liquid
-  render 'studio-styles'
+<script
+  type="module"
+  src="{{ 'scatter-gallery.js' | asset_url }}"
+></script>
 
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
-  endif
+<scatter-gallery class="scatter-gallery section section--full-width">
+  {%- if section.index == 1 -%}
+    <h1 class="visually-hidden">{{ shop.name | escape }}</h1>
+  {%- endif -%}
 
-  assign heading_id = 'WorkCollageHeading-' | append: section.id
-  assign button_link = section.settings.button_link | default: '/pages/recent-work'
--%}
-
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
-<section
-  class="section section--page-width studio-section studio-section--{{ section.settings.spacing }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-  {% if section.settings.heading != blank %}
-    aria-labelledby="{{ heading_id }}"
-  {% endif %}
->
-  <div class="work-collage{% if section.settings.tilt %} work-collage--tilted{% endif %}">
-    {%- if section.index == 1 and section.settings.heading == blank -%}
-      <h1 class="visually-hidden">{{ shop.name | escape }}</h1>
-    {%- endif -%}
-    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
-
-    <ul class="work-collage__grid" role="list">
-      {% content_for 'blocks' %}
-    </ul>
-
-    {%- if section.settings.button_label != blank -%}
-      <a class="button-secondary work-collage__button" href="{{ button_link }}">
-        {{- section.settings.button_label | escape -}}
-      </a>
-    {%- endif -%}
-  </div>
-</section>
+  <ul class="scatter-gallery__list" role="list" ref="list">
+    {% content_for 'blocks' %}
+  </ul>
+</scatter-gallery>
 
 {% stylesheet %}
-  .work-collage {
-    display: grid;
-    gap: clamp(2rem, 6vw, 4rem);
+  .scatter-gallery {
+    padding-block: clamp(1rem, 4vw, 3rem) clamp(4rem, 10vw, 8rem);
   }
 
-  /* 2 columns on phones, 12 on desktop; each image chooses its span. */
-  .work-collage__grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-lg);
-    align-items: start;
+  .scatter-gallery__list {
     margin: 0;
-    padding: 0;
+    padding: 0 var(--page-margin, 1rem);
     list-style: none;
   }
 
-  .work-collage__button {
-    justify-self: start;
+  /* ---- Phones / no JS: a loose column with "misplaced" widths and offsets ---- */
+  .scatter-gallery__list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 6vw, 3rem);
   }
 
-  @media screen and (min-width: 750px) {
-    .work-collage__grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: clamp(1.5rem, 3vw, 3rem);
-    }
+  /* ---- Desktop + JS: free scatter (positions set by scatter-gallery.js) ---- */
+  .scatter-gallery[data-scattered] .scatter-gallery__list {
+    position: relative;
+    display: block;
   }
 {% endstylesheet %}
 
@@ -88,133 +65,25 @@
     }
   ],
   "disabled_on": {
-    "groups": [
-      "header",
-      "footer"
-    ]
+    "groups": ["header", "footer"]
   },
-  "settings": [
-    {
-      "type": "text",
-      "id": "label",
-      "label": "t:gls.common.label"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "t:gls.common.heading"
-    },
-    {
-      "type": "richtext",
-      "id": "intro",
-      "label": "t:gls.common.intro"
-    },
-    {
-      "type": "checkbox",
-      "id": "tilt",
-      "label": "t:gls.work_collage.tilt",
-      "info": "t:gls.work_collage.tilt_info",
-      "default": true
-    },
-    {
-      "type": "header",
-      "content": "t:gls.common.button"
-    },
-    {
-      "type": "text",
-      "id": "button_label",
-      "label": "t:gls.common.button_label"
-    },
-    {
-      "type": "url",
-      "id": "button_link",
-      "label": "t:gls.common.button_link",
-      "info": "t:gls.work_collage.button_link_info"
-    },
-    {
-      "type": "header",
-      "content": "t:gls.common.style"
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:gls.common.background_color",
-      "info": "t:gls.common.background_color_info"
-    },
-    {
-      "type": "select",
-      "id": "spacing",
-      "label": "t:gls.common.spacing",
-      "options": [
-        {
-          "value": "compact",
-          "label": "t:gls.common.spacing_compact"
-        },
-        {
-          "value": "regular",
-          "label": "t:gls.common.spacing_regular"
-        },
-        {
-          "value": "roomy",
-          "label": "t:gls.common.spacing_roomy"
-        }
-      ],
-      "default": "regular"
-    }
-  ],
   "presets": [
     {
       "name": "t:gls.work_collage.name",
       "category": "t:gls.common.category",
       "blocks": {
-        "image_1": {
-          "type": "_collage-image",
-          "settings": {
-            "size": "large"
-          }
-        },
-        "image_2": {
-          "type": "_collage-image",
-          "settings": {
-            "size": "medium"
-          }
-        },
-        "image_3": {
-          "type": "_collage-image",
-          "settings": {
-            "size": "small"
-          }
-        },
-        "image_4": {
-          "type": "_collage-image",
-          "settings": {
-            "size": "medium"
-          }
-        },
-        "image_5": {
-          "type": "_collage-image",
-          "settings": {
-            "size": "wide"
-          }
-        },
-        "image_6": {
-          "type": "_collage-image",
-          "settings": {
-            "size": "small"
-          }
-        },
-        "image_7": {
-          "type": "_collage-image",
-          "settings": {
-            "size": "medium"
-          }
-        },
-        "image_8": {
-          "type": "_collage-image",
-          "settings": {
-            "size": "large"
-          }
-        }
+        "image_1": { "type": "_collage-image" },
+        "image_2": { "type": "_collage-image" },
+        "image_3": { "type": "_collage-image" },
+        "image_4": { "type": "_collage-image" },
+        "image_5": { "type": "_collage-image" },
+        "image_6": { "type": "_collage-image" },
+        "image_7": { "type": "_collage-image" },
+        "image_8": { "type": "_collage-image" },
+        "image_9": { "type": "_collage-image" },
+        "image_10": { "type": "_collage-image" },
+        "image_11": { "type": "_collage-image" },
+        "image_12": { "type": "_collage-image" }
       },
       "block_order": [
         "image_1",
@@ -224,7 +93,11 @@
         "image_5",
         "image_6",
         "image_7",
-        "image_8"
+        "image_8",
+        "image_9",
+        "image_10",
+        "image_11",
+        "image_12"
       ]
     }
   ]

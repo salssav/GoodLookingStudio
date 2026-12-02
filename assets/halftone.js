@@ -18,9 +18,20 @@
  * cell's average colour in a single getImageData call. Each cell then becomes
  * a dot whose size follows its darkness.
  *
- * Settings arrive as data attributes from snippets/studio-image.liquid
- * (Theme settings → Halftone).
+ * The look is fixed here in LOOK (design decision, not an editor setting).
+ * Any data attribute on an element (data-dot, data-shape, data-mode,
+ * data-radius, data-reveal, data-speed) overrides it for that one image.
  */
+
+/** The halftone look. Change it here; it applies to every image on the site. */
+const LOOK = {
+  dotSize: 9, // px between dot centres
+  shape: 'circle', // 'circle' | 'square'
+  mode: 'full', // 'full' = dots take the photo's colours, 'ink' = one ink colour (--halftone-ink)
+  radius: 160, // px the dots spread around the pointer
+  reveal: true, // images below the first screen print in from coarse dots
+  revealSeconds: 1.2,
+};
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -130,23 +141,27 @@ class HalftoneImage extends HTMLElement {
   // ---------------------------------------------------------------------------
 
   get #dotSize() {
-    return Math.max(3, Number(this.dataset.dot) || 8);
+    return Math.max(3, Number(this.dataset.dot) || LOOK.dotSize);
   }
 
   get #radius() {
-    return Math.max(30, Number(this.dataset.radius) || 140);
+    return Math.max(30, Number(this.dataset.radius) || LOOK.radius);
   }
 
   get #revealDuration() {
-    return Math.max(200, (Number(this.dataset.speed) || 1.2) * 1000);
+    return Math.max(200, (Number(this.dataset.speed) || LOOK.revealSeconds) * 1000);
   }
 
   get #squareDots() {
-    return this.dataset.shape === 'square';
+    return (this.dataset.shape ?? LOOK.shape) === 'square';
   }
 
   get #singleInk() {
-    return this.dataset.mode === 'ink';
+    return (this.dataset.mode ?? LOOK.mode) === 'ink';
+  }
+
+  get #revealEnabled() {
+    return this.dataset.reveal ? this.dataset.reveal === 'true' : LOOK.reveal;
   }
 
   // ---------------------------------------------------------------------------
@@ -320,8 +335,7 @@ class HalftoneImage extends HTMLElement {
         this.#firstIntersection = false;
         // Already on screen when the page loaded: never flash it back into dots.
         // Off screen: cover it with dots now and reveal it when it arrives.
-        const revealEnabled = this.dataset.reveal === 'true';
-        this.#reveal.state = !entry.isIntersecting && revealEnabled ? 'covered' : 'none';
+        this.#reveal.state = !entry.isIntersecting && this.#revealEnabled ? 'covered' : 'none';
         if (this.#reveal.state === 'covered' && this.#ready) this.#draw();
         continue;
       }

@@ -1,11 +1,17 @@
 {% doc %}
-  Renders one image for the GoodLooking sections (home collage, services,
-  projects, about), or a neutral placeholder when none is picked yet.
+  Renders one image for the GoodLooking sections (home gallery, services,
+  projects, about), or a placeholder when none is picked yet.
 
-  This is the single hook for the HALFTONE effect: when it's on (Theme
-  settings → Halftone), the <img> is wrapped in <halftone-image>, which adds a
-  canvas layer on top (assets/halftone.js). The plain <img> always stays in
-  the HTML for SEO, accessibility and the no-JS fallback.
+  This is the single hook for the HALFTONE effect: the <img> is wrapped in
+  <halftone-image>, which adds a canvas layer on top (assets/halftone.js).
+  The plain <img> always stays in the HTML for SEO, accessibility and the
+  no-JS fallback. The effect's look (dot size, shape, colour, radius,
+  reveal) is set in halftone.js, not in the editor.
+
+  TEMP DEMO PHOTOS: while `demo_photos` below is true, empty slots that pass
+  a `demo_seed` show a random test photo (picsum.photos, CORS-enabled) so the
+  layout and halftone can be tried before Tibo's images arrive.
+  Set `demo_photos` to false before launch.
 
   @param {object} image - Image object from an image_picker setting (may be blank)
   @param {string} sizes - `sizes` attribute matching the rendered layout
@@ -14,47 +20,62 @@
   @param {string} [placeholder] - Placeholder SVG name (default 'image')
   @param {string} [fetchpriority] - 'high' only for the single most important image (default 'auto')
   @param {boolean} [halftone] - Set to false to opt one image out of the effect (default true)
+  @param {string} [demo_seed] - Stable id (e.g. block.id) that picks a TEMP demo photo for an empty slot
+  @param {number} [demo_shape] - 0 portrait, 1 square, 2 landscape (TEMP demo photos only)
 
   @example
   {% render 'studio-image', image: block.settings.image, sizes: '(min-width: 750px) 50vw, 100vw' %}
 {% enddoc %}
 
 {%- liquid
+  # TEMP: switch off before launch (see doc above).
+  assign demo_photos = true
+
   assign image_class = 'studio-image ' | append: class | strip
   assign image_loading = loading | default: 'lazy'
   assign placeholder_name = placeholder | default: 'image'
+  assign fetch_priority = fetchpriority | default: 'auto'
 
-  assign use_halftone = settings.halftone_enabled
+  assign use_halftone = true
   if halftone == false
     assign use_halftone = false
   endif
--%}
 
-{%- if image != blank -%}
-  {%- liquid
-    assign fetch_priority = fetchpriority | default: 'auto'
+  assign image_markup = ''
+  assign sample_src = ''
 
+  if image != blank
     capture image_markup
       echo image | image_url: width: 2400 | image_tag: widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400', sizes: sizes, loading: image_loading, fetchpriority: fetch_priority, class: image_class
     endcapture
-  -%}
+    assign sample_src = image | image_url: width: 400
+  elsif demo_photos and demo_seed != blank
+    case demo_shape
+      when 1
+        assign demo_width = 1000
+        assign demo_height = 1000
+      when 2
+        assign demo_width = 1200
+        assign demo_height = 800
+      else
+        assign demo_width = 900
+        assign demo_height = 1125
+    endcase
+    assign demo_base = 'https://picsum.photos/seed/gls-' | append: demo_seed | append: '/'
+    assign demo_src = demo_base | append: demo_width | append: '/' | append: demo_height
+    assign sample_width = demo_width | divided_by: 3
+    assign sample_height = demo_height | divided_by: 3
+    assign sample_src = demo_base | append: sample_width | append: '/' | append: sample_height
+    capture image_markup
+      echo '<img src="' | append: demo_src | append: '" width="' | append: demo_width | append: '" height="' | append: demo_height | append: '" alt="" loading="' | append: image_loading | append: '" class="' | append: image_class | append: '">'
+    endcapture
+  endif
+-%}
 
+{%- if image_markup != blank -%}
   {%- if use_halftone -%}
-    {%- comment -%}
-      data-sample-src: a small copy the canvas reads pixels from (Shopify's CDN allows
-      CORS). data-reveal: dots-to-photo on scroll, the touch-friendly version.
-    {%- endcomment -%}
-    <halftone-image
-      class="halftone"
-      data-sample-src="{{ image | image_url: width: 400 }}"
-      data-dot="{{ settings.halftone_dot_size }}"
-      data-shape="{{ settings.halftone_shape }}"
-      data-mode="{{ settings.halftone_color_mode }}"
-      data-radius="{{ settings.halftone_radius }}"
-      data-reveal="{{ settings.halftone_reveal }}"
-      data-speed="{{ settings.halftone_reveal_speed }}"
-      style="--halftone-ink: {{ settings.halftone_ink_color }};"
-    >
+    {%- comment -%} data-sample-src: a small copy the canvas reads pixels from. {%- endcomment -%}
+    <halftone-image class="halftone" data-sample-src="{{ sample_src }}">
       {{- image_markup -}}
     </halftone-image>
   {%- else -%}

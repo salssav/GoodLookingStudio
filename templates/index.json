@@ -14,51 +14,51 @@
       "blocks": {
         "image_1": {
           "type": "_collage-image",
-          "settings": {
-            "size": "large"
-          }
+          "settings": {}
         },
         "image_2": {
           "type": "_collage-image",
-          "settings": {
-            "size": "medium"
-          }
+          "settings": {}
         },
         "image_3": {
           "type": "_collage-image",
-          "settings": {
-            "size": "small"
-          }
+          "settings": {}
         },
         "image_4": {
           "type": "_collage-image",
-          "settings": {
-            "size": "medium"
-          }
+          "settings": {}
         },
         "image_5": {
           "type": "_collage-image",
-          "settings": {
-            "size": "wide"
-          }
+          "settings": {}
         },
         "image_6": {
           "type": "_collage-image",
-          "settings": {
-            "size": "small"
-          }
+          "settings": {}
         },
         "image_7": {
           "type": "_collage-image",
-          "settings": {
-            "size": "medium"
-          }
+          "settings": {}
         },
         "image_8": {
           "type": "_collage-image",
-          "settings": {
-            "size": "large"
-          }
+          "settings": {}
+        },
+        "image_9": {
+          "type": "_collage-image",
+          "settings": {}
+        },
+        "image_10": {
+          "type": "_collage-image",
+          "settings": {}
+        },
+        "image_11": {
+          "type": "_collage-image",
+          "settings": {}
+        },
+        "image_12": {
+          "type": "_collage-image",
+          "settings": {}
         }
       },
       "block_order": [
@@ -69,7 +69,11 @@
         "image_5",
         "image_6",
         "image_7",
-        "image_8"
+        "image_8",
+        "image_9",
+        "image_10",
+        "image_11",
+        "image_12"
       ],
       "settings": {}
     }

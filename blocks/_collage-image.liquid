@@ -1,35 +1,27 @@
 {% doc %}
-  One image in the collage (the home page). Image only: no title or caption,
-  the work speaks for itself. Optional link (e.g. to the project on the
-  Recent Work page). Size is chosen per image; tilt and offsets come from
-  the collage section's CSS. Halftone comes from studio-image.
+  One image in the home gallery. Image only: no title or caption. Optional
+  link (e.g. to the project on the Recent Work page). Where it lands and how
+  big it is are random (scatter-gallery.js); halftone comes from studio-image.
 
-  Reads its own `block.settings`; takes no render parameters.
+  Reads its own `block.settings` (and `section.index` to load first-screen
+  images eagerly); takes no render parameters.
 
   @example
   {% content_for 'blocks' %}
 {% enddoc %}
 
 {%- liquid
-  case block.settings.size
-    when 'small'
-      assign image_sizes = '(min-width: 750px) 25vw, 50vw'
-    when 'medium'
-      assign image_sizes = '(min-width: 750px) 33vw, 50vw'
-    when 'large'
-      assign image_sizes = '(min-width: 750px) 50vw, 100vw'
-    else
-      assign image_sizes = '(min-width: 750px) 66vw, 100vw'
-  endcase
-
   # A link needs a name: the image's alt text, else "View project".
   assign link_fallback_name = 'gls.collage.view_project' | t
 
-  # First section on the page (the home collage) = above the fold.
+  # The gallery opens the home page, so its images are above the fold.
   assign image_loading = 'lazy'
   if section.index == 1
     assign image_loading = 'eager'
   endif
+
+  # TEMP demo photos: give empty slots varied shapes (portrait / square / landscape).
+  assign demo_shape = block.id | slice: -1 | plus: 0 | modulo: 3
 
   if block.settings.link != blank
     assign item_tag = 'a'
@@ -38,120 +30,86 @@
   endif
 -%}
 
-<li class="collage-item collage-item--{{ block.settings.size }}" {{ block.shopify_attributes }}>
+<li class="gallery-item" ref="items[]" {{ block.shopify_attributes }}>
   <{{ item_tag }}
-    class="collage-item__inner"
+    class="gallery-item__inner"
     {% if block.settings.link != blank %}
       href="{{ block.settings.link }}"
       {%- assign link_name = block.settings.image.alt | default: link_fallback_name -%}
       aria-label="{{ link_name | escape }}"
     {% endif %}
   >
-    <div class="collage-item__media">
-      {%- render 'studio-image',
-        image: block.settings.image,
-        sizes: image_sizes,
-        class: 'collage-item__image',
-        loading: image_loading
-      -%}
-    </div>
+    {%- render 'studio-image',
+      image: block.settings.image,
+      sizes: '(min-width: 750px) 30vw, 85vw',
+      class: 'gallery-item__image',
+      loading: image_loading,
+      demo_seed: block.id,
+      demo_shape: demo_shape
+    -%}
   </{{ item_tag }}>
 </li>
 
 {% stylesheet %}
-  .collage-item {
-    grid-column: span 1;
+  .gallery-item {
     min-width: 0;
+    inline-size: 70%;
   }
 
-  .collage-item--large,
-  .collage-item--wide {
-    grid-column: span 2;
+  /* Phones / no JS: a repeating pattern of widths and sides, so the column looks misplaced. */
+  .gallery-item:nth-child(5n + 1) {
+    inline-size: 78%;
   }
 
-  .collage-item__inner {
-    display: grid;
-    gap: var(--gap-xs);
+  .gallery-item:nth-child(5n + 2) {
+    inline-size: 52%;
+    margin-inline-start: auto;
+  }
+
+  .gallery-item:nth-child(5n + 3) {
+    inline-size: 64%;
+    margin-inline-start: 14%;
+  }
+
+  .gallery-item:nth-child(5n + 4) {
+    inline-size: 44%;
+  }
+
+  .gallery-item:nth-child(5n + 5) {
+    inline-size: 88%;
+    margin-inline-start: auto;
+  }
+
+  .gallery-item__inner {
+    display: block;
     color: inherit;
-    text-decoration: none;
-    transform: rotate(var(--collage-tilt, 0deg)) translateY(var(--collage-drop, 0));
-    transition: transform var(--animation-speed-slow) var(--animation-timing-hover);
   }
 
-  .collage-item__image {
+  .gallery-item__image {
     block-size: auto;
   }
 
-  .collage-item__media .studio-image--placeholder {
+  .gallery-item .studio-image--placeholder {
     aspect-ratio: 4 / 5;
   }
 
-  .collage-item--wide .studio-image--placeholder,
-  .collage-item--large .studio-image--placeholder {
-    aspect-ratio: 3 / 2;
-  }
-
-
-  a.collage-item__inner:focus-visible {
+  a.gallery-item__inner:focus-visible {
     outline: var(--focus-outline-width) solid currentcolor;
     outline-offset: var(--focus-outline-offset);
   }
 
-  /* Loose tilt + drop pattern, repeating every 4 images. */
-  .work-collage--tilted .collage-item:nth-child(4n + 1) {
-    --collage-tilt: -1.5deg;
+  /* Desktop scatter: JS sets --x / --y / --w; the focused or hovered item comes forward. */
+  .scatter-gallery[data-scattered] .gallery-item {
+    position: absolute;
+    inset-inline-start: var(--x, 0);
+    inset-block-start: var(--y, 0);
+    inline-size: var(--w, 25%);
+    margin: 0;
   }
 
-  .work-collage--tilted .collage-item:nth-child(4n + 2) {
-    --collage-tilt: 1deg;
-    --collage-drop: 1.5rem;
-  }
-
-  .work-collage--tilted .collage-item:nth-child(4n + 3) {
-    --collage-tilt: -0.75deg;
-  }
-
-  .work-collage--tilted .collage-item:nth-child(4n + 4) {
-    --collage-tilt: 1.75deg;
-    --collage-drop: 2.5rem;
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    a.collage-item__inner:hover {
-      transform: rotate(0deg) translateY(calc(var(--collage-drop, 0px) - 0.5rem));
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .collage-item__inner {
-      transition: none;
-    }
-  }
-
-  @media screen and (min-width: 750px) {
-    .collage-item--small {
-      grid-column: span 3;
-    }
-
-    .collage-item--medium {
-      grid-column: span 4;
-    }
-
-    .collage-item--large {
-      grid-column: span 6;
-    }
-
-    .collage-item--wide {
-      grid-column: span 8;
-    }
-
-    .work-collage--tilted .collage-item:nth-child(4n + 2) {
-      --collage-drop: 4rem;
-    }
-
-    .work-collage--tilted .collage-item:nth-child(4n + 4) {
-      --collage-drop: 2rem;
-    }
+  .scatter-gallery[data-scattered] .gallery-item:hover,
+  .scatter-gallery[data-scattered] .gallery-item:focus-within {
+    z-index: var(--layer-raised);
   }
 {% endstylesheet %}
 
@@ -163,30 +121,6 @@
       "type": "image_picker",
       "id": "image",
       "label": "t:gls.common.image"
-    },
-    {
-      "type": "select",
-      "id": "size",
-      "label": "t:gls.project_image.size",
-      "options": [
-        {
-          "value": "small",
-          "label": "t:gls.project_image.size_small"
-        },
-        {
-          "value": "medium",
-          "label": "t:gls.collage_image.size_medium"
-        },
-        {
-          "value": "large",
-          "label": "t:gls.project_image.size_large"
-        },
-        {
-          "value": "wide",
-          "label": "t:gls.collage_image.size_wide"
-        }
-      ],
-      "default": "medium"
     },
     {
       "type": "url",
