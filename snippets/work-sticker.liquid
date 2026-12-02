@@ -1,18 +1,23 @@
 {% doc %}
-  Renders the fixed "Let's get to work" sticker that sits in a bottom corner of
-  every page and links to the project request page.
+  The fixed "Let's get to work" sticker: a small yellow round sticker in the
+  bottom corner of every page, linking to the project request page.
 
-  Everything is controlled from Theme settings → "Let's get to work" sticker:
-  on/off, text, link, optional sticker artwork image, corner, tilt, colours and
-  the hover wiggle. The sticker hides itself on the page it links to, and on
-  mobile it steps aside while the product page's sticky add-to-cart bar shows.
+  Hover / keyboard focus peels one side up: the yellow face is clipped back
+  from its edge while a mirrored "backside" flap folds over at the same line,
+  so it reads like a real sticker lifting off the page. The fold distance is
+  an animatable custom property (--peel, registered with @property).
+
+  Content only in the editor (Theme settings → "Let's get to work" sticker):
+  text and link. Its look lives here. It hides on the page it links to, and
+  on mobile it steps aside while the product page's sticky add-to-cart bar
+  shows.
 
   @example
   {% render 'work-sticker' %}
 {% enddoc %}
 
 {%- liquid
-  # Fallback so the sticker never renders a dead link before Tibo picks a page.
+  # Fallback so the sticker never renders a dead link before a page is picked.
   assign sticker_url = settings.sticker_link | default: '/pages/lets-get-to-work'
   assign sticker_label = settings.sticker_label | default: "Let's get to work"
 
@@ -22,113 +27,98 @@
   if sticker_url != '/' and request.path contains sticker_url
     assign on_target_page = true
   endif
-
-  assign sticker_classes = 'work-sticker work-sticker--' | append: settings.sticker_position
-  if settings.sticker_image != blank
-    assign sticker_classes = sticker_classes | append: ' work-sticker--image'
-  endif
-  if settings.sticker_animate
-    assign sticker_classes = sticker_classes | append: ' work-sticker--animated'
-  endif
 -%}
 
-{%- if settings.sticker_enabled and on_target_page == false -%}
-  <a
-    href="{{ sticker_url }}"
-    class="{{ sticker_classes }}"
-    style="
-      --work-sticker-tilt: {{ settings.sticker_tilt }}deg;
-      --work-sticker-background: {{ settings.sticker_background }};
-      --work-sticker-text: {{ settings.sticker_text_color }};
-      --work-sticker-offset: {{ settings.sticker_offset_color }};
-    "
-  >
-    {%- if settings.sticker_image != blank -%}
-      {{-
-        settings.sticker_image
-        | image_url: width: 400
-        | image_tag:
-          widths: '200, 300, 400',
-          sizes: '(min-width: 750px) 9rem, 6.5rem',
-          alt: sticker_label,
-          loading: 'lazy',
-          class: 'work-sticker__image'
-      -}}
-    {%- else -%}
+{%- unless on_target_page -%}
+  <a href="{{ sticker_url }}" class="work-sticker">
+    <span class="work-sticker__face">
       <span class="work-sticker__label">{{ sticker_label | escape }}</span>
-    {%- endif -%}
+    </span>
+    <span class="work-sticker__flap" aria-hidden="true"></span>
   </a>
-{%- endif -%}
+{%- endunless -%}
 
 {% stylesheet %}
-  /* "Let's get to work" sticker: fixed, flat, slightly tilted, like a sticker slapped on a print. */
+  /* How far the right edge is peeled back, as a share of the sticker's width. */
+  @property --peel {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 0%;
+  }
+
   .work-sticker {
-    --work-sticker-size: 6.5rem;
+    --work-sticker-size: 4.75rem;
     --work-sticker-gap: var(--padding-lg);
+    --work-sticker-yellow: #ffe500;
+    --work-sticker-ink: #111;
+    --work-sticker-backside: #fffbe0;
+    --peel: 0%;
 
     position: fixed;
     z-index: var(--layer-sticky);
     inset-block-end: calc(var(--work-sticker-gap) + var(--safe-area-inset-bottom));
     inset-inline-end: var(--work-sticker-gap);
-    display: grid;
-    place-items: center;
+    display: block;
     inline-size: var(--work-sticker-size);
     block-size: var(--work-sticker-size);
-    padding: var(--padding-md);
-    border-radius: 50%;
-    background-color: var(--work-sticker-background);
-    color: var(--work-sticker-text);
-
-    /* Solid, unblurred offset: reads as a misregistered second ink, not a drop shadow. */
-    box-shadow: 0.25rem 0.25rem 0 var(--work-sticker-offset);
-    font-family: var(--font-heading--family);
-    font-style: var(--font-heading--style);
-    font-weight: var(--font-heading--weight);
-    font-size: 0.875rem;
-    line-height: 1.05;
-    text-align: center;
+    color: var(--work-sticker-ink);
     text-decoration: none;
-    overflow-wrap: break-word;
-    transform: rotate(var(--work-sticker-tilt));
+    transform: rotate(-14deg);
     transition:
-      transform var(--animation-speed-slow) var(--animation-timing-bounce),
+      --peel 0.35s var(--animation-timing-bounce),
       opacity var(--animation-speed-slow) var(--animation-easing),
       visibility var(--animation-speed-slow);
   }
 
-  .work-sticker--start {
-    inset-inline-start: var(--work-sticker-gap);
-    inset-inline-end: auto;
+  .work-sticker:hover,
+  .work-sticker:focus-visible {
+    --peel: 32%;
+  }
+
+  /* The yellow front, clipped back from the right edge as it peels. */
+  .work-sticker__face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.6rem;
+    border-radius: 50%;
+    background-color: var(--work-sticker-yellow);
+    clip-path: inset(0 var(--peel) 0 0);
   }
 
   .work-sticker__label {
-    min-width: 0;
+    font-family: var(--font-heading--family);
+    font-weight: 700;
+    font-size: 0.6875rem;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
   }
 
-  /* Tibo's own sticker artwork: show the image as-is, no circle or offset. */
-  .work-sticker--image {
-    padding: 0;
-    border-radius: 0;
-    background-color: transparent;
-    box-shadow: none;
-  }
-
-  .work-sticker__image {
+  /*
+    The backside flap: the peeled-off slice of the circle, mirrored across the fold line.
+    Mirroring a circle of width W across x = W - p puts its copy at x = W - 2p, and the
+    visible slice is that copy's first p.
+  */
+  .work-sticker__flap {
+    position: absolute;
+    inset-block: 0;
+    left: calc(100% - 2 * var(--peel)); /* stylelint-disable-line csstools/use-logical -- the fold is geometric, not text direction */
     inline-size: 100%;
-    block-size: 100%;
-    object-fit: contain;
+    border-radius: 50%;
+    background-color: var(--work-sticker-backside);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+    clip-path: inset(0 calc(100% - var(--peel)) 0 0);
+    pointer-events: none;
   }
 
   .work-sticker:focus-visible {
-    outline: var(--focus-outline-width) solid var(--work-sticker-background);
+    outline: var(--focus-outline-width) solid var(--work-sticker-ink);
     outline-offset: var(--focus-outline-offset);
-  }
-
-  /* Hover: the sticker "peels" to the opposite tilt. Pointer devices only, never with reduced motion. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .work-sticker--animated:hover {
-      transform: rotate(calc(var(--work-sticker-tilt) * -1)) scale(1.06);
-    }
+    border-radius: 50%;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -139,14 +129,12 @@
 
   @media screen and (min-width: 750px) {
     .work-sticker {
-      --work-sticker-size: 8.5rem;
+      --work-sticker-size: 6rem;
       --work-sticker-gap: var(--padding-xl);
-
-      font-size: 1.0625rem;
     }
 
-    .work-sticker--image {
-      --work-sticker-size: 9rem;
+    .work-sticker__label {
+      font-size: 0.8125rem;
     }
   }
 
