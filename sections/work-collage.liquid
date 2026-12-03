@@ -1,57 +1,51 @@
 {% comment %}
   Section contract.
-  The home page: an image-only gallery, scattered at random like the work
-  is thrown across the page. Different sizes, odd gaps, slight overlaps; a
-  new arrangement on every visit (assets/scatter-gallery.js). No text, no
-  intro. Every image gets the halftone effect through studio-image.
+  The home page: an image-only gallery that feels "a bit off". Big images in
+  a calm order, but never quite aligned: some wide, some narrow and pushed to
+  one side, pairs dropping at different heights. The pattern repeats every
+  six images and is pure CSS (no randomness), so it reads as deliberate, not
+  messy. No text, no intro. Every image gets the halftone effect through
+  studio-image.
 
-  - Desktop + JS: random scatter, re-laid out on resize with the same
-    randomness, so it doesn't jump around while you look.
-  - Phones / no JS: the same images in reading order, with varied widths
-    and offsets so it still feels loose rather than gridded.
-  - Visually hidden h1 (shop name) when it opens the page.
+  Visually hidden h1 (shop name) when it opens the page.
   Tibo only adds, removes and reorders images (and optional links).
   @example
   <!-- Home page (index.json), the only section -->
 {% endcomment %}
 
-<script
-  type="module"
-  src="{{ 'scatter-gallery.js' | asset_url }}"
-></script>
-
-<scatter-gallery class="scatter-gallery section section--full-width">
+<section class="off-gallery section section--full-width">
   {%- if section.index == 1 -%}
     <h1 class="visually-hidden">{{ shop.name | escape }}</h1>
   {%- endif -%}
 
-  <ul class="scatter-gallery__list" role="list" ref="list">
+  <ul class="off-gallery__list" role="list">
     {% content_for 'blocks' %}
   </ul>
-</scatter-gallery>
+</section>
 
 {% stylesheet %}
-  .scatter-gallery {
-    padding-block: clamp(1rem, 4vw, 3rem) clamp(4rem, 10vw, 8rem);
+  .off-gallery {
+    padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(4rem, 10vw, 8rem);
   }
 
-  .scatter-gallery__list {
+  /* Phones: one column, images alternating sides at slightly different widths. */
+  .off-gallery__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 5vw, 2.5rem);
     margin: 0;
     padding: 0 var(--page-margin, 1rem);
     list-style: none;
   }
 
-  /* ---- Phones / no JS: a loose column with "misplaced" widths and offsets ---- */
-  .scatter-gallery__list {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.5rem, 6vw, 3rem);
-  }
-
-  /* ---- Desktop + JS: free scatter (positions set by scatter-gallery.js) ---- */
-  .scatter-gallery[data-scattered] .scatter-gallery__list {
-    position: relative;
-    display: block;
+  /* Desktop: a 12-column grid; each image in the 6-step pattern takes its own columns. */
+  @media screen and (min-width: 750px) {
+    .off-gallery__list {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(1rem, 2.5vw, 2.5rem);
+      row-gap: clamp(2.5rem, 7vw, 6rem);
+      align-items: start;
+    }
   }
 {% endstylesheet %}
 
