@@ -1,18 +1,18 @@
 /**
- * <halftone-image>: GoodLooking's signature effect, a print loupe.
+ * <halftone-image>: GoodLooking's signature effect.
  *
  * Wraps a normal <img> (which always stays in the HTML for SEO, accessibility
  * and as the no-JS fallback) and adds a <canvas> on top. Around the pointer,
- * the canvas shows the image magnified, rendered as the halftone dots it is
- * "printed" with, as if you held a loupe over a printed photo and saw how it
- * was made:
+ * the same picture, at the same size and in the same place, turns into small
+ * halftone dots, as if the image were screen-printed out of dots:
  *
- * - Each dot takes the image's own colour at that spot; its size follows how
- *   much ink that spot needs (darker = bigger), on paper.
- * - The dot screen is anchored to the image, so dots slide past the loupe as
- *   you move, like real print under glass.
+ * - Each dot takes the image's own colour at exactly that spot; its size
+ *   follows how much ink that spot needs (darker = bigger), on paper.
+ * - The dot screen is anchored to the image, so the dots line up with what's
+ *   under them and stay put as the pointer moves.
+ * - The edge fades softly back into the photo (no hard circle, no splash).
  * - Mouse/pen: on hover. Touch: press and move a finger; scrolling still works
- *   (the browser cancels the touch and the loupe closes).
+ *   (the browser cancels the touch and the lens closes).
  * - prefers-reduced-motion: nothing runs; the plain image is shown.
  *
  * Pixels come from a CORS-enabled copy of the image (data-sample-src). If the
@@ -21,15 +21,16 @@
 
 /** The look. Change it here; it applies to every image on the site. */
 const LOOK = {
-  zoom: 3, // how much the loupe magnifies
-  cell: 13, // px between dot centres inside the loupe (on screen)
+  zoom: 1, // 1 = the dots sit exactly on the picture (no magnifying)
+  cell: 7, // px between dot centres
   angle: 45, // screen angle in degrees, like a print's halftone screen
-  radius: 120, // px loupe radius
+  radius: 140, // px around the pointer that turns into dots
+  feather: 0.45, // share of the radius that fades back into the photo
   paper: '#f8f5ef', // paper between the dots
-  minInk: 0.3, // even the lightest colours keep a decent dot, so colour reads
-  dotGain: 1.14, // >1 lets dark dots touch and merge, like ink on paper
-  inkBoost: 1.3, // printing inks are richer than screen pixels: a little extra saturation
-  wobble: 0.1, // tiny, stable size/position variation per dot, like real print (0 = machine-perfect)
+  minInk: 0.4, // even the lightest colours keep a solid dot, so the image keeps its tone
+  dotGain: 1.22, // >1 lets dark dots touch and merge, like ink spreading on paper
+  inkBoost: 1.15, // printing inks are richer than screen pixels: a little extra saturation
+  wobble: 0.08, // tiny, stable size/position variation per dot, like real print (0 = machine-perfect)
 };
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,8 +70,8 @@ class HalftoneImage extends HTMLElement {
   #height = 0;
   #ratio = 1;
 
-  // Loupe: where it is, where it's heading, how open it is.
-  #loupe = { x: 0, y: 0, targetX: 0, targetY: 0, open: 0, active: false };
+  // Lens: where it is, where it's heading, how open it is.
+  #lens = { x: 0, y: 0, targetX: 0, targetY: 0, open: 0, active: false };
 
   connectedCallback() {
     if (reducedMotion.matches) return;
@@ -134,8 +135,8 @@ class HalftoneImage extends HTMLElement {
 
   /** The canvas can't read the pixels (CORS) or the sample failed: keep the plain image. */
   #fail() {
-    this.#loupe.active = false;
-    this.#loupe.open = 0;
+    this.#lens.active = false;
+    this.#lens.open = 0;
     cancelAnimationFrame(this.#frame);
     this.#frame = 0;
     this.#canvas?.remove();
@@ -211,19 +212,19 @@ class HalftoneImage extends HTMLElement {
 
     this.#loadSample();
 
-    const loupe = this.#loupe;
-    loupe.targetX = event.offsetX;
-    loupe.targetY = event.offsetY;
-    if (!loupe.active && loupe.open < 0.05) {
-      loupe.x = loupe.targetX;
-      loupe.y = loupe.targetY;
+    const lens = this.#lens;
+    lens.targetX = event.offsetX;
+    lens.targetY = event.offsetY;
+    if (!lens.active && lens.open < 0.05) {
+      lens.x = lens.targetX;
+      lens.y = lens.targetY;
     }
-    loupe.active = true;
+    lens.active = true;
     this.#start();
   };
 
   #onPointerEnd = () => {
-    this.#loupe.active = false;
+    this.#lens.active = false;
     this.#start();
   };
 
@@ -234,8 +235,8 @@ class HalftoneImage extends HTMLElement {
 
   #onMotionChange = () => {
     if (!reducedMotion.matches) return;
-    this.#loupe.active = false;
-    this.#loupe.open = 0;
+    this.#lens.active = false;
+    this.#lens.open = 0;
     cancelAnimationFrame(this.#frame);
     this.#frame = 0;
     this.#clear();
@@ -251,16 +252,16 @@ class HalftoneImage extends HTMLElement {
 
   #tick = () => {
     this.#frame = 0;
-    const loupe = this.#loupe;
-    loupe.x += (loupe.targetX - loupe.x) * FOLLOW;
-    loupe.y += (loupe.targetY - loupe.y) * FOLLOW;
-    loupe.open += ((loupe.active ? 1 : 0) - loupe.open) * FADE;
-    if (!loupe.active && loupe.open < 0.01) loupe.open = 0;
+    const lens = this.#lens;
+    lens.x += (lens.targetX - lens.x) * FOLLOW;
+    lens.y += (lens.targetY - lens.y) * FOLLOW;
+    lens.open += ((lens.active ? 1 : 0) - lens.open) * FADE;
+    if (!lens.active && lens.open < 0.01) lens.open = 0;
 
     this.#draw();
 
-    const moving = Math.abs(loupe.targetX - loupe.x) + Math.abs(loupe.targetY - loupe.y) > 0.3;
-    if (loupe.active ? moving || loupe.open < 0.99 : loupe.open > 0) this.#start();
+    const moving = Math.abs(lens.targetX - lens.x) + Math.abs(lens.targetY - lens.y) > 0.3;
+    if (lens.active ? moving || lens.open < 0.99 : lens.open > 0) this.#start();
   };
 
   #clear() {
@@ -273,9 +274,9 @@ class HalftoneImage extends HTMLElement {
     const ctx = this.#ctx;
     const pixels = this.#pixels;
     this.#clear();
-    if (!ctx || !pixels || this.#loupe.open <= 0) return;
+    if (!ctx || !pixels || this.#lens.open <= 0) return;
 
-    const { x: cx, y: cy, open } = this.#loupe;
+    const { x: cx, y: cy, open } = this.#lens;
     const radius = LOOK.radius * (0.6 + 0.4 * open);
     const zoom = LOOK.zoom;
     const cell = LOOK.cell;
@@ -283,23 +284,26 @@ class HalftoneImage extends HTMLElement {
     ctx.setTransform(this.#ratio, 0, 0, this.#ratio, 0, 0);
     ctx.globalAlpha = Math.min(1, open * 1.5);
 
-    // The loupe: a clean circle of paper.
+    // Paper under the dots, fading softly back into the photo at the edge.
     ctx.save();
+    const solid = radius * (1 - LOOK.feather);
+    const paper = ctx.createRadialGradient(cx, cy, solid, cx, cy, radius);
+    paper.addColorStop(0, LOOK.paper);
+    paper.addColorStop(1, withAlpha(LOOK.paper, 0));
+    ctx.fillStyle = paper;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.fillStyle = LOOK.paper;
-    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+    ctx.fill();
 
     // Dots live on a rotated lattice in IMAGE space (spacing cell / zoom), so they're
-    // anchored to the picture and slide past as the loupe moves.
+    // anchored to the picture and slide past as the lens moves.
     const angle = (LOOK.angle * Math.PI) / 180;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     const step = cell / zoom; // lattice spacing in image px
-    const reach = radius / zoom + step; // image-space radius the loupe covers
+    const reach = radius / zoom + step; // image-space radius the lens covers
 
-    // Loupe centre in lattice coordinates.
+    // Lens centre in lattice coordinates.
     const cu = (cx * cos + cy * sin) / step;
     const cv = (-cx * sin + cy * cos) / step;
     const span = Math.ceil(reach / step);
@@ -310,10 +314,13 @@ class HalftoneImage extends HTMLElement {
         // Lattice point in image space…
         const ix = (u * cos - v * sin) * step;
         const iy = (u * sin + v * cos) * step;
-        // …and where it lands on screen, magnified around the loupe centre.
+        // …and where it lands on screen, magnified around the lens centre.
         const sx = cx + (ix - cx) * zoom;
         const sy = cy + (iy - cy) * zoom;
-        if (Math.hypot(sx - cx, sy - cy) > radius + cell) continue;
+        const distance = Math.hypot(sx - cx, sy - cy);
+        if (distance > radius) continue;
+        // Dots fade with the paper toward the edge.
+        const fade = distance <= solid ? 1 : 1 - (distance - solid) / (radius - solid);
 
         const color = pixelAt(pixels, ix, iy);
         if (!color) continue;
@@ -326,6 +333,7 @@ class HalftoneImage extends HTMLElement {
         const dot = maxDot * Math.sqrt(ink) * (1 + (noise - 0.5) * 2 * LOOK.wobble);
         const nudge = (hash(v, u) - 0.5) * cell * LOOK.wobble;
 
+        ctx.globalAlpha = Math.min(1, open * 1.5) * fade;
         ctx.fillStyle = `rgb(${r} ${g} ${b})`;
         ctx.beginPath();
         ctx.arc(sx + nudge, sy - nudge, dot, 0, Math.PI * 2);
@@ -366,6 +374,17 @@ function pixelAt(pixels, x, y) {
     }
   }
   return [Math.round(r / count), Math.round(g / count), Math.round(b / count)];
+}
+
+/**
+ * A hex colour (#rrggbb) with an alpha, for the paper's soft edge.
+ *
+ * @param {string} hex
+ * @param {number} alpha
+ */
+function withAlpha(hex, alpha) {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return `rgb(${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255} / ${alpha})`;
 }
 
 /**
