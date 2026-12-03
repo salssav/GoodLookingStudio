@@ -1,10 +1,10 @@
 {% comment %}
   Section contract.
-  The home page: an image-only gallery that feels "a bit off". Small images
-  (like quentinchambry.com / jonathancastro.pe) in a calm order, never quite
-  aligned: 3–4 per row, each dropped to a different height, lots of white
-  space. The pattern repeats every eight images and is pure CSS (no
-  randomness), so it reads as deliberate, not messy. No text, no intro.
+  The home page: an image-only gallery that feels "a bit off". Medium images
+  in a calm order, never quite aligned: mostly two per row, each dropped to
+  a different height, with white space around. The pattern repeats every six
+  images and is pure CSS (no randomness), so it reads as deliberate, not
+  messy. No text, no intro.
 
   The two interactions live here: every image gets the halftone loupe
   (studio-image), and the logo bounces around the screen like the old DVD
@@ -52,23 +52,23 @@
     padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(4rem, 10vw, 8rem);
   }
 
-  /* Phones: two narrow, staggered columns. */
+  /* Phones: one column (widths alternate per image). */
   .off-gallery__list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1.25rem, 5vw, 2.5rem) 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 6vw, 2.5rem);
     align-items: start;
     margin: 0;
     padding: 0 var(--page-margin, 1rem);
     list-style: none;
   }
 
-  /* Desktop: a 12-column grid; each image in the 8-step pattern takes its own columns. */
+  /* Desktop: a 12-column grid; each image in the 6-step pattern takes its own columns. */
   @media screen and (min-width: 750px) {
     .off-gallery__list {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: clamp(1rem, 2.5vw, 2.5rem);
-      row-gap: clamp(2rem, 5vw, 4.5rem);
+      row-gap: clamp(2.5rem, 6vw, 5rem);
       align-items: start;
     }
   }
