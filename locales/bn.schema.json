@@ -215,7 +215,6 @@
     "work_quickly_to_ship": "<p>যত তাড়াতাড়ি সম্ভব আপনার অর্ডার শিপ করতে আমরা দ্রুত কাজ করব। আপনার অর্ডার শিপ করা হলে, আপনি আরও বিস্তারিত তথ্য সহ একটি ইমেইল পাবেন। আপনার লোকেশনের ওপর ভিত্তি করে ডেলিভারির সময় ভিন্ন হতে পারে।</p>"
   },
   "info": {
-    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
     "actions_display_style": "মোবাইলে সবসময় আইকন ব্যবহৃত হয়",
     "applies_on_image_only": "শুধুমাত্র ছবির ক্ষেত্রে প্রযোজ্য",
     "aspect_ratio_adjusted": "কিছু লেআউটে অ্যাডজাস্ট করা হয়েছে",
@@ -247,7 +246,6 @@
     "show_physical_stores_help": "পিকআপ অফার না করলেও, ফিজিক্যাল স্টোরফ্রন্ট হিসেবে চিহ্নিত এবং পণ্যটি স্টকে আছে এমন লোকেশনগুলোও তালিকাভুক্ত করুন।"
   },
   "names": {
-    "work_sticker": "\"Let's get to work\" sticker",
     "column": "কলাম",
     "product_title": "পণ্যের শিরোনাম",
     "custom_liquid": "Custom Liquid",
@@ -692,8 +690,6 @@
     "below_media": "মিডিয়ার নিচে"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Text",
     "accordion": "অ্যাকর্ডিয়ন",
     "account": "অ্যাকাউন্ট",
     "actions_display_style": "মেনুর স্টাইল",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"

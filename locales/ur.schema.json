@@ -215,7 +215,6 @@
     "work_quickly_to_ship": "<p>ہم جلد از جلد آپ کا آرڈر شپ کرنے کے لیے تیزی سے کام کریں گے۔ آپ کا آرڈر شپ ہونے کے بعد، آپ کو مزید معلومات کے ساتھ ایک ای میل موصول ہوگی۔ آپ کے مقام کے لحاظ سے ترسیل کے اوقات مختلف ہو سکتے ہیں۔</p>"
   },
   "info": {
-    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
     "actions_display_style": "موبائل پر ہمیشہ آئیکن استعمال ہوتے ہیں",
     "applies_on_image_only": "صرف تصاویر پر لاگو ہوتا ہے",
     "aspect_ratio_adjusted": "کچھ لے آؤٹ میں ایڈجسٹ کیا گیا",
@@ -247,7 +246,6 @@
     "show_physical_stores_help": "ایسی لوکیشن کو بھی فہرست میں شامل کریں جو فزیکل اسٹور فرنٹ کے طور پر نشان زد ہیں اور جہاں پروڈکٹ اسٹاک میں موجود ہے، چاہے وہ پک اپ کی سہولت فراہم نہ کرتی ہوں۔"
   },
   "names": {
-    "work_sticker": "\"Let's get to work\" sticker",
     "column": "کالم",
     "product_title": "پروڈکٹ کا ٹائٹل",
     "custom_liquid": "کسٹم Liquid",
@@ -692,8 +690,6 @@
     "below_media": "میڈیا کے نیچے"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Text",
     "accordion": "ایکارڈین",
     "account": "اکاؤنٹ",
     "actions_display_style": "مینو کا اسٹائل",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"

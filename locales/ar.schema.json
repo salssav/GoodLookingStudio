@@ -215,7 +215,6 @@
     "work_quickly_to_ship": "<p>سنعمل بسرعة لشحن طلبك في أقرب وقت ممكن. بمجرد شحن طلبك، ستتلقى رسالة بريد إلكتروني تحتوي على مزيد من المعلومات. تختلف أوقات التوصيل حسب موقعك.</p>"
   },
   "info": {
-    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
     "actions_display_style": "تُستخدم الأيقونات دائماً على الهاتف المحمول",
     "applies_on_image_only": "ينطبق على الصور فقط",
     "aspect_ratio_adjusted": "معدل في بعض التخطيطات",
@@ -247,7 +246,6 @@
     "show_physical_stores_help": "إدراج المواقع المحددة كواجهة متجر فعلية والتي يتوفر فيها المنتج في المخزون أيضًا، حتى عندما لا توفر استلام الطلب."
   },
   "names": {
-    "work_sticker": "\"Let's get to work\" sticker",
     "column": "عمود",
     "product_title": "عنوان المنتج",
     "custom_liquid": "Liquid مخصص",
@@ -692,8 +690,6 @@
     "below_media": "أسفل الوسائط"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Text",
     "accordion": "أكورديون",
     "account": "حساب",
     "actions_display_style": "نمط القائمة",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"

@@ -16,8 +16,8 @@
   endif
   assign title_id = 'ServiceTitle-' | append: block.id
 
-  # No link set? Use the same request page as the "Let's get to work" sticker.
-  assign button_link = block.settings.button_link | default: settings.sticker_link | default: '/pages/lets-get-to-work'
+  # No link set? Use the project request page.
+  assign button_link = block.settings.button_link | default: '/pages/lets-get-to-work'
 -%}
 
 <article

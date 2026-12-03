@@ -9,7 +9,6 @@
  */
 {
   "names": {
-    "work_sticker": "\"Let's get to work\" sticker",
     "404": "404",
     "colors": "Farvepalet",
     "custom_section": "Brugerdefineret sektion",
@@ -172,8 +171,6 @@
     "disclosures": "Oplysninger"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Text",
     "alignment": "Justering",
     "autoplay": "Automatisk afspilning",
     "background": "Baggrund",
@@ -1096,7 +1093,6 @@
     "disclosures": "Oplysninger"
   },
   "info": {
-    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
     "carousel_layout_on_mobile": "Karrusellen bruges altid på mobil",
     "video_alt_text": "Beskriv videoen for brugere af hjælpeteknologi",
     "video_autoplay": "Videoer vil som standard være uden lyd",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"

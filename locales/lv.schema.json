@@ -215,7 +215,6 @@
     "work_quickly_to_ship": "<p>Mēs rīkosimies ātri, lai nosūtītu tavu pasūtījumu pēc iespējas ātrāk. Kad pasūtījums būs nosūtīts, tu saņemsi e-pastu ar plašāku informāciju. Piegādes laiks atšķiras atkarībā no tavas atrašanās vietas.</p>"
   },
   "info": {
-    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
     "actions_display_style": "Mobilajās ierīcēs vienmēr tiek izmantotas ikonas",
     "applies_on_image_only": "Attiecas tikai uz attēliem",
     "aspect_ratio_adjusted": "Pielāgots dažos izkārtojumos",
@@ -247,7 +246,6 @@
     "show_physical_stores_help": "Rādīt arī tās atrašanās vietas, kas atzīmētas kā fizisks veikals un kurās produkts ir krājumā, pat ja tajās netiek piedāvāta saņemšana."
   },
   "names": {
-    "work_sticker": "\"Let's get to work\" sticker",
     "column": "Sleja",
     "product_title": "Produkta nosaukums",
     "custom_liquid": "Pielāgots Liquid",
@@ -692,8 +690,6 @@
     "below_media": "Zem multivides"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Text",
     "accordion": "Izplešams saraksts",
     "account": "Konts",
     "actions_display_style": "Izvēlnes stils",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"

@@ -37,7 +37,8 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - **Translations:** our keys live under a top-level `gls` namespace in every locale file. Editor labels: English + French (Tibo's admin is in French). Storefront strings: EN/FR/PT. Every locale file needs the keys (Theme Check `MatchingTranslations`).
 - **Page handles** the theme expects: `services`, `recent-work`, `about`, `lets-get-to-work` (each page uses the template of the same name). The sticker and service buttons fall back to `/pages/lets-get-to-work`.
 - Locale files must stay LF line endings.
-- **Header:** `sections/studio-header.liquid` (one line of text: name/logo, menu, "Cart (n)"; optional see-through blend) replaces Horizon's header and announcement bar in `header-group.json`. It reuses Horizon's `<cart-icon>`/`cart-bubble` and opens the cart drawer via `on:click="#cart-drawer/toggle"`. Never bring back the icon-row Shopify look.
+- **Header:** `sections/studio-header.liquid` (one line of text: name/logo + menu; no cart link, no icons; sticky, see-through blend) replaces Horizon's header and announcement bar in `header-group.json`. The cart drawer opens automatically on add-to-cart (`auto_open_cart_drawer`), since there's no cart link. Never bring back the icon-row Shopify look.
+- **No rounded corners anywhere:** global `border-radius: 0 !important` at the end of `assets/base.css` (buttons, inputs, swatches, badges, footer email field...). No round buttons or containers in new work either.
 
 ## Design principles
 - **Professional but fun and personal.** It's one person, not an agency. Copy is in first person: "Let's talk about your project."
@@ -79,14 +80,14 @@ Fonts, colour palette, logo, illustrations, stickers and all photos/copy are com
 - Placeholder content must be obviously placeholder (e.g. "Project title", Shopify placeholder SVGs), never fake real-looking content.
 
 ## Sitemap
-1. **Home (decided Dec 3, 2026): an image-only gallery, scattered at random** (like quentinchambry.com / jonathancastro.pe). No header text, no intro, no titles or captions. Random sizes, odd gaps, slight overlaps, new arrangement per visit (`assets/scatter-gallery.js`); loose "misplaced" column on phones / no JS. Halftone is the interaction. Section `work-collage`, blocks `_collage-image` (image + optional link only). The draggable "print table" and the stacked text sections were both rejected.
+1. **Home (decided Dec 3, 2026): an image-only gallery that feels "a bit off"** (like jetserviceworldwide.com): big images in a calm order, never quite aligned (wide left / narrow right dropped / pushed-in pairs / near-full width). Fixed 6-step CSS pattern on a 12-col grid, not random (random scatter was "too disorganized"). No text, no titles. Section `work-collage`, blocks `_collage-image` (image + optional link).
 2. **Services:** one block per service with examples, what's included, minimums, and a "start a project" button.
 3. **Recent Work:** **one long page** (decided). One section, one block per project (images, client, what was done, technique). Tibo adds/reorders projects as blocks. Individual project pages may come after launch.
 4. **Shop:** simple grid of big product photos; product pages show garment, fit, sizes and technique.
 5. **Let's get to work:** a simple question-and-answer project request form (see Form notes).
 6. **About:** Tibo's story (France → Lisbon), photo, how he works.
 
-**Fixed element:** a "Let's get to work" sticker on every page (`snippets/work-sticker.liquid`): small, round, yellow, tilted; on hover one side peels up (face clipped + mirrored backside flap, animated `--peel` via `@property`). Editor: text + link only.
+**No fixed sticker** (the "Let's get to work" sticker was removed Dec 3, 2026). The request page is reached from the menu and the service / CTA buttons (fallback `/pages/lets-get-to-work`).
 
 ## Signature interaction: HALFTONE (decided)
 Images turn into print-style halftone dots. This is the site's "wow" moment.
@@ -95,7 +96,7 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - **Hover (desktop):** around the cursor, the image turns into halftone dots, like a magnifier showing the print underneath. The dots ease back to the normal image when the cursor leaves.
 - **Reveal (all devices):** when an image scrolls into view, it starts as coarse dots that shrink and fill in until the full photo appears. This is the touch/mobile version.
 - With `prefers-reduced-motion`: show the normal image, with no animation.
-- **Built (Dec 3, 2026):** `assets/halftone.js` (`<halftone-image>`, Canvas 2D) wraps images in `snippets/studio-image.liquid`. The look is the `LOOK` constant at the top of halftone.js (no editor settings). Touch: dots follow the finger (press + move). Reveal only plays for images that start off-screen.
+- **Built (Dec 3, 2026), analog version:** `assets/halftone.js` (`<halftone-image>`) "prints" each image once into an offscreen sheet like a screen print: CMYK separation (black only in shadows), each ink on its own rotated screen (rosettes), rough hand-made dots, blotchy coverage, misregistration, paper grain and ink speckle, multiply-layered on warm paper. Hover shows that sheet through a rough ink-spatter opening; below-the-fold images arrive printed and get squeegeed off top to bottom. All tunables in the `LOOK` constant at the top of the file. Wrapped in via `snippets/studio-image.liquid`.
 - **TEMP demo photos:** `demo_photos = true` in `snippets/studio-image.liquid` fills empty image slots (that pass `demo_seed`) with picsum.photos test images. **Set it to false before launch.**
 
 **Implementation**

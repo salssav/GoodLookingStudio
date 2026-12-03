@@ -9,7 +9,6 @@
  */
 {
   "names": {
-    "work_sticker": "Autocolante \"Let's get to work\"",
     "404": "404",
     "colors": "Paleta de cores",
     "custom_section": "Seção personalizada",
@@ -172,8 +171,6 @@
     "disclosures": "Divulgações"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Texto",
     "alignment": "Alinhamento",
     "autoplay": "Reprodução automática",
     "background": "Plano de fundo",
@@ -1096,7 +1093,6 @@
     "disclosures": "Divulgações"
   },
   "info": {
-    "sticker_link": "Escolhe a página \"Let's get to work\". O autocolante esconde-se nessa página.",
     "video_alt_text": "Descreva o vídeo para usuários de tecnologia assistiva",
     "video_autoplay": "Os vídeos ficarão sem som por padrão",
     "video_external": "Use um URL do YouTube ou do Vimeo",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"

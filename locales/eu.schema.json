@@ -215,7 +215,6 @@
     "work_quickly_to_ship": "<p>Azkar egingo dugu lan zure eskaera ahalik eta lasterren bidaltzeko. Eskaera bidalitakoan, mezu elektroniko bat jasoko duzu informazio gehiagorekin. Entregatzeko denborak zure kokapenaren araberakoak dira.</p>"
   },
   "info": {
-    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
     "actions_display_style": "Gailu mugikorretan beti erabiltzen dira ikonoak",
     "applies_on_image_only": "Irudietan soilik aplikatzen da",
     "aspect_ratio_adjusted": "Diseinu batzuetan doituta",
@@ -247,7 +246,6 @@
     "show_physical_stores_help": "Zerrendatu produktua izakinetan duten eta erakusleiho fisiko gisa markatutako kokapenak ere, bilketa eskaintzen ez badute ere."
   },
   "names": {
-    "work_sticker": "\"Let's get to work\" sticker",
     "column": "Zutabea",
     "product_title": "Produktuaren izenburua",
     "custom_liquid": "Liquid pertsonalizatua",
@@ -692,8 +690,6 @@
     "below_media": "Multimedia-edukiaren azpian"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Text",
     "accordion": "Akordeoia",
     "account": "Kontua",
     "actions_display_style": "Menuaren estiloa",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"

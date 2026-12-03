@@ -1875,3 +1875,12 @@ main > .shopify-section:first-child .section:not(.disable-section-top-offset) {
     margin-top: calc(var(--header-height) * var(--transparent-header-offset-boolean) * -1);
   }
 }
+
+/* GoodLooking: no rounded corners anywhere (design decision, Dec 2026).
+   Flat, print-like edges for buttons, inputs, badges, swatches, drawers and the
+   footer email field. Global on purpose: it also covers Horizon's hard-coded circles. */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}

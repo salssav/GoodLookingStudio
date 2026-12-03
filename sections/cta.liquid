@@ -2,7 +2,7 @@
   Section contract.
   Closing call to action ("Let's talk about your project") with a big
   headline, short text and one button, topped by a dashed "stitch" line.
-  The button falls back to the "Let's get to work" sticker's page.
+  The button falls back to the project request page.
   @example
   <!-- Last section of the home page; can be added to any page -->
 {% endcomment %}
@@ -11,7 +11,7 @@
   render 'studio-styles'
 
   assign heading_id = 'CtaHeading-' | append: section.id
-  assign button_link = section.settings.button_link | default: settings.sticker_link | default: '/pages/lets-get-to-work'
+  assign button_link = section.settings.button_link | default: '/pages/lets-get-to-work'
 -%}
 
 <section

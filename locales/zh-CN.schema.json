@@ -9,7 +9,6 @@
  */
 {
   "names": {
-    "work_sticker": "\"Let's get to work\" sticker",
     "404": "404",
     "colors": "调色板",
     "custom_section": "自定义分区",
@@ -172,8 +171,6 @@
     "disclosures": "披露信息"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Text",
     "alignment": "对齐方式",
     "autoplay": "自动播放",
     "background": "背景",
@@ -1096,7 +1093,6 @@
     "disclosures": "披露信息"
   },
   "info": {
-    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
     "video_alt_text": "为使用辅助技术的用户描述视频",
     "video_autoplay": "视频将默认静音",
     "video_external": "使用 YouTube 或 Vimeo URL",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"

@@ -9,7 +9,6 @@
  */
 {
   "names": {
-    "work_sticker": "Sticker « Let's get to work »",
     "404": "404",
     "custom_section": "Section personnalisée",
     "icon": "Icône",
@@ -172,8 +171,6 @@
     "disclosures": "Divulgations"
   },
   "settings": {
-    "sticker_link": "Lien",
-    "sticker_label": "Texte",
     "autoplay": "Lecture automatique",
     "background": "Arrière-plan",
     "border_radius": "Rayon de la bordure",
@@ -1096,7 +1093,6 @@
     "disclosures": "Divulgations"
   },
   "info": {
-    "sticker_link": "Choisis ta page « Let's get to work ». Le sticker se masque sur cette page.",
     "carousel_layout_on_mobile": "Le carrousel est toujours utilisé sur mobile",
     "video_alt_text": "Décrivez la vidéo pour les utilisateurs de technologies d’assistance",
     "video_autoplay": "Les vidéos seront mises en sourdine par défaut",
@@ -1161,7 +1157,7 @@
       "button": "Bouton",
       "button_label": "Texte du bouton",
       "button_link": "Lien du bouton",
-      "button_link_info": "Laisse vide pour utiliser la même page que le sticker « Let's get to work ». Vide le texte du bouton pour le masquer."
+      "button_link_info": "Laisse vide pour renvoyer vers ta page de demande de projet. Vide le texte du bouton pour le masquer."
     },
     "services": {
       "name": "Services"

@@ -1,11 +1,9 @@
 {% comment %}
   Section contract.
-  GoodLooking's header: one quiet line of text. Name (or logo) on one side,
-  the menu as plain words, and "Cart (2)". No icon row, no announcement bar.
-  Replaces Horizon's header in the header group.
-
-  - Cart: opens Horizon's existing cart drawer (on:click="#cart-drawer/toggle")
-    and reuses Horizon's <cart-icon> + cart-bubble so the count stays live.
+  GoodLooking's header: one quiet line of text. Name (or logo) and the menu
+  as plain words. No icons, no cart link, no announcement bar. Replaces
+  Horizon's header in the header group. (The cart drawer opens by itself
+  when a product is added: Theme settings → Cart → auto-open.)
   - Sticky, with "see-through" text that blends with whatever scrolls
     underneath (mix-blend-mode), so it reads over colourful images.
   Editor: logo and menu only (content); the look lives here.
@@ -13,19 +11,7 @@
   <!-- Header group (sections/header-group.json) -->
 {% endcomment %}
 
-{%- liquid
-  assign menu = section.settings.menu
-  assign cart_uses_drawer = false
-  if settings.cart_type == 'drawer' and template.name != 'cart'
-    assign cart_uses_drawer = true
-  endif
--%}
-
-<script
-  type="module"
-  src="{{ 'cart-icon.js' | asset_url }}"
-  fetchpriority="low"
-></script>
+{%- assign menu = section.settings.menu -%}
 
 <header
   class="studio-nav studio-nav--blend studio-nav--sticky"
@@ -70,34 +56,6 @@
     </nav>
   {%- endif -%}
 
-  {%- capture cart_label -%}
-    <cart-icon class="studio-nav__cart-icon">
-      <span>{{ 'content.cart_title' | t }}</span>
-      {% render 'cart-bubble', limit: 100 %}
-    </cart-icon>
-  {%- endcapture -%}
-
-  {%- if cart_uses_drawer -%}
-    <button
-      type="button"
-      class="studio-nav__link studio-nav__cart button-unstyled"
-      on:click="#cart-drawer/toggle"
-      aria-haspopup="dialog"
-      aria-expanded="false"
-      aria-controls="cart-drawer"
-      aria-describedby="cart-bubble-text"
-    >
-      {{ cart_label }}
-    </button>
-  {%- else -%}
-    <a
-      class="studio-nav__link studio-nav__cart"
-      href="{{ routes.cart_url }}"
-      aria-describedby="cart-bubble-text"
-    >
-      {{ cart_label }}
-    </a>
-  {%- endif -%}
 </header>
 
 {% stylesheet %}
@@ -181,35 +139,6 @@
     outline-offset: var(--focus-outline-offset);
   }
 
-  .studio-nav__cart {
-    margin-inline-start: auto;
-    cursor: pointer;
-  }
-
-  /* Horizon's cart bubble, restyled from a dot into "(2)". */
-  .studio-nav__cart-icon {
-    display: inline-flex;
-    gap: 0.25em;
-  }
-
-  .studio-nav__cart-icon .cart-bubble {
-    width: auto;
-    aspect-ratio: auto;
-    padding: 0;
-    color: inherit;
-  }
-
-  .studio-nav__cart-icon .cart-bubble__background {
-    display: none;
-  }
-
-  .studio-nav__cart-icon .cart-bubble__text-count::before {
-    content: '(';
-  }
-
-  .studio-nav__cart-icon .cart-bubble__text-count::after {
-    content: ')';
-  }
 {% endstylesheet %}
 
 {% schema %}

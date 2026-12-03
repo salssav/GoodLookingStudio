@@ -1098,23 +1098,6 @@
     ]
   },
   {
-    "name": "t:names.work_sticker",
-    "settings": [
-      {
-        "type": "text",
-        "id": "sticker_label",
-        "label": "t:settings.sticker_label",
-        "default": "Let's get to work"
-      },
-      {
-        "type": "url",
-        "id": "sticker_link",
-        "label": "t:settings.sticker_link",
-        "info": "t:info.sticker_link"
-      }
-    ]
-  },
-  {
     "name": "t:names.page_layout",
     "settings": [
       {

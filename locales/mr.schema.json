@@ -215,7 +215,6 @@
     "work_quickly_to_ship": "<p>तुमची ऑर्डर लवकरात लवकर शिप करण्यासाठी आम्ही तत्परतेने काम करू. तुमची ऑर्डर शिप झाल्यावर, तुम्हाला पुढील माहितीसह एक ईमेल मिळेल. डिलिव्हरीची वेळ तुमच्या ठिकाणानुसार बदलू शकते.</p>"
   },
   "info": {
-    "sticker_link": "Pick your \"Let's get to work\" page. The sticker hides itself on that page.",
     "actions_display_style": "मोबाइलवर नेहमी आयकन्स वापरले जातात",
     "applies_on_image_only": "फक्त इमेजेसना लागू होते",
     "aspect_ratio_adjusted": "काही लेआउट्समध्ये ॲडजस्ट केले आहे",
@@ -247,7 +246,6 @@
     "show_physical_stores_help": "जरी तेथे पिकअपची सुविधा नसली, तरीही प्रत्यक्ष स्टोअरफ्रंट म्हणून चिन्हांकित केलेली आणि उत्पादन स्टॉकमध्ये असलेली ठिकाणे देखील सूचीबद्ध करा."
   },
   "names": {
-    "work_sticker": "\"Let's get to work\" sticker",
     "column": "कॉलम",
     "product_title": "उत्पादन शीर्षक",
     "custom_liquid": "कस्टम Liquid",
@@ -692,8 +690,6 @@
     "below_media": "मीडियाच्या खाली"
   },
   "settings": {
-    "sticker_link": "Link",
-    "sticker_label": "Text",
     "accordion": "अ‍ॅकॉर्डियन",
     "account": "खाते",
     "actions_display_style": "मेनूची स्टाईल",
@@ -1161,7 +1157,7 @@
       "button": "Button",
       "button_label": "Button text",
       "button_link": "Button link",
-      "button_link_info": "Leave empty to use the same page as the \"Let's get to work\" sticker. Clear the button text to hide the button."
+      "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
       "name": "Services"
