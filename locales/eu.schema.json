@@ -1210,8 +1210,10 @@
       "name": "Numbered point"
     },
     "work_collage": {
-      "name": "Work collage",
-      "button_link_info": "Leave empty to link to the Recent Work page."
+      "name": "Home gallery",
+      "button_link_info": "Leave empty to link to the Recent Work page.",
+      "bounce_logo": "Bouncing logo",
+      "bounce_logo_info": "Your logo as a PNG or SVG with a transparent background. It bounces around the home page and changes colour on every bounce. Leave empty to bounce the shop name."
     },
     "collage_image": {
       "name": "Collage image",

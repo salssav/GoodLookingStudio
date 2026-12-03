@@ -9,8 +9,6 @@
 {%- liquid
   render 'studio-styles'
 
-  assign heading_id = 'AboutHeading-' | append: section.id
-  assign points_heading_id = 'AboutPointsHeading-' | append: section.id
 
   # The portrait sits near the top of the About page, so don't lazy-load it there.
   assign photo_loading = 'lazy'
@@ -27,9 +25,6 @@
 
 <section
   class="section section--page-width studio-section studio-section--regular"
-  {% if section.settings.heading != blank %}
-    aria-labelledby="{{ heading_id }}"
-  {% endif %}
 >
   <div class="about">
     <div class="about__intro">
@@ -47,7 +42,7 @@
       </figure>
 
       <div class="about__story">
-        {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
+        {%- render 'studio-section-header', section: section -%}
 
         {%- if section.settings.story != blank -%}
           <div class="about__text rte">{{ section.settings.story }}</div>
@@ -57,17 +52,9 @@
 
     {%- if points != blank -%}
       <div class="about__points">
-        {%- if section.settings.points_heading != blank -%}
-          <h2 id="{{ points_heading_id }}" class="about__points-heading h2">
-            {{- section.settings.points_heading | escape -}}
-          </h2>
-        {%- endif -%}
         <ol
           class="about__points-list"
           role="list"
-          {% if section.settings.points_heading != blank %}
-            aria-labelledby="{{ points_heading_id }}"
-          {% endif %}
         >
           {{ points }}
         </ol>
@@ -121,9 +108,6 @@
     gap: var(--gap-xl);
   }
 
-  .about__points-heading {
-    margin: 0;
-  }
 
   .about__points-list {
     display: grid;
@@ -174,18 +158,6 @@
       "label": "t:gls.about.caption"
     },
     {
-      "type": "text",
-      "id": "label",
-      "label": "t:gls.common.label",
-      "default": "About"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "t:gls.common.heading",
-      "default": "Hi, I'm Tibo"
-    },
-    {
       "type": "richtext",
       "id": "intro",
       "label": "t:gls.common.intro"
@@ -195,12 +167,6 @@
       "id": "story",
       "label": "t:gls.about.story",
       "default": "<p>Your story goes here: where you started, how you ended up in Lisbon, and why you love making things.</p>"
-    },
-    {
-      "type": "text",
-      "id": "points_heading",
-      "label": "t:gls.about.points_heading",
-      "default": "How I work"
     }
   ],
   "presets": [

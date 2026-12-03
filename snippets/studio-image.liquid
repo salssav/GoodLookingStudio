@@ -2,11 +2,11 @@
   Renders one image for the GoodLooking sections (home gallery, services,
   projects, about), or a placeholder when none is picked yet.
 
-  This is the single hook for the HALFTONE effect: the <img> is wrapped in
+  This is the single hook for the HALFTONE loupe: the <img> is wrapped in
   <halftone-image>, which adds a canvas layer on top (assets/halftone.js).
   The plain <img> always stays in the HTML for SEO, accessibility and the
-  no-JS fallback. The effect's look (dot size, shape, colour, radius,
-  reveal) is set in halftone.js, not in the editor.
+  no-JS fallback. The loupe's look (zoom, dot size, colours, radius) is set
+  in halftone.js, not in the editor.
 
   TEMP DEMO PHOTOS: while `demo_photos` below is true, empty slots that pass
   a `demo_seed` show a random test photo (picsum.photos, CORS-enabled) so the
@@ -48,7 +48,7 @@
     capture image_markup
       echo image | image_url: width: 2400 | image_tag: widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400', sizes: sizes, loading: image_loading, fetchpriority: fetch_priority, class: image_class
     endcapture
-    assign sample_src = image | image_url: width: 400
+    assign sample_src = image | image_url: width: 800
   elsif demo_photos and demo_seed != blank
     case demo_shape
       when 1
@@ -63,8 +63,8 @@
     endcase
     assign demo_base = 'https://picsum.photos/seed/gls-' | append: demo_seed | append: '/'
     assign demo_src = demo_base | append: demo_width | append: '/' | append: demo_height
-    assign sample_width = demo_width | divided_by: 3
-    assign sample_height = demo_height | divided_by: 3
+    assign sample_width = demo_width | times: 2 | divided_by: 3
+    assign sample_height = demo_height | times: 2 | divided_by: 3
     assign sample_src = demo_base | append: sample_width | append: '/' | append: sample_height
     capture image_markup
       echo '<img src="' | append: demo_src | append: '" width="' | append: demo_width | append: '" height="' | append: demo_height | append: '" alt="" loading="' | append: image_loading | append: '" class="' | append: image_class | append: '">'
