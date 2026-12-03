@@ -1,18 +1,19 @@
 /**
- * <halftone-image>: GoodLooking's signature effect.
+ * <halftone-image>: GoodLooking's signature effect, a screen-print window.
  *
  * Wraps a normal <img> (which always stays in the HTML for SEO, accessibility
- * and as the no-JS fallback) and adds a <canvas> on top. Around the pointer,
- * the same picture, at the same size and in the same place, turns into small
- * halftone dots, as if the image were screen-printed out of dots:
+ * and as the no-JS fallback) and adds a <canvas> on top. Around the pointer, a
+ * square "screen" shows the same picture, same size and place, printed out of
+ * halftone dots the way it could be screen-printed:
  *
- * - Each dot takes the image's own colour at exactly that spot; its size
- *   follows how much ink that spot needs (darker = bigger), on paper.
- * - The dot screen is anchored to the image, so the dots line up with what's
- *   under them and stay put as the pointer moves.
- * - The edge fades softly back into the photo (no hard circle, no splash).
- * - Mouse/pen: on hover. Touch: press and move a finger; scrolling still works
- *   (the browser cancels the touch and the lens closes).
+ * - Max 4 inks per image: its 4 main colours are separated out (k-means), like
+ *   spot colours on a screen-print job. White is the paper, never an ink.
+ * - Each dot uses the nearest of those inks, sized by how much of that ink the
+ *   spot needs (a light pink spot = a small red dot), so the dots match what's
+ *   under them. Where the image is white, no ink: the paper stays white.
+ * - Transparent PNGs are laid on white paper first, so they never print black.
+ * - The dot screen is anchored to the image; the window has crisp square edges.
+ * - Mouse/pen: on hover. Touch: press and move a finger; scrolling still works.
  * - prefers-reduced-motion: nothing runs; the plain image is shown.
  *
  * Pixels come from a CORS-enabled copy of the image (data-sample-src). If the
@@ -21,16 +22,14 @@
 
 /** The look. Change it here; it applies to every image on the site. */
 const LOOK = {
-  zoom: 1, // 1 = the dots sit exactly on the picture (no magnifying)
-  cell: 7, // px between dot centres
-  angle: 45, // screen angle in degrees, like a print's halftone screen
-  radius: 140, // px around the pointer that turns into dots
-  feather: 0.45, // share of the radius that fades back into the photo
-  paper: '#f8f5ef', // paper between the dots
-  minInk: 0.4, // even the lightest colours keep a solid dot, so the image keeps its tone
+  inks: 4, // max ink colours per image, like a 4-colour screen-print job
+  cell: 5, // px between dot centres (finer = more detail survives; real halftones lose sub-dot detail too)
+  angle: 45, // screen angle in degrees
+  size: 260, // px, side of the square screen around the pointer
+  paper: '#ffffff', // paper = the image's white
+  paperThreshold: 232, // pixels lighter than this on every channel count as paper (no ink)
   dotGain: 1.22, // >1 lets dark dots touch and merge, like ink spreading on paper
-  inkBoost: 1.15, // printing inks are richer than screen pixels: a little extra saturation
-  wobble: 0.08, // tiny, stable size/position variation per dot, like real print (0 = machine-perfect)
+  wobble: 0.08, // tiny, stable size/position variation per dot (0 = machine-perfect)
 };
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -40,7 +39,12 @@ const MAX_CANVAS_PIXELS = 2_500_000;
 
 /** Smoothing (0–1, higher = snappier). */
 const FOLLOW = 0.32;
-const FADE = 0.2;
+const FADE = 0.22;
+
+/**
+ * @typedef {{ data: Uint8ClampedArray, width: number, height: number }} Pixels
+ * @typedef {{ r: number, g: number, b: number, luminance: number }} Ink
+ */
 
 class HalftoneImage extends HTMLElement {
   /** @type {HTMLImageElement | null} */
@@ -55,9 +59,13 @@ class HalftoneImage extends HTMLElement {
   /** @type {HTMLImageElement | null} */
   #sample = null;
 
-  /** Image pixels at display size, cover-cropped like the <img>. */
-  /** @type {{ data: Uint8ClampedArray, width: number, height: number } | null} */
+  /** Image pixels at display size, on white paper, cover-cropped like the <img>. */
+  /** @type {Pixels | null} */
   #pixels = null;
+
+  /** This image's inks (max LOOK.inks), separated from its own colours. */
+  /** @type {Ink[]} */
+  #inks = [];
 
   /** @type {AbortController | null} */
   #listeners = null;
@@ -70,7 +78,7 @@ class HalftoneImage extends HTMLElement {
   #height = 0;
   #ratio = 1;
 
-  // Lens: where it is, where it's heading, how open it is.
+  // The screen window: where it is, where it's heading, how open it is.
   #lens = { x: 0, y: 0, targetX: 0, targetY: 0, open: 0, active: false };
 
   connectedCallback() {
@@ -164,7 +172,7 @@ class HalftoneImage extends HTMLElement {
     if (this.#sample?.complete) this.#readPixels();
   }
 
-  /** Reads the sample at display size, cropped like `object-fit: cover`. */
+  /** Reads the sample at display size on white paper, cropped like `object-fit: cover`. */
   #readPixels() {
     const sample = this.#sample;
     if (!sample?.naturalWidth || !this.#width || !this.#height) return;
@@ -190,10 +198,15 @@ class HalftoneImage extends HTMLElement {
     canvas.height = height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
+
+    // Paper first: transparent areas of PNGs become white, never black.
+    ctx.fillStyle = LOOK.paper;
+    ctx.fillRect(0, 0, width, height);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(sample, sx, sy, sw, sh, 0, 0, width, height);
     try {
       this.#pixels = { data: ctx.getImageData(0, 0, width, height).data, width, height };
+      this.#inks = separateInks(this.#pixels, LOOK.inks);
     } catch {
       // Tainted canvas: the image host didn't allow CORS.
       this.#fail();
@@ -267,6 +280,7 @@ class HalftoneImage extends HTMLElement {
   #clear() {
     if (!this.#ctx || !this.#canvas) return;
     this.#ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.#ctx.globalAlpha = 1;
     this.#ctx.clearRect(0, 0, this.#canvas.width, this.#canvas.height);
   }
 
@@ -274,69 +288,63 @@ class HalftoneImage extends HTMLElement {
     const ctx = this.#ctx;
     const pixels = this.#pixels;
     this.#clear();
-    if (!ctx || !pixels || this.#lens.open <= 0) return;
+    if (!ctx || !pixels || !this.#inks.length || this.#lens.open <= 0) return;
 
     const { x: cx, y: cy, open } = this.#lens;
-    const radius = LOOK.radius * (0.6 + 0.4 * open);
-    const zoom = LOOK.zoom;
     const cell = LOOK.cell;
+    // The square opens from its centre.
+    const half = (LOOK.size / 2) * (0.7 + 0.3 * open);
+    const left = cx - half;
+    const top = cy - half;
 
     ctx.setTransform(this.#ratio, 0, 0, this.#ratio, 0, 0);
-    ctx.globalAlpha = Math.min(1, open * 1.5);
+    ctx.globalAlpha = Math.min(1, open * 1.6);
 
-    // Paper under the dots, fading softly back into the photo at the edge.
+    // The screen: a crisp square of paper; dots are clipped to it.
     ctx.save();
-    const solid = radius * (1 - LOOK.feather);
-    const paper = ctx.createRadialGradient(cx, cy, solid, cx, cy, radius);
-    paper.addColorStop(0, LOOK.paper);
-    paper.addColorStop(1, withAlpha(LOOK.paper, 0));
-    ctx.fillStyle = paper;
     ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.rect(left, top, half * 2, half * 2);
+    ctx.clip();
+    ctx.fillStyle = LOOK.paper;
+    ctx.fillRect(left, top, half * 2, half * 2);
 
-    // Dots live on a rotated lattice in IMAGE space (spacing cell / zoom), so they're
-    // anchored to the picture and slide past as the lens moves.
+    // Dots on a rotated lattice anchored to the image, so they line up with what's under them.
     const angle = (LOOK.angle * Math.PI) / 180;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    const step = cell / zoom; // lattice spacing in image px
-    const reach = radius / zoom + step; // image-space radius the lens covers
-
-    // Lens centre in lattice coordinates.
-    const cu = (cx * cos + cy * sin) / step;
-    const cv = (-cx * sin + cy * cos) / step;
-    const span = Math.ceil(reach / step);
+    const cu = (cx * cos + cy * sin) / cell;
+    const cv = (-cx * sin + cy * cos) / cell;
+    const span = Math.ceil((half * Math.SQRT2) / cell) + 1;
     const maxDot = (cell / 2) * LOOK.dotGain;
 
     for (let v = Math.floor(cv) - span; v <= Math.ceil(cv) + span; v++) {
       for (let u = Math.floor(cu) - span; u <= Math.ceil(cu) + span; u++) {
-        // Lattice point in image space…
-        const ix = (u * cos - v * sin) * step;
-        const iy = (u * sin + v * cos) * step;
-        // …and where it lands on screen, magnified around the lens centre.
-        const sx = cx + (ix - cx) * zoom;
-        const sy = cy + (iy - cy) * zoom;
-        const distance = Math.hypot(sx - cx, sy - cy);
-        if (distance > radius) continue;
-        // Dots fade with the paper toward the edge.
-        const fade = distance <= solid ? 1 : 1 - (distance - solid) / (radius - solid);
+        const x = (u * cos - v * sin) * cell;
+        const y = (u * sin + v * cos) * cell;
+        if (x < left - cell || x > left + half * 2 + cell || y < top - cell || y > top + half * 2 + cell) continue;
 
-        const color = pixelAt(pixels, ix, iy);
+        const color = pixelAt(pixels, x, y);
         if (!color) continue;
-        const [r, g, b] = inkColor(color);
-        const luminance = (0.2126 * color[0] + 0.7152 * color[1] + 0.0722 * color[2]) / 255;
-        const ink = LOOK.minInk + (1 - LOOK.minInk) * (1 - luminance);
+        const [r, g, b] = color;
+        const threshold = LOOK.paperThreshold;
+        if (r >= threshold && g >= threshold && b >= threshold) continue; // paper: no ink
+
+        const ink = nearestInk(this.#inks, r, g, b);
+        if (!ink) continue;
+
+        // How much of this ink the spot needs: the ink's own darkness = full coverage,
+        // lighter tints of it = smaller dots, white = none.
+        const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        const coverage = Math.min(1, Math.max(0, (1 - luminance) / Math.max(0.08, 1 - ink.luminance)));
+        if (coverage < 0.04) continue;
 
         // Stable per-dot variation (same dot, same wobble), so nothing flickers while moving.
-        const noise = hash(u, v);
-        const dot = maxDot * Math.sqrt(ink) * (1 + (noise - 0.5) * 2 * LOOK.wobble);
+        const dot = maxDot * Math.sqrt(coverage) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble);
         const nudge = (hash(v, u) - 0.5) * cell * LOOK.wobble;
 
-        ctx.globalAlpha = Math.min(1, open * 1.5) * fade;
-        ctx.fillStyle = `rgb(${r} ${g} ${b})`;
+        ctx.fillStyle = `rgb(${ink.r} ${ink.g} ${ink.b})`;
         ctx.beginPath();
-        ctx.arc(sx + nudge, sy - nudge, dot, 0, Math.PI * 2);
+        ctx.arc(x + nudge, y - nudge, dot, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -346,9 +354,115 @@ class HalftoneImage extends HTMLElement {
 }
 
 /**
+ * Separates an image into at most `count` ink colours (k-means on a sample of
+ * its non-paper pixels), like choosing spot colours for a screen-print job.
+ *
+ * @param {Pixels} pixels
+ * @param {number} count
+ * @returns {Ink[]}
+ */
+function separateInks(pixels, count) {
+  const { data } = pixels;
+  const total = pixels.width * pixels.height;
+  const stride = Math.max(1, Math.floor(total / 4000));
+  const threshold = LOOK.paperThreshold;
+
+  /** @type {[number, number, number][]} */
+  const samples = [];
+  for (let i = 0; i < total; i += stride) {
+    const r = data[i * 4] ?? 255;
+    const g = data[i * 4 + 1] ?? 255;
+    const b = data[i * 4 + 2] ?? 255;
+    if (r >= threshold && g >= threshold && b >= threshold) continue; // paper
+    samples.push([r, g, b]);
+  }
+  if (!samples.length) return [];
+
+  // Start from the most DISTINCT colours (darkest first, then each time the colour
+  // furthest from the ones already picked), so a small but striking colour, like an
+  // orange in a brown photo, still gets its own ink.
+  const lum = (/** @type {[number, number, number]} */ c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const distance = (/** @type {number[]} */ a, /** @type {number[]} */ b) =>
+    ((a[0] ?? 0) - (b[0] ?? 0)) ** 2 + ((a[1] ?? 0) - (b[1] ?? 0)) ** 2 + ((a[2] ?? 0) - (b[2] ?? 0)) ** 2;
+  const darkest = samples.reduce((a, b) => (lum(b) < lum(a) ? b : a));
+  /** @type {number[][]} */
+  let centers = [[...darkest]];
+  while (centers.length < Math.min(count, samples.length)) {
+    let far = samples[0] ?? [0, 0, 0];
+    let farDistance = -1;
+    for (const sample of samples) {
+      const nearest = Math.min(...centers.map((c) => distance(c, sample)));
+      if (nearest > farDistance) {
+        farDistance = nearest;
+        far = sample;
+      }
+    }
+    if (farDistance <= 0) break; // fewer distinct colours than inks
+    centers.push([...far]);
+  }
+
+  // Only a light refinement: more rounds would pull a small striking colour back into the
+  // big neutral areas (an orange swallowed by browns).
+  for (let iteration = 0; iteration < 3; iteration++) {
+    const sums = centers.map(() => [0, 0, 0, 0]);
+    for (const [r, g, b] of samples) {
+      let best = 0;
+      let bestDistance = Infinity;
+      centers.forEach((c, index) => {
+        const d = ((c[0] ?? 0) - r) ** 2 + ((c[1] ?? 0) - g) ** 2 + ((c[2] ?? 0) - b) ** 2;
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = index;
+        }
+      });
+      const sum = sums[best];
+      if (!sum) continue;
+      sum[0] = (sum[0] ?? 0) + r;
+      sum[1] = (sum[1] ?? 0) + g;
+      sum[2] = (sum[2] ?? 0) + b;
+      sum[3] = (sum[3] ?? 0) + 1;
+    }
+    centers = centers.map((c, index) => {
+      const sum = sums[index];
+      const n = sum?.[3] ?? 0;
+      return n ? [(sum?.[0] ?? 0) / n, (sum?.[1] ?? 0) / n, (sum?.[2] ?? 0) / n] : c;
+    });
+  }
+
+  // Inks print as solid colour: push each a little toward full strength (darker, richer).
+  return centers.map(([r = 0, g = 0, b = 0]) => {
+    const deepen = (/** @type {number} */ value) => Math.round(value * 0.9);
+    const ink = { r: deepen(r), g: deepen(g), b: deepen(b), luminance: 0 };
+    ink.luminance = (0.2126 * ink.r + 0.7152 * ink.g + 0.0722 * ink.b) / 255;
+    return ink;
+  });
+}
+
+/**
+ * The ink closest to a colour.
+ *
+ * @param {Ink[]} inks
+ * @param {number} r
+ * @param {number} g
+ * @param {number} b
+ */
+function nearestInk(inks, r, g, b) {
+  let best = inks[0];
+  let bestDistance = Infinity;
+  for (const ink of inks) {
+    const d = (ink.r - r) ** 2 + (ink.g - g) ** 2 + (ink.b - b) ** 2;
+    if (d < bestDistance) {
+      bestDistance = d;
+      best = ink;
+    }
+  }
+  return best;
+}
+
+/**
  * Average colour of a 3×3 neighbourhood around an image-space point, or null outside the image.
  *
- * @param {{ data: Uint8ClampedArray, width: number, height: number }} pixels
+ * @param {Pixels} pixels
  * @param {number} x
  * @param {number} y
  * @returns {[number, number, number] | null}
@@ -374,29 +488,6 @@ function pixelAt(pixels, x, y) {
     }
   }
   return [Math.round(r / count), Math.round(g / count), Math.round(b / count)];
-}
-
-/**
- * A hex colour (#rrggbb) with an alpha, for the paper's soft edge.
- *
- * @param {string} hex
- * @param {number} alpha
- */
-function withAlpha(hex, alpha) {
-  const value = Number.parseInt(hex.slice(1), 16);
-  return `rgb(${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255} / ${alpha})`;
-}
-
-/**
- * Pushes a screen colour toward a printing ink: more saturated, same hue.
- *
- * @param {[number, number, number]} color
- * @returns {[number, number, number]}
- */
-function inkColor([r, g, b]) {
-  const grey = (r + g + b) / 3;
-  const boost = (/** @type {number} */ channel) => Math.max(0, Math.min(255, Math.round(grey + (channel - grey) * LOOK.inkBoost)));
-  return [boost(r), boost(g), boost(b)];
 }
 
 /**

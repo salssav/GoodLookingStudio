@@ -63,11 +63,12 @@
     endcase
     assign demo_base = 'https://picsum.photos/seed/gls-' | append: demo_seed | append: '/'
     assign demo_src = demo_base | append: demo_width | append: '/' | append: demo_height
-    assign sample_width = demo_width | times: 2 | divided_by: 3
-    assign sample_height = demo_height | times: 2 | divided_by: 3
-    assign sample_src = demo_base | append: sample_width | append: '/' | append: sample_height
+    # Same URL (and both CORS requests, see crossorigin below) as the displayed photo, so they
+    # share one download: picsum gives a different photo for another size, and its seeds can
+    # drift between requests, which would put the wrong dots on the image.
+    assign sample_src = demo_src
     capture image_markup
-      echo '<img src="' | append: demo_src | append: '" width="' | append: demo_width | append: '" height="' | append: demo_height | append: '" alt="" loading="' | append: image_loading | append: '" class="' | append: image_class | append: '">'
+      echo '<img src="' | append: demo_src | append: '" width="' | append: demo_width | append: '" height="' | append: demo_height | append: '" alt="" crossorigin="anonymous" loading="' | append: image_loading | append: '" class="' | append: image_class | append: '">'
     endcapture
   endif
 -%}
