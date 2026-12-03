@@ -1,8 +1,8 @@
 {% doc %}
   One image in the home gallery. Image only: no title or caption. Optional
-  link (e.g. to the project on the Recent Work page). Its place and size in
-  the "a bit off" layout come from its position in the list (CSS pattern in
-  this file); halftone comes from studio-image.
+  link (e.g. to the project on the Recent Work page). Its place in the
+  "a bit off" layout comes from its position in the list (CSS pattern in this
+  file); halftone comes from studio-image.
 
   Reads its own `block.settings` (and `section.index` to load first-screen
   images eagerly); takes no render parameters.
@@ -42,7 +42,7 @@
   >
     {%- render 'studio-image',
       image: block.settings.image,
-      sizes: '(min-width: 750px) 25vw, 45vw',
+      sizes: '(min-width: 750px) 60vw, 90vw',
       class: 'gallery-item__image',
       loading: image_loading,
       demo_seed: block.id,
@@ -54,6 +54,20 @@
 {% stylesheet %}
   .gallery-item {
     min-width: 0;
+  }
+
+  /* Phones: alternate sides and widths, every third image full width. */
+  .gallery-item:nth-child(3n + 1) {
+    inline-size: 88%;
+  }
+
+  .gallery-item:nth-child(3n + 2) {
+    inline-size: 72%;
+    justify-self: end;
+  }
+
+  .gallery-item:nth-child(3n + 3) {
+    inline-size: 100%;
   }
 
   .gallery-item__inner {
@@ -74,69 +88,42 @@
     outline-offset: var(--focus-outline-offset);
   }
 
-  /* Phones: two narrow columns, staggered so it never reads as a grid. */
-  .gallery-item:nth-child(4n + 2) {
-    margin-block-start: 3rem;
-  }
-
-  .gallery-item:nth-child(4n + 3) {
-    inline-size: 80%;
-    justify-self: end;
-  }
-
-  .gallery-item:nth-child(4n + 4) {
-    inline-size: 85%;
-    margin-block-start: 1.5rem;
-  }
-
   /*
-    Desktop: an eight-step pattern on the 12-column grid. Small images (2–3
-    columns, roughly 190–300px on a laptop), 3–4 per row, each row dropping to
-    different heights with generous white space: calm, but a bit off.
+    Desktop: a six-step pattern on the 12-column grid. Mostly calm, slightly off:
+      1 wide on the left · 2 narrow on the right, dropped lower
+      3 medium, pushed in from the left · 4 medium on the right, dropped
+      5 almost full width, nudged right · 6 narrow, off-centre
   */
   @media screen and (min-width: 750px) {
     .gallery-item:nth-child(n) {
       inline-size: auto;
       justify-self: stretch;
-      margin-block-start: 0;
     }
 
-    .gallery-item:nth-child(8n + 1) {
-      grid-column: 1 / span 3;
+    .gallery-item:nth-child(6n + 1) {
+      grid-column: 1 / span 7;
     }
 
-    .gallery-item:nth-child(8n + 2) {
-      grid-column: 5 / span 2;
-      margin-block-start: 4rem;
+    .gallery-item:nth-child(6n + 2) {
+      grid-column: 9 / span 4;
+      margin-block-start: clamp(4rem, 12vw, 10rem);
     }
 
-    .gallery-item:nth-child(8n + 3) {
-      grid-column: 8 / span 3;
-      margin-block-start: 1.5rem;
+    .gallery-item:nth-child(6n + 3) {
+      grid-column: 2 / span 5;
     }
 
-    .gallery-item:nth-child(8n + 4) {
-      grid-column: 11 / span 2;
-      margin-block-start: 6rem;
+    .gallery-item:nth-child(6n + 4) {
+      grid-column: 8 / span 5;
+      margin-block-start: clamp(2rem, 6vw, 5rem);
     }
 
-    .gallery-item:nth-child(8n + 5) {
-      grid-column: 2 / span 2;
-      margin-block-start: 2rem;
+    .gallery-item:nth-child(6n + 5) {
+      grid-column: 2 / span 11;
     }
 
-    .gallery-item:nth-child(8n + 6) {
-      grid-column: 5 / span 3;
-    }
-
-    .gallery-item:nth-child(8n + 7) {
-      grid-column: 9 / span 2;
-      margin-block-start: 5rem;
-    }
-
-    .gallery-item:nth-child(8n + 8) {
-      grid-column: 11 / span 2;
-      margin-block-start: 1rem;
+    .gallery-item:nth-child(6n + 6) {
+      grid-column: 5 / span 5;
     }
   }
 {% endstylesheet %}

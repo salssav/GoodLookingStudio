@@ -11,13 +11,17 @@
 {%- liquid
   render 'studio-styles'
 
+  assign heading_id = 'RecentWorkHeading-' | append: section.id
 -%}
 
 <section
   class="section section--page-width studio-section studio-section--regular"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
 >
   <div class="recent-work">
-    {%- render 'studio-section-header', section: section -%}
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
 
     <div class="recent-work__list">
       {% content_for 'blocks' %}
@@ -48,6 +52,18 @@
     ]
   },
   "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label",
+      "default": "Recent work"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "Things I've made lately"
+    },
     {
       "type": "richtext",
       "id": "intro",

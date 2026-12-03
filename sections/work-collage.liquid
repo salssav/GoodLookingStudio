@@ -1,26 +1,17 @@
 {% comment %}
   Section contract.
-  The home page: an image-only gallery that feels "a bit off". Small images
-  (like quentinchambry.com / jonathancastro.pe) in a calm order, never quite
-  aligned: 3–4 per row, each dropped to a different height, lots of white
-  space. The pattern repeats every eight images and is pure CSS (no
-  randomness), so it reads as deliberate, not messy. No text, no intro.
-
-  The two interactions live here: every image gets the halftone loupe
-  (studio-image), and the logo bounces around the screen like the old DVD
-  screensaver (assets/bouncing-logo.js), recoloured on every bounce.
+  The home page: an image-only gallery that feels "a bit off". Big images in
+  a calm order, but never quite aligned: some wide, some narrow and pushed to
+  one side, pairs dropping at different heights. The pattern repeats every
+  six images and is pure CSS (no randomness), so it reads as deliberate, not
+  messy. No text, no intro. Every image gets the halftone effect through
+  studio-image.
 
   Visually hidden h1 (shop name) when it opens the page.
-  Tibo only adds, removes and reorders images (and optional links), and
-  uploads the logo that bounces.
+  Tibo only adds, removes and reorders images (and optional links).
   @example
   <!-- Home page (index.json), the only section -->
 {% endcomment %}
-
-<script
-  type="module"
-  src="{{ 'bouncing-logo.js' | asset_url }}"
-></script>
 
 <section class="off-gallery section section--full-width">
   {%- if section.index == 1 -%}
@@ -30,21 +21,6 @@
   <ul class="off-gallery__list" role="list">
     {% content_for 'blocks' %}
   </ul>
-
-  {%- comment -%}
-    Decorative, so hidden from screen readers. The logo is used as a mask, so any
-    PNG/SVG with transparency can be recoloured on each bounce.
-  {%- endcomment -%}
-  <bouncing-logo class="bouncing-logo" aria-hidden="true">
-    {%- if section.settings.bounce_logo != blank -%}
-      <span
-        class="bouncing-logo__mark"
-        style="--logo-url: url('{{ section.settings.bounce_logo | image_url: width: 400 }}'); aspect-ratio: {{ section.settings.bounce_logo.aspect_ratio }};"
-      ></span>
-    {%- else -%}
-      <span class="bouncing-logo__text">{{ shop.name | escape }}</span>
-    {%- endif -%}
-  </bouncing-logo>
 </section>
 
 {% stylesheet %}
@@ -52,87 +28,23 @@
     padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(4rem, 10vw, 8rem);
   }
 
-  /* Phones: two narrow, staggered columns. */
+  /* Phones: one column, images alternating sides at slightly different widths. */
   .off-gallery__list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1.25rem, 5vw, 2.5rem) 1rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 5vw, 2.5rem);
     margin: 0;
     padding: 0 var(--page-margin, 1rem);
     list-style: none;
   }
 
-  /* Desktop: a 12-column grid; each image in the 8-step pattern takes its own columns. */
+  /* Desktop: a 12-column grid; each image in the 6-step pattern takes its own columns. */
   @media screen and (min-width: 750px) {
     .off-gallery__list {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: clamp(1rem, 2.5vw, 2.5rem);
-      row-gap: clamp(2rem, 5vw, 4.5rem);
+      row-gap: clamp(2.5rem, 7vw, 6rem);
       align-items: start;
-    }
-  }
-
-  /* ---- Bouncing logo (positioned by bouncing-logo.js with transform) ---- */
-  .bouncing-logo {
-    --logo-color: #ffe500;
-
-    position: fixed;
-    inset-block-start: 0;
-    left: 0; /* stylelint-disable-line csstools/use-logical -- physical screen coordinates for the bounce */
-    z-index: var(--layer-raised);
-    display: block;
-    inline-size: clamp(4.5rem, 11vw, 9rem);
-    pointer-events: none;
-    will-change: transform;
-  }
-
-  /* Hidden until JS has placed it (and always hidden for reduced motion). */
-  .bouncing-logo:not([data-ready]) {
-    visibility: hidden;
-  }
-
-  .bouncing-logo__mark {
-    display: block;
-    inline-size: 100%;
-    background-color: var(--logo-color);
-    mask: var(--logo-url) center / contain no-repeat;
-  }
-
-  .bouncing-logo__text {
-    display: block;
-    inline-size: max-content;
-    color: var(--logo-color);
-    font-family: var(--font-heading--family);
-    font-weight: 700;
-    font-size: clamp(1.25rem, 2.4vw, 2rem);
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  .bouncing-logo:has(.bouncing-logo__text) {
-    inline-size: max-content;
-  }
-
-  /* The corner hit. */
-  .bouncing-logo.is-corner {
-    animation: bouncing-logo-corner 0.9s steps(2, jump-none) 1;
-  }
-
-  @keyframes bouncing-logo-corner {
-    0%,
-    100% {
-      filter: none;
-    }
-
-    50% {
-      filter: invert(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bouncing-logo {
-      display: none;
     }
   }
 {% endstylesheet %}
@@ -147,52 +59,25 @@
     }
   ],
   "disabled_on": {
-    "groups": [
-      "header",
-      "footer"
-    ]
+    "groups": ["header", "footer"]
   },
   "presets": [
     {
       "name": "t:gls.work_collage.name",
       "category": "t:gls.common.category",
       "blocks": {
-        "image_1": {
-          "type": "_collage-image"
-        },
-        "image_2": {
-          "type": "_collage-image"
-        },
-        "image_3": {
-          "type": "_collage-image"
-        },
-        "image_4": {
-          "type": "_collage-image"
-        },
-        "image_5": {
-          "type": "_collage-image"
-        },
-        "image_6": {
-          "type": "_collage-image"
-        },
-        "image_7": {
-          "type": "_collage-image"
-        },
-        "image_8": {
-          "type": "_collage-image"
-        },
-        "image_9": {
-          "type": "_collage-image"
-        },
-        "image_10": {
-          "type": "_collage-image"
-        },
-        "image_11": {
-          "type": "_collage-image"
-        },
-        "image_12": {
-          "type": "_collage-image"
-        }
+        "image_1": { "type": "_collage-image" },
+        "image_2": { "type": "_collage-image" },
+        "image_3": { "type": "_collage-image" },
+        "image_4": { "type": "_collage-image" },
+        "image_5": { "type": "_collage-image" },
+        "image_6": { "type": "_collage-image" },
+        "image_7": { "type": "_collage-image" },
+        "image_8": { "type": "_collage-image" },
+        "image_9": { "type": "_collage-image" },
+        "image_10": { "type": "_collage-image" },
+        "image_11": { "type": "_collage-image" },
+        "image_12": { "type": "_collage-image" }
       },
       "block_order": [
         "image_1",
@@ -208,14 +93,6 @@
         "image_11",
         "image_12"
       ]
-    }
-  ],
-  "settings": [
-    {
-      "type": "image_picker",
-      "id": "bounce_logo",
-      "label": "t:gls.work_collage.bounce_logo",
-      "info": "t:gls.work_collage.bounce_logo_info"
     }
   ]
 }

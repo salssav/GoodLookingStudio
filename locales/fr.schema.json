@@ -1210,10 +1210,8 @@
       "name": "Point numéroté"
     },
     "work_collage": {
-      "name": "Galerie d'accueil",
-      "button_link_info": "Laisse vide pour renvoyer vers la page Projets récents.",
-      "bounce_logo": "Logo rebondissant",
-      "bounce_logo_info": "Ton logo en PNG ou SVG à fond transparent. Il rebondit sur la page d'accueil et change de couleur à chaque rebond. Laisse vide pour faire rebondir le nom de la boutique."
+      "name": "Collage de projets",
+      "button_link_info": "Laisse vide pour renvoyer vers la page Projets récents."
     },
     "collage_image": {
       "name": "Image du collage",

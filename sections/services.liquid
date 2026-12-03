@@ -12,13 +12,17 @@
 {%- liquid
   render 'studio-styles'
 
+  assign heading_id = 'ServicesHeading-' | append: section.id
 -%}
 
 <section
   class="section section--page-width studio-section studio-section--regular"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
 >
   <div class="services">
-    {%- render 'studio-section-header', section: section -%}
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
 
     <div class="services__list">
       {% content_for 'blocks' %}
@@ -50,6 +54,18 @@
     ]
   },
   "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label",
+      "default": "Services"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "What I can make for you"
+    },
     {
       "type": "richtext",
       "id": "intro",

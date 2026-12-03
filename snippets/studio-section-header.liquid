@@ -1,26 +1,45 @@
 {% doc %}
-  Renders the top of a GoodLooking studio section. There are no visible
-  section titles (decided Dec 2026: the highlighted menu item already says
-  where you are). What remains:
+  Renders the header shared by the GoodLooking studio sections: an optional
+  print-style label, the big headline and an optional intro. Renders nothing
+  when all three are empty.
 
-  - a visually hidden <h1> with the page title when the section opens a page
-    template, so every page still has one h1 for screen readers and search;
-  - the section's optional intro text, if Tibo writes one.
+  The headline is an <h1> when the section is the first one on a page
+  template (Services, Recent Work, About...), otherwise an <h2>, so each page
+  keeps exactly one h1 without Tibo having to think about it.
 
   Styles come from `studio-styles`, which the calling section renders.
 
-  @param {object} section - The calling section (reads the optional intro setting)
+  @param {object} section - The calling section (reads label/heading/intro settings)
+  @param {string} heading_id - Unique id for the headline, used by aria-labelledby
 
   @example
-  {% render 'studio-section-header', section: section %}
+  {% render 'studio-section-header', section: section, heading_id: heading_id %}
 {% enddoc %}
 
-{%- if template.name == 'page' and section.index == 1 -%}
-  <h1 class="visually-hidden">{{ page.title | escape }}</h1>
-{%- endif -%}
+{%- liquid
+  assign heading_tag = 'h2'
+  if template.name == 'page' and section.index == 1
+    assign heading_tag = 'h1'
+  endif
+-%}
 
-{%- if section.settings.intro != blank -%}
-  <div class="studio-header">
-    <div class="studio-header__intro rte">{{ section.settings.intro }}</div>
-  </div>
+{%- if section.settings.label != blank
+  or section.settings.heading != blank
+  or section.settings.intro != blank
+-%}
+  <header class="studio-header">
+    {%- if section.settings.label != blank -%}
+      <p class="studio-label">{{ section.settings.label | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <{{ heading_tag }} id="{{ heading_id }}" class="studio-header__heading">
+        {{- section.settings.heading | escape -}}
+      </{{ heading_tag }}>
+    {%- endif -%}
+
+    {%- if section.settings.intro != blank -%}
+      <div class="studio-header__intro rte">{{ section.settings.intro }}</div>
+    {%- endif -%}
+  </header>
 {%- endif -%}

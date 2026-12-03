@@ -21,10 +21,7 @@
   {% endif %}
 >
   <div class="cta">
-    {%- if section.settings.heading != blank -%}
-      <h2 id="{{ heading_id }}" class="cta__heading">{{ section.settings.heading | escape }}</h2>
-    {%- endif -%}
-    {%- render 'studio-section-header', section: section -%}
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
 
     {%- if section.settings.button_label != blank -%}
       <a class="button cta__button" href="{{ button_link }}">{{ section.settings.button_label | escape }}</a>
@@ -38,17 +35,6 @@
     display: grid;
     padding-block-start: clamp(2rem, 6vw, 4rem);
     border-block-start: 3px dashed currentcolor;
-  }
-
-  /* The call to action's message, big: this is content, not a section title. */
-  .cta__heading {
-    margin: 0 0 var(--gap-lg);
-    font-family: var(--font-h1--family);
-    font-weight: var(--font-h1--weight);
-    font-size: clamp(2.25rem, 7vw, 5.5rem);
-    line-height: 0.95;
-    overflow-wrap: break-word;
-    text-wrap: balance;
   }
 
   .cta .studio-header {

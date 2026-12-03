@@ -18,17 +18,21 @@
   render 'studio-styles'
   render 'request-field-styles'
 
+  assign heading_id = 'RequestHeading-' | append: section.id
   assign form_id = 'RequestForm-' | append: section.id
   assign about_heading_id = 'RequestAboutHeading-' | append: section.id
   # Tells Tibo which page/form the email came from.
-  assign source_label = page.title
+  assign source_label = page.title | default: section.settings.heading
 -%}
 
 <section
   class="section section--page-width studio-section studio-section--regular"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
 >
   <div class="project-request">
-    {%- render 'studio-section-header', section: section -%}
+    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
 
     {%- form 'contact', id: form_id, class: 'project-request__form' -%}
       {%- if form.posted_successfully? -%}
@@ -291,6 +295,17 @@
     ]
   },
   "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:gls.common.label"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "Let's get to work"
+    },
     {
       "type": "richtext",
       "id": "intro",
