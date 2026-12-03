@@ -13,6 +13,11 @@
 
 {%- assign menu = section.settings.menu -%}
 
+<script
+  type="module"
+  src="{{ 'mobile-menu.js' | asset_url }}"
+></script>
+
 <header
   class="studio-nav studio-nav--blend studio-nav--sticky"
 >
@@ -37,27 +42,48 @@
   </a>
 
   {%- if menu.links.size > 0 -%}
+    {%- capture menu_list -%}
+    <ul class="studio-nav__list" role="list">
+      {%- for link in menu.links -%}
+        <li>
+          {%- comment -%}
+            The highlighted item replaces section titles: it marks the section you're in,
+            including sub-pages (e.g. Shop stays marked on a product page).
+          {%- endcomment -%}
+          <a
+            class="studio-nav__link{% if link.active or link.child_active %} is-active{% endif %}"
+            href="{{ link.url }}"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title | escape -}}
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+    {%- endcapture -%}
+
+    {%- comment -%} Desktop: the menu as one line of words. {%- endcomment -%}
     <nav class="studio-nav__menu" aria-label="{{ 'gls.nav.main' | t }}">
-      <ul class="studio-nav__list" role="list">
-        {%- for link in menu.links -%}
-          <li>
-            {%- comment -%}
-              The highlighted item replaces section titles: it marks the section you're in,
-              including sub-pages (e.g. Shop stays marked on a product page).
-            {%- endcomment -%}
-            <a
-              class="studio-nav__link{% if link.active or link.child_active %} is-active{% endif %}"
-              href="{{ link.url }}"
-              {% if link.current %}
-                aria-current="page"
-              {% endif %}
-            >
-              {{- link.title | escape -}}
-            </a>
-          </li>
-        {%- endfor -%}
-      </ul>
+      {{ menu_list }}
     </nav>
+
+    {%- comment -%}
+      Phones: a menu button (native <details>, works without JS) opening a full-screen
+      panel. assets/mobile-menu.js adds Escape, scroll lock and close-on-link.
+    {%- endcomment -%}
+    <mobile-menu class="studio-nav__mobile">
+      <details>
+        <summary class="studio-nav__toggle">
+          <span class="visually-hidden">{{ 'gls.nav.menu' | t }}</span>
+          <span class="studio-nav__bars" aria-hidden="true"></span>
+        </summary>
+        <nav class="studio-nav__panel" aria-label="{{ 'gls.nav.main' | t }}">
+          {{ menu_list }}
+        </nav>
+      </details>
+    </mobile-menu>
   {%- endif -%}
 
 </header>
@@ -134,29 +160,142 @@
     text-decoration-thickness: 1px;
   }
 
-  /* Current section: a solid block behind the word, like a selected label.
-     In the see-through header it inverts with whatever is underneath. */
+  /* Current section (and its sub-pages): underlined. */
   .studio-nav__link.is-active {
-    padding-inline: 0.2em;
-    margin-inline: -0.2em;
-    background-color: currentcolor;
-    text-decoration: none;
-  }
-
-  .studio-nav--blend .studio-nav__link.is-active {
-    background-color: #fff;
-    color: #000;
-  }
-
-  .studio-nav:not(.studio-nav--blend) .studio-nav__link.is-active {
-    background-color: var(--color-foreground);
-    color: var(--color-background);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
   }
 
   .studio-nav__brand:focus-visible,
-  .studio-nav__link:focus-visible {
+  .studio-nav__link:focus-visible,
+  .studio-nav__toggle:focus-visible {
     outline: var(--focus-outline-width) solid currentcolor;
     outline-offset: var(--focus-outline-offset);
+  }
+
+  /* ---- Phones: name top left, menu button top right, full-screen panel ---- */
+  .studio-nav__mobile {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .studio-nav {
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .studio-nav__menu {
+      display: none;
+    }
+
+    .studio-nav__mobile {
+      display: block;
+    }
+
+    /* Name and button stay on top of the open panel. */
+    .studio-nav__brand {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Three flat bars that turn into an X when open. 44px tap target. */
+    .studio-nav__toggle {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      margin-inline-end: -0.6rem;
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .studio-nav__toggle::-webkit-details-marker {
+      display: none;
+    }
+
+    .studio-nav__bars,
+    .studio-nav__bars::before,
+    .studio-nav__bars::after {
+      display: block;
+      inline-size: 1.5rem;
+      block-size: 2px;
+      background-color: currentcolor;
+      transition: transform var(--animation-speed) var(--animation-easing);
+    }
+
+    .studio-nav__bars {
+      position: relative;
+    }
+
+    .studio-nav__bars::before,
+    .studio-nav__bars::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+    }
+
+    .studio-nav__bars::before {
+      transform: translateY(-7px);
+    }
+
+    .studio-nav__bars::after {
+      transform: translateY(7px);
+    }
+
+    details[open] .studio-nav__bars {
+      background-color: transparent;
+    }
+
+    details[open] .studio-nav__bars::before {
+      transform: rotate(45deg);
+    }
+
+    details[open] .studio-nav__bars::after {
+      transform: rotate(-45deg);
+    }
+
+    /* The panel: the whole screen, big plain words, starting under the header line. */
+    .studio-nav__panel {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow-y: auto;
+      padding: calc(var(--padding-lg) * 2 + 2.75rem) var(--page-margin, 1rem) var(--padding-xl);
+      background-color: var(--color-background);
+      color: var(--color-foreground);
+    }
+
+    .studio-nav__panel .studio-nav__list {
+      flex-direction: column;
+      gap: var(--gap-md);
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    /* While the panel is open the header stops blending, so it reads on the plain panel. */
+    #header-group:has(.studio-nav__mobile details[open]) {
+      mix-blend-mode: normal;
+    }
+
+    .studio-nav:has(.studio-nav__mobile details[open]) {
+      color: var(--color-foreground);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-nav__bars,
+    .studio-nav__bars::before,
+    .studio-nav__bars::after {
+      transition: none;
+    }
+  }
+
+  /* No page scrolling behind the open phone menu (class set by mobile-menu.js). */
+  html.mobile-menu-open {
+    overflow: hidden;
   }
 
 {% endstylesheet %}

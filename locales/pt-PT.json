@@ -403,7 +403,8 @@
       "view_project": "Ver projeto"
     },
     "nav": {
-      "main": "Principal"
+      "main": "Principal",
+      "menu": "Menu"
     }
   }
 }
