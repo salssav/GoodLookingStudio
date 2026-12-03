@@ -10,17 +10,13 @@
 {%- liquid
   render 'studio-styles'
 
-  assign heading_id = 'StepsHeading-' | append: section.id
 -%}
 
 <section
   class="section section--page-width studio-section studio-section--regular"
-  {% if section.settings.heading != blank %}
-    aria-labelledby="{{ heading_id }}"
-  {% endif %}
 >
   <div class="steps">
-    {%- render 'studio-section-header', section: section, heading_id: heading_id -%}
+    {%- render 'studio-section-header', section: section -%}
 
     <ol class="steps__list" role="list">
       {% content_for 'blocks' %}
@@ -62,17 +58,6 @@
     ]
   },
   "settings": [
-    {
-      "type": "text",
-      "id": "label",
-      "label": "t:gls.common.label"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "t:gls.common.heading",
-      "default": "How we work together"
-    },
     {
       "type": "richtext",
       "id": "intro",

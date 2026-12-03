@@ -41,8 +41,12 @@
       <ul class="studio-nav__list" role="list">
         {%- for link in menu.links -%}
           <li>
+            {%- comment -%}
+              The highlighted item replaces section titles: it marks the section you're in,
+              including sub-pages (e.g. Shop stays marked on a product page).
+            {%- endcomment -%}
             <a
-              class="studio-nav__link"
+              class="studio-nav__link{% if link.active or link.child_active %} is-active{% endif %}"
               href="{{ link.url }}"
               {% if link.current %}
                 aria-current="page"
@@ -127,10 +131,28 @@
     text-underline-offset: 0.2em;
   }
 
-  .studio-nav__link:hover,
-  .studio-nav__link[aria-current='page'] {
+  .studio-nav__link:hover {
     text-decoration: underline;
     text-decoration-thickness: 1px;
+  }
+
+  /* Current section: a solid block behind the word, like a selected label.
+     In the see-through header it inverts with whatever is underneath. */
+  .studio-nav__link.is-active {
+    padding-inline: 0.2em;
+    margin-inline: -0.2em;
+    background-color: currentcolor;
+    text-decoration: none;
+  }
+
+  .studio-nav--blend .studio-nav__link.is-active {
+    background-color: #fff;
+    color: #000;
+  }
+
+  .studio-nav:not(.studio-nav--blend) .studio-nav__link.is-active {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
   }
 
   .studio-nav__brand:focus-visible,

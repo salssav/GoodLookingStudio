@@ -49,6 +49,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - **2D and print-inspired.** No 3D.
 - It must **not feel like a generic Shopify store.**
 - Mobile-first, fast, accessible. Respect `prefers-reduced-motion`.
+- **No section titles (decided Dec 3, 2026).** Sections have no visible label/headline; the highlighted menu item (solid block behind the current section) says where you are. Each page keeps a visually hidden `<h1>` (page title) via `snippets/studio-section-header.liquid`.
 - **The editor is for content only (decided Dec 3, 2026).** Tibo can add, remove, reorder and edit texts, images, links and blocks. No design settings for him: no colours, fonts, spacing, sizes, effect toggles or effect tuning. Design values live in code (CSS / JS constants). Horizon's own Theme settings stay as they are, but don't add new ones.
 
 ## Visual direction
@@ -58,7 +59,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - **Images are the hero.** Big, bright, edge-to-edge or loosely collaged. The layout and UI stay quiet (lots of space, simple grid, few colours) so the work pops.
 - **Typography does the heavy lifting.** Big, confident headlines in Tibo's chosen font; simple, readable body text. Use type as a graphic element, not just labels.
 - **Print language everywhere:** halftone dots, ink colours, slight off-register, stickers, stitches, tickets and labels. Use it in details, never as clutter.
-- **Playful but controlled:** one signature interaction (halftone) plus a few small surprises. Nothing should block reading or shopping.
+- **Playful but controlled: exactly two "wow" interactions (decided Dec 3, 2026):** 1) the halftone loupe on images, 2) the bouncing logo on the home page (DVD-screensaver style, recoloured on every bounce, `assets/bouncing-logo.js`). No other effects (no reveal / squeegee, no sticker). Nothing should block reading or shopping.
 - **Personal:** first-person copy, Tibo's face and hands in the studio, real process photos rather than stock.
 - **Flat and 2D:** no 3D, no glassmorphism, no heavy shadows or gradients. Clear edges, solid colours, visible grid.
 - **Avoid:** generic Shopify look (standard banners, carousels, "Shop now" heroes, rounded-card templates), dark-agency minimalism with no colour, too many animations at once.
@@ -80,7 +81,7 @@ Fonts, colour palette, logo, illustrations, stickers and all photos/copy are com
 - Placeholder content must be obviously placeholder (e.g. "Project title", Shopify placeholder SVGs), never fake real-looking content.
 
 ## Sitemap
-1. **Home (decided Dec 3, 2026): an image-only gallery that feels "a bit off"** (like jetserviceworldwide.com): big images in a calm order, never quite aligned (wide left / narrow right dropped / pushed-in pairs / near-full width). Fixed 6-step CSS pattern on a 12-col grid, not random (random scatter was "too disorganized"). No text, no titles. Section `work-collage`, blocks `_collage-image` (image + optional link).
+1. **Home (decided Dec 3, 2026): an image-only gallery that feels "a bit off".** Small images like quentinchambry.com / jonathancastro.pe (2–3 of 12 columns, 3–4 per row, each dropped to a different height, lots of white space). Fixed 8-step CSS pattern, not random. No text, no titles. Section `work-collage` (setting: bouncing logo image), blocks `_collage-image` (image + optional link).
 2. **Services:** one block per service with examples, what's included, minimums, and a "start a project" button.
 3. **Recent Work:** **one long page** (decided). One section, one block per project (images, client, what was done, technique). Tibo adds/reorders projects as blocks. Individual project pages may come after launch.
 4. **Shop:** simple grid of big product photos; product pages show garment, fit, sizes and technique.
@@ -96,7 +97,7 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - **Hover (desktop):** around the cursor, the image turns into halftone dots, like a magnifier showing the print underneath. The dots ease back to the normal image when the cursor leaves.
 - **Reveal (all devices):** when an image scrolls into view, it starts as coarse dots that shrink and fill in until the full photo appears. This is the touch/mobile version.
 - With `prefers-reduced-motion`: show the normal image, with no animation.
-- **Built (Dec 3, 2026), analog version:** `assets/halftone.js` (`<halftone-image>`) "prints" each image once into an offscreen sheet like a screen print: CMYK separation (black only in shadows), each ink on its own rotated screen (rosettes), rough hand-made dots, blotchy coverage, misregistration, paper grain and ink speckle, multiply-layered on warm paper. Hover shows that sheet through a rough ink-spatter opening; below-the-fold images arrive printed and get squeegeed off top to bottom. All tunables in the `LOOK` constant at the top of the file. Wrapped in via `snippets/studio-image.liquid`.
+- **Built (Dec 3, 2026), loupe version:** `assets/halftone.js` (`<halftone-image>`): around the pointer, a clean circular loupe shows the image magnified (~3x) as halftone dots in **the image's own colours** (slightly ink-boosted), sized by how much ink each spot needs, on paper; the dot screen is anchored to the image so dots slide past like real print under glass. Rejected before: digital uniform dots, CMYK rosettes with splash edge ("doesn't look like screenprint", "colours not from the image"), squeegee reveal. Tunables in `LOOK`. Wrapped in via `snippets/studio-image.liquid`.
 - **TEMP demo photos:** `demo_photos = true` in `snippets/studio-image.liquid` fills empty image slots (that pass `demo_seed`) with picsum.photos test images. **Set it to false before launch.**
 
 **Implementation**
