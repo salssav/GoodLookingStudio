@@ -1,8 +1,9 @@
 {% doc %}
   One image in the home gallery. Image only: no title or caption. Optional
-  link (e.g. to the project on the Recent Work page). Its place and size in
-  the "a bit off" layout come from its position in the list (CSS pattern in
-  this file); halftone comes from studio-image.
+  link (e.g. to the project on the Recent Work page). It keeps its own
+  proportions and stretches to fill its row in the justified gallery
+  (--ratio = width / height drives the flex sizing); halftone comes from
+  studio-image.
 
   Reads its own `block.settings` (and `section.index` to load first-screen
   images eagerly); takes no render parameters.
@@ -24,6 +25,20 @@
   # TEMP demo photos: give empty slots varied shapes (portrait / square / landscape).
   assign demo_shape = block.id | slice: -1 | plus: 0 | modulo: 3
 
+  # Width / height, so the row can size this image without cropping it.
+  if block.settings.image != blank
+    assign ratio = block.settings.image.aspect_ratio
+  else
+    case demo_shape
+      when 1
+        assign ratio = 1
+      when 2
+        assign ratio = 1.5
+      else
+        assign ratio = 0.8
+    endcase
+  endif
+
   if block.settings.link != blank
     assign item_tag = 'a'
   else
@@ -31,7 +46,7 @@
   endif
 -%}
 
-<li class="gallery-item" {{ block.shopify_attributes }}>
+<li class="gallery-item" style="--ratio: {{ ratio }};" {{ block.shopify_attributes }}>
   <{{ item_tag }}
     class="gallery-item__inner"
     {% if block.settings.link != blank %}
@@ -42,7 +57,7 @@
   >
     {%- render 'studio-image',
       image: block.settings.image,
-      sizes: '(min-width: 750px) 40vw, 90vw',
+      sizes: '(min-width: 750px) 40vw, 70vw',
       class: 'gallery-item__image',
       loading: image_loading,
       demo_seed: block.id,
@@ -52,7 +67,13 @@
 </li>
 
 {% stylesheet %}
+  /*
+    Justified rows (like jonathancastro.pe): every image keeps its proportions;
+    flex-basis = ratio × row height, and the spare width is shared out in
+    proportion to the ratio, so each row ends flush with both edges.
+  */
   .gallery-item {
+    flex: var(--ratio) 1 calc(var(--ratio) * var(--gallery-row));
     min-width: 0;
   }
 
@@ -62,72 +83,15 @@
   }
 
   .gallery-item__image {
+    inline-size: 100%;
     block-size: auto;
-  }
-
-  .gallery-item .studio-image--placeholder {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
   }
 
   a.gallery-item__inner:focus-visible {
     outline: var(--focus-outline-width) solid currentcolor;
-    outline-offset: var(--focus-outline-offset);
-  }
-
-  /* Phones: one column, images alternating sides at slightly different widths. */
-  .gallery-item:nth-child(3n + 1) {
-    inline-size: 86%;
-  }
-
-  .gallery-item:nth-child(3n + 2) {
-    inline-size: 72%;
-    justify-self: end;
-  }
-
-  .gallery-item:nth-child(3n + 3) {
-    inline-size: 94%;
-    justify-self: center;
-  }
-
-  /*
-    Desktop: a six-step pattern on the 12-column grid. Medium images (4–5
-    columns, roughly 400–500px on a laptop), mostly two per row, each dropped
-    to a different height with white space around: calm, but a bit off.
-  */
-  @media screen and (min-width: 750px) {
-    .gallery-item:nth-child(n) {
-      inline-size: auto;
-      justify-self: stretch;
-      margin-block-start: 0;
-    }
-
-    .gallery-item:nth-child(6n + 1) {
-      grid-column: 1 / span 5;
-    }
-
-    .gallery-item:nth-child(6n + 2) {
-      grid-column: 8 / span 4;
-      margin-block-start: 6rem;
-    }
-
-    .gallery-item:nth-child(6n + 3) {
-      grid-column: 2 / span 4;
-    }
-
-    .gallery-item:nth-child(6n + 4) {
-      grid-column: 7 / span 5;
-      margin-block-start: 3rem;
-    }
-
-    .gallery-item:nth-child(6n + 5) {
-      grid-column: 1 / span 4;
-      margin-block-start: 2rem;
-    }
-
-    .gallery-item:nth-child(6n + 6) {
-      grid-column: 6 / span 4;
-      margin-block-start: 7rem;
-    }
+    outline-offset: calc(var(--focus-outline-width) * -1);
   }
 {% endstylesheet %}
 

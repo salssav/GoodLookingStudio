@@ -1,10 +1,9 @@
 {% comment %}
   Section contract.
-  The home page: an image-only gallery that feels "a bit off". Medium images
-  in a calm order, never quite aligned: mostly two per row, each dropped to
-  a different height, with white space around. The pattern repeats every six
-  images and is pure CSS (no randomness), so it reads as deliberate, not
-  messy. No text, no intro.
+  The home page: an image-only, edge-to-edge gallery in justified rows, like
+  jonathancastro.pe: every row has the same height, images keep their own
+  proportions and fill the full width with no gaps. Pure CSS (flex), so it
+  works without JS. No text, no intro.
 
   The two interactions live here: every image gets the halftone loupe
   (studio-image), and the logo bounces around the screen like the old DVD
@@ -49,27 +48,29 @@
 
 {% stylesheet %}
   .off-gallery {
-    padding-block: clamp(0.5rem, 2vw, 1.5rem) clamp(4rem, 10vw, 8rem);
+    /* Row height: tall enough that the work reads big, short enough for several per row. */
+    --gallery-row: 40vw;
+
+    padding-block: 0 clamp(3rem, 8vw, 6rem);
   }
 
-  /* Phones: one column (widths alternate per image). */
   .off-gallery__list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.5rem, 6vw, 2.5rem);
-    align-items: start;
+    display: flex;
+    flex-wrap: wrap;
     margin: 0;
-    padding: 0 var(--page-margin, 1rem);
+    padding: 0;
     list-style: none;
   }
 
-  /* Desktop: a 12-column grid; each image in the 6-step pattern takes its own columns. */
+  /* The last row stays at row height (left-aligned) instead of stretching huge. */
+  .off-gallery__list::after {
+    content: '';
+    flex: 999 1 0;
+  }
+
   @media screen and (min-width: 750px) {
-    .off-gallery__list {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: clamp(1rem, 2.5vw, 2.5rem);
-      row-gap: clamp(2.5rem, 6vw, 5rem);
-      align-items: start;
+    .off-gallery {
+      --gallery-row: 22vw;
     }
   }
 

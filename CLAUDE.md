@@ -82,7 +82,7 @@ Fonts, colour palette, logo, illustrations, stickers and all photos/copy are com
 - Placeholder content must be obviously placeholder (e.g. "Project title", Shopify placeholder SVGs), never fake real-looking content.
 
 ## Sitemap
-1. **Home (decided Dec 3, 2026): an image-only gallery that feels "a bit off".** Small images like quentinchambry.com / jonathancastro.pe (2–3 of 12 columns, 3–4 per row, each dropped to a different height, lots of white space). Fixed 8-step CSS pattern, not random. No text, no titles. Section `work-collage` (setting: bouncing logo image), blocks `_collage-image` (image + optional link).
+1. **Home (decided Dec 3, 2026): an image-only, edge-to-edge justified gallery, like jonathancastro.pe.** Rows of equal height (22vw desktop, 40vw phones), images keep their own proportions and fill the full width with no gaps (pure CSS flex, `--ratio` per image). No text, no titles. Earlier tries rejected: random scatter, tiny off-grid images, medium off-grid images. Section `work-collage` (setting: bouncing logo image), blocks `_collage-image` (image + optional link).
 2. **Services:** one block per service with examples, what's included, minimums, and a "start a project" button.
 3. **Recent Work:** **one long page** (decided). One section, one block per project (images, client, what was done, technique). Tibo adds/reorders projects as blocks. Individual project pages may come after launch.
 4. **Shop:** simple grid of big product photos; product pages show garment, fit, sizes and technique.
