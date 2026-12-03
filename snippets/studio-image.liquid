@@ -96,6 +96,11 @@
     block-size: 100%;
   }
 
+  /* Touch: sideways drags move the print square, up/down swipes still scroll. */
+  .halftone {
+    touch-action: pan-y;
+  }
+
   .halftone__canvas {
     position: absolute;
     inset: 0;

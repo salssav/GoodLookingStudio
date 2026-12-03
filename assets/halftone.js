@@ -13,7 +13,9 @@
  *   under them. Where the image is white, no ink: the paper stays white.
  * - Transparent PNGs are laid on white paper first, so they never print black.
  * - The dot screen is anchored to the image; the window has crisp square edges.
- * - Mouse/pen: on hover. Touch: press and move a finger; scrolling still works.
+ * - Mouse/pen: on hover. Touch: tap to place the square where you tap, drag
+ *   sideways to move it (vertical swipes still scroll the page); it stays put
+ *   until you scroll or tap outside the image.
  * - prefers-reduced-motion: nothing runs; the plain image is shown.
  *
  * Pixels come from a CORS-enabled copy of the image (data-sample-src). If the
@@ -98,8 +100,7 @@ class HalftoneImage extends HTMLElement {
     this.addEventListener('pointermove', this.#onPointerMove, { signal });
     this.addEventListener('pointerdown', this.#onPointerMove, { signal });
     this.addEventListener('pointerleave', this.#onPointerEnd, { signal });
-    this.addEventListener('pointerup', this.#onTouchEnd, { signal });
-    this.addEventListener('pointercancel', this.#onPointerEnd, { signal });
+    this.addEventListener('pointercancel', this.#onTouchCancel, { signal });
     reducedMotion.addEventListener('change', this.#onMotionChange, { signal });
 
     this.#resize = new ResizeObserver(() => this.#measure());
@@ -108,6 +109,8 @@ class HalftoneImage extends HTMLElement {
 
   disconnectedCallback() {
     this.#listeners?.abort();
+    this.#touchListeners?.abort();
+    this.#touchListeners = null;
     this.#resize?.disconnect();
     cancelAnimationFrame(this.#frame);
     this.#canvas?.remove();
@@ -236,15 +239,45 @@ class HalftoneImage extends HTMLElement {
     this.#start();
   };
 
-  #onPointerEnd = () => {
-    this.#lens.active = false;
-    this.#start();
+  /** @param {PointerEvent} event */
+  #onPointerEnd = (event) => {
+    // On touch, pointerleave fires as the finger lifts: keep the square where it was tapped.
+    if (event.pointerType === 'touch') {
+      this.#closeOnScrollOrTapOutside();
+      return;
+    }
+    this.#close();
   };
 
-  /** @param {PointerEvent} event */
-  #onTouchEnd = (event) => {
-    if (event.pointerType !== 'mouse') this.#onPointerEnd();
+  /** The browser took the touch for a scroll: close. */
+  #onTouchCancel = () => {
+    this.#close();
   };
+
+  #close() {
+    this.#touchListeners?.abort();
+    this.#touchListeners = null;
+    this.#lens.active = false;
+    this.#start();
+  }
+
+  /** @type {AbortController | null} */
+  #touchListeners = null;
+
+  /** After a tap the square stays; the next scroll, or a tap anywhere else, closes it. */
+  #closeOnScrollOrTapOutside() {
+    if (this.#touchListeners) return;
+    this.#touchListeners = new AbortController();
+    const { signal } = this.#touchListeners;
+    window.addEventListener('scroll', () => this.#close(), { signal, passive: true, once: true });
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!(event.target instanceof Node) || !this.contains(event.target)) this.#close();
+      },
+      { signal, capture: true }
+    );
+  }
 
   #onMotionChange = () => {
     if (!reducedMotion.matches) return;

@@ -38,7 +38,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - **Translations:** our keys live under a top-level `gls` namespace in every locale file. Editor labels: English + French (Tibo's admin is in French). Storefront strings: EN/FR/PT. Every locale file needs the keys (Theme Check `MatchingTranslations`).
 - **Page handles** the theme expects: `services`, `recent-work`, `about`, `lets-get-to-work` (each page uses the template of the same name). The sticker and service buttons fall back to `/pages/lets-get-to-work`.
 - Locale files must stay LF line endings.
-- **Header:** `sections/studio-header.liquid` (one line of text: name/logo + menu; no cart link, no icons; sticky, see-through blend) replaces Horizon's header and announcement bar in `header-group.json`. The cart drawer opens automatically on add-to-cart (`auto_open_cart_drawer`), since there's no cart link. Never bring back the icon-row Shopify look.
+- **Header:** `sections/studio-header.liquid` (one line of text: name/logo + menu; no cart link, no icons; sticky, see-through blend). **Phones:** name top left + three-bar menu button top right (native `<details>`, `assets/mobile-menu.js` adds Escape / scroll lock / close-on-link) opening a full-screen panel of big links, like jetserviceworldwide.com replaces Horizon's header and announcement bar in `header-group.json`. The cart drawer opens automatically on add-to-cart (`auto_open_cart_drawer`), since there's no cart link. Never bring back the icon-row Shopify look.
 - **No rounded corners anywhere:** global `border-radius: 0 !important` at the end of `assets/base.css` (buttons, inputs, swatches, badges, footer email field...). No round buttons or containers in new work either.
 
 ## Design principles
@@ -50,7 +50,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - **2D and print-inspired.** No 3D.
 - It must **not feel like a generic Shopify store.**
 - Mobile-first, fast, accessible. Respect `prefers-reduced-motion`.
-- **No section titles (decided Dec 3, 2026).** Sections have no visible label/headline; the highlighted menu item (solid block behind the current section) says where you are. Each page keeps a visually hidden `<h1>` (page title) via `snippets/studio-section-header.liquid`.
+- **No section titles (decided Dec 3, 2026).** Sections have no visible label/headline; the current menu item is underlined (no black block) and says where you are. Each page keeps a visually hidden `<h1>` (page title) via `snippets/studio-section-header.liquid`.
 - **The editor is for content only (decided Dec 3, 2026).** Tibo can add, remove, reorder and edit texts, images, links and blocks. No design settings for him: no colours, fonts, spacing, sizes, effect toggles or effect tuning. Design values live in code (CSS / JS constants). Horizon's own Theme settings stay as they are, but don't add new ones.
 
 ## Visual direction
@@ -98,7 +98,8 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - **Hover (desktop):** around the cursor, the image turns into halftone dots, like a magnifier showing the print underneath. The dots ease back to the normal image when the cursor leaves.
 - **Reveal (all devices):** when an image scrolls into view, it starts as coarse dots that shrink and fill in until the full photo appears. This is the touch/mobile version.
 - With `prefers-reduced-motion`: show the normal image, with no animation.
-- **Built (Dec 3, 2026), screen-print window:** `assets/halftone.js` (`<halftone-image>`): around the pointer, a crisp SQUARE window (like a printing screen) shows the same image, same size and place, as halftone dots in **max 4 inks separated from the image itself** (distinct-colour picks + light k-means). Each dot uses the nearest ink, sized by how much of that ink the spot needs; white = paper, no ink (transparent PNGs are laid on white first, so they never turn black). Dot screen anchored to the image. Rejected before: uniform digital dots, CMYK rosettes with splash edge, magnifying loupe, round soft lens, squeegee reveal. Tunables in `LOOK`. Wrapped in via `snippets/studio-image.liquid`.
+- **Built (Dec 3, 2026), screen-print window:** `assets/halftone.js` (`<halftone-image>`): around the pointer, a crisp SQUARE window (like a printing screen) shows the same image, same size and place, as halftone dots in **max 4 inks separated from the image itself** (distinct-colour picks + light k-means). Each dot uses the nearest ink, sized by how much of that ink the spot needs; white = paper, no ink (transparent PNGs are laid on white first, so they never turn black). Dot screen anchored to the image. Rejected before: uniform digital dots, CMYK rosettes with splash edge, magnifying loupe, round soft lens, squeegee reveal. Touch: tap places the square, sideways drag moves it (`touch-action: pan-y` keeps vertical scrolling), scroll or tap outside closes it. Tunables in `LOOK`. Wrapped in via `snippets/studio-image.liquid`.
+- **Mobile:** no horizontal scrolling (`overflow-x: clip` on html/body in base.css); home gallery rows 30vw on phones (2–3 per row), 22vw on desktop.
 - **TEMP demo photos:** `demo_photos = true` in `snippets/studio-image.liquid` fills empty image slots (that pass `demo_seed`) with picsum.photos test images. **Set it to false before launch.**
 
 **Implementation**

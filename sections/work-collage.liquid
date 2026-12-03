@@ -48,8 +48,9 @@
 
 {% stylesheet %}
   .off-gallery {
-    /* Row height: tall enough that the work reads big, short enough for several per row. */
-    --gallery-row: 40vw;
+    /* Row height: tall enough that the work reads big, short enough for several per row.
+       Phones: smaller, so 2–3 images share a row. */
+    --gallery-row: 30vw;
 
     padding-block: 0 clamp(3rem, 8vw, 6rem);
   }
