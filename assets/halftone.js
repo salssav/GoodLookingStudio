@@ -12,8 +12,12 @@
  *   spot needs (a light pink spot = a small red dot), so the dots match what's
  *   under them. Where the image is white, no ink: the paper stays white.
  * - Transparent PNGs are laid on white paper first, so they never print black.
- * - Raw, imperfect dots (all fixed in place, nothing animates): lumpy edges,
- *   uneven sizes, small dots dropping out, softly patchy coverage.
+ * - Raw, imperfect dots (fixed in place, derived from position, never time):
+ *   lumpy edges, uneven sizes, small dots dropping out, softly patchy coverage.
+ * - Touch screens (no hover) also get a SCROLL REVEAL: an image that scrolls
+ *   into view starts as a coarse, rough halftone of itself and "develops"
+ *   into the photo, dots shrinking and filling in. Images already on screen
+ *   when the page loads are never covered, so nothing flashes.
  * - The dot screen is anchored to the image; the window has crisp square edges.
  * - Mouse/pen: on hover. Touch: tap to place the square where you tap, drag
  *   sideways to move it (vertical swipes still scroll the page); it stays put
@@ -37,7 +41,12 @@ const LOOK = {
   roughness: 0.28, // how lumpy each dot's edge is (0 = perfect circles)
   dropout: 0.5, // chance that a small dot doesn't print at all
   pressure: 0.45, // uneven squeegee pressure: how much lighter some soft patches print
+  revealScale: 3.2, // touch screens: the reveal starts with dots this many times bigger
+  revealSeconds: 1.4, // how long an image takes to "develop" from print to photo
 };
+
+/** Touch screens (no hover) get the scroll reveal instead of the hover square. */
+const canHover = matchMedia('(hover: hover) and (pointer: fine)');
 
 // Every imperfection below is derived from the dot's position on the image, never from
 // time, so the print is still: moving the pointer only reveals more of the same print.
@@ -91,6 +100,15 @@ class HalftoneImage extends HTMLElement {
   // The screen window: where it is, where it's heading, how open it is.
   #lens = { x: 0, y: 0, targetX: 0, targetY: 0, open: 0, active: false };
 
+  // Touch reveal: 'none', 'covered' (printed, waiting to scroll in) or 'developing'.
+  #reveal = { state: 'none', start: 0 };
+
+  /** @type {IntersectionObserver | null} */
+  #near = null;
+
+  /** @type {IntersectionObserver | null} */
+  #inView = null;
+
   connectedCallback() {
     if (reducedMotion.matches) return;
 
@@ -113,9 +131,61 @@ class HalftoneImage extends HTMLElement {
 
     this.#resize = new ResizeObserver(() => this.#measure());
     this.#resize.observe(this);
+
+    if (!canHover.matches) this.#setUpReveal();
+  }
+
+  /**
+   * Touch screens: print the image ahead of time when it gets near the screen, and let it
+   * develop into the photo once it's really in view.
+   */
+  #setUpReveal() {
+    let firstCheck = true;
+    this.#inView = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        if (firstCheck) {
+          firstCheck = false;
+          // Already on screen at load: leave it as a photo (no flash back to dots).
+          if (!entry.isIntersecting) {
+            this.#reveal.state = 'covered';
+            this.#loadSample();
+          }
+          return;
+        }
+        if (entry.isIntersecting) this.#develop();
+      },
+      { threshold: 0.3 }
+    );
+    this.#inView.observe(this);
+
+    // Start loading pixels a little before the image arrives, so the print is ready in time.
+    this.#near = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting && this.#reveal.state === 'covered') this.#loadSample();
+      },
+      { rootMargin: '400px 0px' }
+    );
+    this.#near.observe(this);
+  }
+
+  /** Starts developing from print to photo (or just shows the photo if the print isn't ready). */
+  #develop() {
+    if (this.#reveal.state !== 'covered') return;
+    if (!this.#pixels) {
+      this.#reveal.state = 'none';
+      this.#clear();
+      return;
+    }
+    this.#reveal = { state: 'developing', start: performance.now() };
+    this.#start();
   }
 
   disconnectedCallback() {
+    this.#near?.disconnect();
+    this.#inView?.disconnect();
+    this.#near = null;
+    this.#inView = null;
     this.#listeners?.abort();
     this.#touchListeners?.abort();
     this.#touchListeners = null;
@@ -145,6 +215,7 @@ class HalftoneImage extends HTMLElement {
     sample.decoding = 'async';
     sample.addEventListener('load', () => {
       this.#readPixels();
+      if (this.#reveal.state === 'covered') this.#draw();
       this.#start();
     });
     sample.addEventListener('error', () => this.#fail());
@@ -154,6 +225,7 @@ class HalftoneImage extends HTMLElement {
 
   /** The canvas can't read the pixels (CORS) or the sample failed: keep the plain image. */
   #fail() {
+    this.#reveal.state = 'none';
     this.#lens.active = false;
     this.#lens.open = 0;
     cancelAnimationFrame(this.#frame);
@@ -180,7 +252,10 @@ class HalftoneImage extends HTMLElement {
     this.#ratio = ratio;
     this.#canvas.width = Math.round(width * ratio);
     this.#canvas.height = Math.round(height * ratio);
-    if (this.#sample?.complete) this.#readPixels();
+    if (this.#sample?.complete) {
+      this.#readPixels();
+      if (this.#reveal.state === 'covered') this.#draw();
+    }
   }
 
   /** Reads the sample at display size on white paper, cropped like `object-fit: cover`. */
@@ -230,7 +305,7 @@ class HalftoneImage extends HTMLElement {
 
   /** @param {PointerEvent} event */
   #onPointerMove = (event) => {
-    if (!this.#canvas) return;
+    if (!this.#canvas || this.#reveal.state !== 'none') return;
     // offsetX/Y are in the element's own coordinates when the target is the image or this element.
     if (event.target !== this.#img && event.target !== this) return;
 
@@ -289,6 +364,7 @@ class HalftoneImage extends HTMLElement {
 
   #onMotionChange = () => {
     if (!reducedMotion.matches) return;
+    this.#reveal.state = 'none';
     this.#lens.active = false;
     this.#lens.open = 0;
     cancelAnimationFrame(this.#frame);
@@ -312,8 +388,13 @@ class HalftoneImage extends HTMLElement {
     lens.open += ((lens.active ? 1 : 0) - lens.open) * FADE;
     if (!lens.active && lens.open < 0.01) lens.open = 0;
 
+    if (this.#reveal.state === 'developing' && performance.now() - this.#reveal.start >= LOOK.revealSeconds * 1000) {
+      this.#reveal.state = 'none';
+    }
+
     this.#draw();
 
+    if (this.#reveal.state === 'developing') return this.#start();
     const moving = Math.abs(lens.targetX - lens.x) + Math.abs(lens.targetY - lens.y) > 0.3;
     if (lens.active ? moving || lens.open < 0.99 : lens.open > 0) this.#start();
   };
@@ -327,42 +408,76 @@ class HalftoneImage extends HTMLElement {
 
   #draw() {
     const ctx = this.#ctx;
-    const pixels = this.#pixels;
     this.#clear();
-    if (!ctx || !pixels || !this.#inks.length || this.#lens.open <= 0) return;
+    if (!ctx || !this.#pixels || !this.#inks.length) return;
 
+    ctx.setTransform(this.#ratio, 0, 0, this.#ratio, 0, 0);
+    const { state } = this.#reveal;
+
+    // Touch reveal: the whole image as a coarse print that develops into the photo.
+    if (state === 'covered' || state === 'developing') {
+      const t = state === 'covered' ? 0 : Math.min(1, (performance.now() - this.#reveal.start) / (LOOK.revealSeconds * 1000));
+      const eased = 1 - Math.pow(1 - t, 3);
+      // Dots shrink and fill in (coarse → fine), then the print lifts off the photo.
+      const cell = LOOK.cell * (LOOK.revealScale - (LOOK.revealScale - 1) * eased);
+      ctx.globalAlpha = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
+      ctx.fillStyle = LOOK.paper;
+      ctx.fillRect(0, 0, this.#width, this.#height);
+      this.#printDots(0, 0, this.#width, this.#height, cell);
+      ctx.globalAlpha = 1;
+      return;
+    }
+
+    if (this.#lens.open <= 0) return;
+
+    // Hover: a crisp square of paper around the pointer, dots clipped to it.
     const { x: cx, y: cy, open } = this.#lens;
-    const cell = LOOK.cell;
-    // The square opens from its centre.
     const half = (LOOK.size / 2) * (0.7 + 0.3 * open);
     const left = cx - half;
     const top = cy - half;
 
-    ctx.setTransform(this.#ratio, 0, 0, this.#ratio, 0, 0);
     ctx.globalAlpha = Math.min(1, open * 1.6);
-
-    // The screen: a crisp square of paper; dots are clipped to it.
     ctx.save();
     ctx.beginPath();
     ctx.rect(left, top, half * 2, half * 2);
     ctx.clip();
     ctx.fillStyle = LOOK.paper;
     ctx.fillRect(left, top, half * 2, half * 2);
+    this.#printDots(left, top, half * 2, half * 2, LOOK.cell);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
 
-    // Dots on a rotated lattice anchored to the image, so they line up with what's under them.
+  /**
+   * Prints the image as rough halftone dots inside a rectangle (element coordinates).
+   * The dot lattice is anchored to the image, so the same dot is always in the same place.
+   *
+   * @param {number} left
+   * @param {number} top
+   * @param {number} width
+   * @param {number} height
+   * @param {number} cell - dot spacing in px
+   */
+  #printDots(left, top, width, height, cell) {
+    const ctx = this.#ctx;
+    const pixels = this.#pixels;
+    if (!ctx || !pixels) return;
+
     const angle = (LOOK.angle * Math.PI) / 180;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
+    const cx = left + width / 2;
+    const cy = top + height / 2;
     const cu = (cx * cos + cy * sin) / cell;
     const cv = (-cx * sin + cy * cos) / cell;
-    const span = Math.ceil((half * Math.SQRT2) / cell) + 1;
+    const span = Math.ceil((Math.max(width, height) / 2) * Math.SQRT2 / cell) + 1;
     const maxDot = (cell / 2) * LOOK.dotGain;
 
     for (let v = Math.floor(cv) - span; v <= Math.ceil(cv) + span; v++) {
       for (let u = Math.floor(cu) - span; u <= Math.ceil(cu) + span; u++) {
         const x = (u * cos - v * sin) * cell;
         const y = (u * sin + v * cos) * cell;
-        if (x < left - cell || x > left + half * 2 + cell || y < top - cell || y > top + half * 2 + cell) continue;
+        if (x < left - cell || x > left + width + cell || y < top - cell || y > top + height + cell) continue;
 
         const color = pixelAt(pixels, x, y);
         if (!color) continue;
@@ -380,7 +495,7 @@ class HalftoneImage extends HTMLElement {
         if (coverage < 0.04) continue;
 
         // Uneven squeegee pressure: soft, wide patches (anchored to the image) print lighter.
-        const pressure = 1 - LOOK.pressure * valueNoise(x / (cell * 11), y / (cell * 11));
+        const pressure = 1 - LOOK.pressure * valueNoise(x / (LOOK.cell * 11), y / (LOOK.cell * 11));
 
         // Stable per-dot variation (same dot, same wobble), so nothing flickers while moving.
         const dot = maxDot * Math.sqrt(coverage * pressure) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble);
@@ -393,8 +508,6 @@ class HalftoneImage extends HTMLElement {
         roughDot(ctx, x + nudge, y - nudge, dot, u, v);
       }
     }
-    ctx.restore();
-    ctx.globalAlpha = 1;
   }
 }
 
