@@ -1,9 +1,9 @@
 {% doc %}
   One image in the home gallery. Image only: no title or caption. Optional
   link (e.g. to the project on the Recent Work page). It keeps its own
-  proportions and stretches to fill its row in the justified gallery
-  (--ratio = width / height drives the flex sizing); halftone comes from
-  studio-image.
+  proportions (--ratio = width / height drives its size); where it sits in
+  the gallery comes from its position in the list (CSS in this file);
+  halftone comes from studio-image.
 
   Reads its own `block.settings` (and `section.index` to load first-screen
   images eagerly); takes no render parameters.
@@ -57,7 +57,7 @@
   >
     {%- render 'studio-image',
       image: block.settings.image,
-      sizes: '(min-width: 750px) 40vw, 70vw',
+      sizes: '(min-width: 750px) 30vw, 88vw',
       class: 'gallery-item__image',
       loading: image_loading,
       demo_seed: block.id,
@@ -67,25 +67,8 @@
 </li>
 
 {% stylesheet %}
-  /*
-    Justified rows (like jonathancastro.pe): every image keeps its proportions;
-    flex-basis = ratio × row height, and the spare width is shared out in
-    proportion to the ratio, so each row ends flush with both edges.
-  */
   .gallery-item {
-    flex: var(--ratio) 1 calc(var(--ratio) * var(--gallery-row));
     min-width: 0;
-
-    /* Size cap: an image may grow a little to tidy its row, but never past ~1.2× the row
-       height (or 30% of the page for very wide ones). With few images per row, rows stop
-       short of the right edge instead of blowing the images up. */
-    max-inline-size: min(calc(var(--ratio) * var(--gallery-row) * 1.2), 30vw);
-  }
-
-  @media screen and (max-width: 749px) {
-    .gallery-item {
-      max-inline-size: min(calc(var(--ratio) * var(--gallery-row) * 1.2), 70vw);
-    }
   }
 
   .gallery-item__inner {
@@ -103,6 +86,52 @@
   a.gallery-item__inner:focus-visible {
     outline: var(--focus-outline-width) solid currentcolor;
     outline-offset: calc(var(--focus-outline-width) * -1);
+  }
+
+  /* Phones: one image per screen, as big as fits (never taller than ~72% of the screen). */
+  @media screen and (max-width: 749px) {
+    .gallery-item {
+      inline-size: min(88vw, calc(72svh * var(--ratio)));
+    }
+  }
+
+  /*
+    Desktop: each image sits around the row height (--ratio × --gallery-row), may grow a
+    little to tidy its row but never past ~1.2× the row height (30vw for very wide ones),
+    and a repeating seven-step pattern drops some images lower and pushes some sideways,
+    so rows feel placed by hand rather than aligned.
+  */
+  @media screen and (min-width: 750px) {
+    .gallery-item {
+      flex: var(--ratio) 1 calc(var(--ratio) * var(--gallery-row));
+      max-inline-size: min(calc(var(--ratio) * var(--gallery-row) * 1.2), 30vw);
+    }
+
+    .gallery-item:nth-child(7n + 2) {
+      margin-block-start: clamp(2rem, 4vw, 4rem);
+    }
+
+    .gallery-item:nth-child(7n + 3) {
+      margin-block-start: clamp(0.5rem, 1vw, 1rem);
+      margin-inline-start: clamp(0.5rem, 2vw, 2rem);
+    }
+
+    .gallery-item:nth-child(7n + 4) {
+      margin-block-start: clamp(3rem, 6vw, 6rem);
+    }
+
+    .gallery-item:nth-child(7n + 5) {
+      margin-inline-start: clamp(1rem, 4vw, 4rem);
+    }
+
+    .gallery-item:nth-child(7n + 6) {
+      margin-block-start: clamp(1.5rem, 3vw, 3rem);
+    }
+
+    .gallery-item:nth-child(7n + 7) {
+      margin-block-start: clamp(0.75rem, 1.5vw, 1.5rem);
+      margin-inline-start: clamp(0.5rem, 1.5vw, 1.5rem);
+    }
   }
 {% endstylesheet %}
 

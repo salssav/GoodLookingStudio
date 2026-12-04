@@ -1,9 +1,9 @@
 {% comment %}
   Section contract.
-  The home page: an image-only, edge-to-edge gallery in justified rows, like
-  jonathancastro.pe: every row has the same height, images keep their own
-  proportions and fill the full width with no gaps. Pure CSS (flex), so it
-  works without JS. No text, no intro.
+  The home page: an image-only gallery. Desktop: loose rows around a shared
+  height with real gaps, each image nudged a little off the line (like the
+  JS World page on jetserviceworldwide.com). Phones: one image per screen.
+  Pure CSS, so it works without JS. No text, no intro.
 
   The two interactions live here: every image gets the halftone loupe
   (studio-image), and the logo bounces around the screen like the old DVD
@@ -48,31 +48,42 @@
 
 {% stylesheet %}
   .off-gallery {
-    /* Row height: tall enough that the work reads big, short enough for several per row.
-       Phones: smaller, so 2–3 images share a row. */
-    --gallery-row: 30vw;
-
     padding-block: 0 clamp(3rem, 8vw, 6rem);
   }
 
+  /* Phones: one image per screen, centred, with a screen's worth of air between them. */
   .off-gallery__list {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    gap: 22svh;
     margin: 0;
-    padding: 0;
+    padding: 6svh var(--page-margin, 1rem) 10svh;
     list-style: none;
   }
 
-  /* The last row stays at row height (left-aligned) instead of stretching huge. */
-  .off-gallery__list::after {
-    content: '';
-    flex: 999 1 0;
-  }
-
-  /* Desktop: rows about 16% of the page width tall, like jonathancastro.pe. */
+  /*
+    Desktop: loose rows with real gaps (like the JS World page on jetserviceworldwide.com).
+    Images keep their own proportions around a shared row height, and each one is nudged
+    a little off the line (see _collage-image), so it never reads as a tidy grid.
+  */
   @media screen and (min-width: 750px) {
     .off-gallery {
       --gallery-row: 16vw;
+    }
+
+    .off-gallery__list {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: clamp(2rem, 4.5vw, 4.5rem) clamp(1.25rem, 3vw, 3rem);
+      padding: clamp(1rem, 3vw, 2.5rem) var(--page-margin, 1rem) 0;
+    }
+
+    /* The last row stays at row height (left-aligned) instead of stretching. */
+    .off-gallery__list::after {
+      content: '';
+      flex: 999 1 0;
     }
   }
 
