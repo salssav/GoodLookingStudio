@@ -75,6 +75,17 @@
   .gallery-item {
     flex: var(--ratio) 1 calc(var(--ratio) * var(--gallery-row));
     min-width: 0;
+
+    /* Size cap: an image may grow a little to tidy its row, but never past ~1.2× the row
+       height (or 30% of the page for very wide ones). With few images per row, rows stop
+       short of the right edge instead of blowing the images up. */
+    max-inline-size: min(calc(var(--ratio) * var(--gallery-row) * 1.2), 30vw);
+  }
+
+  @media screen and (max-width: 749px) {
+    .gallery-item {
+      max-inline-size: min(calc(var(--ratio) * var(--gallery-row) * 1.2), 70vw);
+    }
   }
 
   .gallery-item__inner {

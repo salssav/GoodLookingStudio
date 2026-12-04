@@ -108,8 +108,13 @@
     align-items: baseline;
     gap: var(--gap-xs) clamp(1rem, 3vw, 2.5rem);
     padding: var(--padding-lg) var(--page-margin, 1rem);
-    font-size: clamp(0.9375rem, 1.2vw, 1.0625rem);
+
+    /* Small, spaced capitals: minimal and a bit typographic. */
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
     line-height: 1.2;
+    text-transform: uppercase;
   }
 
   .studio-nav--blend {
@@ -220,8 +225,8 @@
     .studio-nav__bars::before,
     .studio-nav__bars::after {
       display: block;
-      inline-size: 1.5rem;
-      block-size: 2px;
+      inline-size: 1.125rem;
+      block-size: 1px;
       background-color: currentcolor;
       transition: transform var(--animation-speed) var(--animation-easing);
     }
@@ -238,11 +243,11 @@
     }
 
     .studio-nav__bars::before {
-      transform: translateY(-7px);
+      transform: translateY(-5px);
     }
 
     .studio-nav__bars::after {
-      transform: translateY(7px);
+      transform: translateY(5px);
     }
 
     details[open] .studio-nav__bars {
@@ -270,9 +275,9 @@
 
     .studio-nav__panel .studio-nav__list {
       flex-direction: column;
-      gap: var(--gap-md);
-      font-size: 2rem;
-      line-height: 1.1;
+      gap: var(--gap-lg, 1rem);
+      font-size: 0.8125rem;
+      line-height: 1.2;
     }
 
     /* While the panel is open the header stops blending, so it reads on the plain panel. */
