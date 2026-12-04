@@ -15,10 +15,11 @@
  * - Raw, imperfect dots (fixed in place, derived from position, never time):
  *   round but uneven dots, small dots dropping out, softly patchy coverage.
  * - Touch screens (no hover) also get a SCROLL-LINKED REVEAL: an image coming
- *   up from the bottom of the screen is a coarse, rough halftone of itself,
- *   and it resolves into the photo (dots shrinking and filling in, then the
- *   print lifting off) as its centre reaches the middle of the screen. It
- *   follows the scroll, so scrolling back down prints it again.
+ *   up from the bottom of the screen is printed as halftone, and it resolves
+ *   into the photo as its centre reaches the middle of the screen, in three
+ *   overlapping, eased layers: the paper between the dots fades (the photo
+ *   shows through the print), the dots shrink, then the ink fades. The dot
+ *   screen never moves, so nothing jumps. It follows the scroll both ways.
  * - The dot screen is anchored to the image; the window has crisp square edges.
  * - Mouse/pen: on hover. Touch: tap to place the square where you tap, drag
  *   sideways to move it (vertical swipes still scroll the page); it stays put
@@ -42,8 +43,7 @@ const LOOK = {
   roughness: 0.12, // how out-of-round each dot is (0 = perfect circles); kept low so dots read round
   dropout: 0.5, // chance that a small dot doesn't print at all
   pressure: 0.45, // uneven squeegee pressure: how much lighter some soft patches print
-  revealScale: 1.6, // touch screens: the reveal starts from a slightly coarser print
-  revealSteps: 14, // the scroll reveal redraws in this many steps (cheaper, slightly print-like)
+  revealSteps: 40, // the scroll reveal redraws in this many steps (only when the step changes)
 };
 
 /** Touch screens (no hover) get the scroll reveal instead of the hover square. */
@@ -430,14 +430,26 @@ class HalftoneImage extends HTMLElement {
 
     ctx.setTransform(this.#ratio, 0, 0, this.#ratio, 0, 0);
     // Touch reveal: the whole image as a print that resolves into the photo with the scroll.
+    // Three overlapping, eased layers on a dot screen that never moves:
+    //   paper fades (0 → 0.55):    the photo starts showing through between the dots,
+    //   dots shrink (0.1 → 1):     the print thins out,
+    //   ink fades   (0.15 → 0.97): the dots dissolve into the photo, evenly all the way.
+    // Spread over the whole approach to the centre, so no stretch of scrolling changes much.
     if (this.#reveal.linked && this.#reveal.level < 1) {
       const level = this.#reveal.level;
-      // Dots shrink and fill in (coarse → fine), then the print lifts off the photo.
-      const cell = LOOK.cell * (LOOK.revealScale - (LOOK.revealScale - 1) * level);
-      ctx.globalAlpha = level < 0.65 ? 1 : 1 - (level - 0.65) / 0.35;
-      ctx.fillStyle = LOOK.paper;
-      ctx.fillRect(0, 0, this.#width, this.#height);
-      this.#printDots(0, 0, this.#width, this.#height, cell);
+      const paperAlpha = 1 - smoothstep(0, 0.55, level);
+      const dotScale = 1 - 0.7 * smoothstep(0.1, 1, level);
+      const inkAlpha = 1 - Math.min(1, Math.max(0, (level - 0.15) / 0.82));
+
+      if (paperAlpha > 0) {
+        ctx.globalAlpha = paperAlpha;
+        ctx.fillStyle = LOOK.paper;
+        ctx.fillRect(0, 0, this.#width, this.#height);
+      }
+      if (inkAlpha > 0) {
+        ctx.globalAlpha = inkAlpha;
+        this.#printDots(0, 0, this.#width, this.#height, LOOK.cell, dotScale);
+      }
       ctx.globalAlpha = 1;
       return;
     }
@@ -471,8 +483,9 @@ class HalftoneImage extends HTMLElement {
    * @param {number} width
    * @param {number} height
    * @param {number} cell - dot spacing in px
+   * @param {number} [scale] - shrinks every dot (1 = full size); used by the scroll reveal
    */
-  #printDots(left, top, width, height, cell) {
+  #printDots(left, top, width, height, cell, scale = 1) {
     const ctx = this.#ctx;
     const pixels = this.#pixels;
     if (!ctx || !pixels) return;
@@ -512,11 +525,12 @@ class HalftoneImage extends HTMLElement {
         const pressure = 1 - LOOK.pressure * valueNoise(x / 80, y / 80);
 
         // Stable per-dot variation (same dot, same wobble), so nothing flickers while moving.
-        const dot = maxDot * Math.sqrt(coverage * pressure) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble);
+        const dot = maxDot * Math.sqrt(coverage * pressure) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble) * scale;
         const nudge = (hash(v, u) - 0.5) * cell * LOOK.wobble;
 
-        // Small dots break up: some just don't print.
-        if (dot < cell * 0.22 && hash(u + 17.3, v - 4.1) < LOOK.dropout) continue;
+        // Small dots break up: some just don't print (judged at full size, so shrinking
+        // dots during the reveal don't pop in and out).
+        if (dot / scale < cell * 0.22 && hash(u + 17.3, v - 4.1) < LOOK.dropout) continue;
 
         ctx.fillStyle = `rgb(${ink.r} ${ink.g} ${ink.b})`;
         roughDot(ctx, x + nudge, y - nudge, dot, u, v);
@@ -679,6 +693,18 @@ function roughDot(ctx, x, y, radius, u, v) {
   ctx.beginPath();
   ctx.ellipse(x, y, radius * squash, radius / squash, tilt, 0, Math.PI * 2);
   ctx.fill();
+}
+
+/**
+ * Eased 0→1 between two edges (0 below `edge0`, 1 above `edge1`).
+ *
+ * @param {number} edge0
+ * @param {number} edge1
+ * @param {number} x
+ */
+function smoothstep(edge0, edge1, x) {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
 }
 
 /**
