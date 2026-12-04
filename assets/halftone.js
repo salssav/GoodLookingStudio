@@ -15,9 +15,10 @@
  * - Raw, imperfect dots (fixed in place, derived from position, never time):
  *   round but uneven dots, small dots dropping out, softly patchy coverage.
  * - Touch screens (no hover) also get a SCROLL-LINKED REVEAL: an image coming
- *   up from the bottom of the screen is printed as halftone, and the print
- *   lifts off into the photo as its centre reaches the middle of the screen.
- *   The dots stay in place the whole time. It follows the scroll, so
+ *   up from the bottom of the screen starts as a coarse print (big dots on
+ *   every 3rd point of the screen), the dots shrink and new ones fill in
+ *   between (every 2nd point, then every point; no dot ever moves), and the
+ *   print lifts off into the photo as its centre reaches the middle. It follows the scroll, so
  *   scrolling back down prints it again.
  * - The dot screen is anchored to the image; the window has crisp square edges.
  * - Mouse/pen: on hover. Touch screens get the scroll reveal below instead
@@ -41,6 +42,7 @@ const LOOK = {
   roughness: 0.12, // how out-of-round each dot is (0 = perfect circles); kept low so dots read round
   dropout: 0.5, // chance that a small dot doesn't print at all
   pressure: 0.45, // uneven squeegee pressure: how much lighter some soft patches print
+  revealCoarseUntil: [0.25, 0.5], // phone reveal: every 3rd dot until 25% of the way, every 2nd until 50%
   revealSteps: 14, // the scroll reveal redraws in this many steps (cheaper, slightly print-like)
   revealExtraLast: 2, // extra in-between layers inside the very last step, so the print doesn't jump to the photo
 };
@@ -442,13 +444,16 @@ class HalftoneImage extends HTMLElement {
     // Touch reveal: the whole image as a print that resolves into the photo with the scroll.
     if (this.#reveal.linked && this.#reveal.level < 1) {
       const level = this.#reveal.level;
-      // The dot spacing stays the same for the whole reveal, so every dot stays in place
-      // (changing it made the print slide towards the top-left corner, where the dot screen
-      // is anchored). The print just lifts off the photo as the image nears the centre.
+      // Big dots that shrink and fill in, without any dot moving: the print steps through
+      // coarser versions of the SAME dot screen (every 3rd dot, every 2nd, then every dot).
+      // Coarse dots sit exactly on fine-screen positions, so they shrink where they are and
+      // new dots appear in between. (Smoothly changing the spacing used to slide the whole
+      // print towards the top-left corner.) Then the print lifts off the photo.
+      const stride = level < LOOK.revealCoarseUntil[0] ? 3 : level < LOOK.revealCoarseUntil[1] ? 2 : 1;
       ctx.globalAlpha = level < 0.65 ? 1 : 1 - (level - 0.65) / 0.35;
       ctx.fillStyle = LOOK.paper;
       ctx.fillRect(0, 0, this.#width, this.#height);
-      this.#printDots(0, 0, this.#width, this.#height, LOOK.cell);
+      this.#printDots(0, 0, this.#width, this.#height, LOOK.cell, stride);
       ctx.globalAlpha = 1;
       return;
     }
@@ -481,9 +486,13 @@ class HalftoneImage extends HTMLElement {
    * @param {number} top
    * @param {number} width
    * @param {number} height
-   * @param {number} cell - dot spacing in px
+   * @param {number} cell - dot spacing in px (of the full screen)
+   * @param {number} [stride] - print only every n-th dot of the screen, n times bigger (coarser
+   *   print, same dot positions); used by the phone reveal
    */
-  #printDots(left, top, width, height, cell) {
+  #printDots(left, top, width, height, cell, stride = 1) {
+    const base = cell;
+    cell = base * stride;
     const ctx = this.#ctx;
     const pixels = this.#pixels;
     if (!ctx || !pixels) return;
@@ -523,14 +532,18 @@ class HalftoneImage extends HTMLElement {
         const pressure = 1 - LOOK.pressure * valueNoise(x / 80, y / 80);
 
         // Stable per-dot variation (same dot, same wobble), so nothing flickers while moving.
-        const dot = maxDot * Math.sqrt(coverage * pressure) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble);
-        const nudge = (hash(v, u) - 0.5) * cell * LOOK.wobble;
+        // Seeds use the dot's index on the FULL screen, so a dot keeps its exact position and
+        // character whether the print is coarse or fine.
+        const su = u * stride;
+        const sv = v * stride;
+        const dot = maxDot * Math.sqrt(coverage * pressure) * (1 + (hash(su, sv) - 0.5) * 2 * LOOK.wobble);
+        const nudge = (hash(sv, su) - 0.5) * base * LOOK.wobble;
 
         // Small dots break up: some just don't print.
-        if (dot < cell * 0.22 && hash(u + 17.3, v - 4.1) < LOOK.dropout) continue;
+        if (dot < cell * 0.22 && hash(su + 17.3, sv - 4.1) < LOOK.dropout) continue;
 
         ctx.fillStyle = `rgb(${ink.r} ${ink.g} ${ink.b})`;
-        roughDot(ctx, x + nudge, y - nudge, dot, u, v);
+        roughDot(ctx, x + nudge, y - nudge, dot, su, sv);
       }
     }
   }
