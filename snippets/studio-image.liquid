@@ -2,11 +2,11 @@
   Renders one image for the GoodLooking sections (home gallery, services,
   projects, about), or a placeholder when none is picked yet.
 
-  This is the single hook for the HALFTONE effect: the <img> is wrapped in
-  <halftone-image>, which registers it with the one WebGL canvas that draws
-  the screen-print patch (assets/halftone.js). The plain <img> always stays
-  in the HTML for SEO, accessibility and the no-JS fallback. The look comes
-  from Theme settings → Halftone.
+  This is the single hook for the HALFTONE loupe: the <img> is wrapped in
+  <halftone-image>, which adds a canvas layer on top (assets/halftone.js).
+  The plain <img> always stays in the HTML for SEO, accessibility and the
+  no-JS fallback. The loupe's look (zoom, dot size, colours, radius) is set
+  in halftone.js, not in the editor.
 
   TEMP DEMO PHOTOS: while `demo_photos` below is true, empty slots that pass
   a `demo_seed` show a random test photo (picsum.photos, CORS-enabled) so the
@@ -88,7 +88,7 @@
 {%- endif -%}
 
 {% stylesheet %}
-  /* The wrapper takes the image's place in every layout. */
+  /* The wrapper takes the image's place in every layout; the canvas sits on top. */
   .halftone {
     position: relative;
     display: block;
@@ -96,19 +96,21 @@
     block-size: 100%;
   }
 
-  /* The one halftone canvas (assets/halftone.js): fixed over the viewport, under the header,
-     never catching clicks or touches. */
-  .halftone-layer {
-    position: fixed;
+  /* Touch: sideways drags move the print square, up/down swipes still scroll. */
+  .halftone {
+    touch-action: pan-y;
+  }
+
+  .halftone__canvas {
+    position: absolute;
     inset: 0;
-    z-index: 3;
     inline-size: 100%;
     block-size: 100%;
     pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .halftone-layer {
+    .halftone__canvas {
       display: none;
     }
   }

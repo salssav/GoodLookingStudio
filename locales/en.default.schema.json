@@ -1346,19 +1346,6 @@
     "cta": {
       "name": "Call to action"
     },
-    "halftone": {
-      "name": "Halftone",
-      "help": "The screen-print effect on images. Desktop: a printed patch follows the mouse. Phones: it jumps between the images on screen, and tapping an image moves it there. Visitors who prefer reduced motion always see the plain images.",
-      "enabled": "Halftone on images",
-      "ink": "Ink colour",
-      "paper": "Paper colour",
-      "spacing": "Dot spacing",
-      "spacing_info": "Bigger = chunkier, more hand-printed dots.",
-      "roughness": "Roughness",
-      "patch_size": "Patch size",
-      "jump_interval": "Phone jump interval",
-      "jump_interval_info": "On phones, how often the patch jumps to another spot."
-    },
     "studio_header": {
       "name": "Header",
       "logo": "Logo",

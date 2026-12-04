@@ -1248,19 +1248,6 @@
     "cta": {
       "name": "Appel à l'action"
     },
-    "halftone": {
-      "name": "Trame (halftone)",
-      "help": "L'effet sérigraphie sur les images. Ordinateur : un carré imprimé suit la souris. Téléphone : il saute d'une image visible à l'autre, et toucher une image l'y déplace. Les visiteurs qui préfèrent réduire les animations voient toujours les images normales.",
-      "enabled": "Trame sur les images",
-      "ink": "Couleur de l'encre",
-      "paper": "Couleur du papier",
-      "spacing": "Espacement des points",
-      "spacing_info": "Plus grand = points plus gros, plus artisanaux.",
-      "roughness": "Rugosité",
-      "patch_size": "Taille du carré",
-      "jump_interval": "Intervalle de saut (téléphone)",
-      "jump_interval_info": "Sur téléphone, à quelle fréquence le carré change de place."
-    },
     "studio_header": {
       "name": "En-tête",
       "logo": "Logo",

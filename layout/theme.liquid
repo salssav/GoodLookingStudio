@@ -24,23 +24,8 @@
     {%- render 'theme-styles-variables' -%}
     {%- render 'color-palette' -%}
 
-    {%- comment -%}
-      GoodLooking: halftone screen-print patch (assets/halftone.js), set up in
-      Theme settings → Halftone. The settings go to the script as JSON.
-    {%- endcomment -%}
-    {%- if settings.halftone_enabled -%}
-      <script id="halftone-config" type="application/json">
-        {
-          "ink": "{{ settings.halftone_ink }}",
-          "paper": "{{ settings.halftone_paper }}",
-          "spacing": {{ settings.halftone_spacing | json }},
-          "roughness": {{ settings.halftone_roughness | divided_by: 100.0 | json }},
-          "patchSize": {{ settings.halftone_patch_size | json }},
-          "jumpInterval": {{ settings.halftone_jump_interval | json }}
-        }
-      </script>
-      <script type="module" src="{{ 'halftone.js' | asset_url }}"></script>
-    {%- endif -%}
+    {%- comment -%} GoodLooking: halftone image effect (snippets/studio-image.liquid). {%- endcomment -%}
+    <script type="module" src="{{ 'halftone.js' | asset_url }}"></script>
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}
