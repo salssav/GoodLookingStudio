@@ -14,10 +14,11 @@
  * - Transparent PNGs are laid on white paper first, so they never print black.
  * - Raw, imperfect dots (fixed in place, derived from position, never time):
  *   lumpy edges, uneven sizes, small dots dropping out, softly patchy coverage.
- * - Touch screens (no hover) also get a SCROLL REVEAL: an image that scrolls
- *   into view starts as a coarse, rough halftone of itself and "develops"
- *   into the photo, dots shrinking and filling in. Images already on screen
- *   when the page loads are never covered, so nothing flashes.
+ * - Touch screens (no hover) also get a SCROLL-LINKED REVEAL: an image coming
+ *   up from the bottom of the screen is a coarse, rough halftone of itself,
+ *   and it resolves into the photo (dots shrinking and filling in, then the
+ *   print lifting off) as its centre reaches the middle of the screen. It
+ *   follows the scroll, so scrolling back down prints it again.
  * - The dot screen is anchored to the image; the window has crisp square edges.
  * - Mouse/pen: on hover. Touch: tap to place the square where you tap, drag
  *   sideways to move it (vertical swipes still scroll the page); it stays put
@@ -33,7 +34,7 @@ const LOOK = {
   inks: 4, // max ink colours per image, like a 4-colour screen-print job
   cell: 7, // px between dot centres (chunky, hand-printed)
   angle: 45, // screen angle in degrees
-  size: 260, // px, side of the square screen around the pointer
+  size: 150, // px, side of the square screen around the pointer (small = more precise)
   paper: '#ffffff', // paper = the image's white
   paperThreshold: 232, // pixels lighter than this on every channel count as paper (no ink)
   dotGain: 1.3, // >1 lets dark dots touch and merge, like ink spreading on paper
@@ -42,7 +43,7 @@ const LOOK = {
   dropout: 0.5, // chance that a small dot doesn't print at all
   pressure: 0.45, // uneven squeegee pressure: how much lighter some soft patches print
   revealScale: 3.2, // touch screens: the reveal starts with dots this many times bigger
-  revealSeconds: 1.4, // how long an image takes to "develop" from print to photo
+  revealSteps: 14, // the scroll reveal redraws in this many steps (cheaper, slightly print-like)
 };
 
 /** Touch screens (no hover) get the scroll reveal instead of the hover square. */
@@ -100,14 +101,17 @@ class HalftoneImage extends HTMLElement {
   // The screen window: where it is, where it's heading, how open it is.
   #lens = { x: 0, y: 0, targetX: 0, targetY: 0, open: 0, active: false };
 
-  // Touch reveal: 'none', 'covered' (printed, waiting to scroll in) or 'developing'.
-  #reveal = { state: 'none', start: 0 };
+  // Touch reveal: linked = this image follows the scroll; level 0 = coarse print, 1 = photo.
+  #reveal = { linked: false, level: 1 };
 
+  /** Watches for the image coming near the screen, to start/stop following the scroll. */
   /** @type {IntersectionObserver | null} */
   #near = null;
 
-  /** @type {IntersectionObserver | null} */
-  #inView = null;
+  /** @type {AbortController | null} */
+  #scrollListeners = null;
+
+  #scrollFrame = 0;
 
   connectedCallback() {
     if (reducedMotion.matches) return;
@@ -136,56 +140,69 @@ class HalftoneImage extends HTMLElement {
   }
 
   /**
-   * Touch screens: print the image ahead of time when it gets near the screen, and let it
-   * develop into the photo once it's really in view.
+   * Touch screens: while the image is near the screen, follow the scroll and set how far
+   * it has resolved from print to photo.
    */
   #setUpReveal() {
-    let firstCheck = true;
-    this.#inView = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry) return;
-        if (firstCheck) {
-          firstCheck = false;
-          // Already on screen at load: leave it as a photo (no flash back to dots).
-          if (!entry.isIntersecting) {
-            this.#reveal.state = 'covered';
-            this.#loadSample();
-          }
-          return;
-        }
-        if (entry.isIntersecting) this.#develop();
-      },
-      { threshold: 0.3 }
-    );
-    this.#inView.observe(this);
-
-    // Start loading pixels a little before the image arrives, so the print is ready in time.
+    this.#reveal.linked = true;
     this.#near = new IntersectionObserver(
       ([entry]) => {
-        if (entry?.isIntersecting && this.#reveal.state === 'covered') this.#loadSample();
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          this.#loadSample();
+          this.#followScroll();
+        } else {
+          this.#scrollListeners?.abort();
+          this.#scrollListeners = null;
+        }
       },
-      { rootMargin: '400px 0px' }
+      { rootMargin: '200px 0px' }
     );
     this.#near.observe(this);
   }
 
-  /** Starts developing from print to photo (or just shows the photo if the print isn't ready). */
-  #develop() {
-    if (this.#reveal.state !== 'covered') return;
-    if (!this.#pixels) {
-      this.#reveal.state = 'none';
-      this.#clear();
-      return;
+  #followScroll() {
+    if (this.#scrollListeners) return;
+    this.#scrollListeners = new AbortController();
+    const { signal } = this.#scrollListeners;
+    window.addEventListener('scroll', this.#onScroll, { signal, passive: true });
+    window.addEventListener('resize', this.#onScroll, { signal, passive: true });
+    this.#updateLevel();
+  }
+
+  #onScroll = () => {
+    if (!this.#scrollFrame) {
+      this.#scrollFrame = requestAnimationFrame(() => {
+        this.#scrollFrame = 0;
+        this.#updateLevel();
+      });
     }
-    this.#reveal = { state: 'developing', start: performance.now() };
-    this.#start();
+  };
+
+  /**
+   * 0 while the image's centre is at the bottom edge of the screen, 1 once it reaches the
+   * middle (and above). Stepped, and only redrawn when the step changes.
+   *
+   * @param {boolean} [force] - redraw even if the step didn't change (e.g. pixels just arrived)
+   */
+  #updateLevel(force = false) {
+    const rect = this.getBoundingClientRect();
+    const viewport = window.innerHeight || 1;
+    const centre = rect.top + rect.height / 2;
+    const raw = Math.min(1, Math.max(0, (viewport - centre) / (viewport / 2)));
+    const level = Math.round(raw * LOOK.revealSteps) / LOOK.revealSteps;
+    if (level === this.#reveal.level && !force) return;
+    this.#reveal.level = level;
+    if (this.#pixels) this.#draw();
   }
 
   disconnectedCallback() {
     this.#near?.disconnect();
-    this.#inView?.disconnect();
     this.#near = null;
-    this.#inView = null;
+    this.#scrollListeners?.abort();
+    this.#scrollListeners = null;
+    cancelAnimationFrame(this.#scrollFrame);
+    this.#scrollFrame = 0;
     this.#listeners?.abort();
     this.#touchListeners?.abort();
     this.#touchListeners = null;
@@ -215,7 +232,7 @@ class HalftoneImage extends HTMLElement {
     sample.decoding = 'async';
     sample.addEventListener('load', () => {
       this.#readPixels();
-      if (this.#reveal.state === 'covered') this.#draw();
+      if (this.#reveal.linked) this.#updateLevel(true);
       this.#start();
     });
     sample.addEventListener('error', () => this.#fail());
@@ -225,7 +242,9 @@ class HalftoneImage extends HTMLElement {
 
   /** The canvas can't read the pixels (CORS) or the sample failed: keep the plain image. */
   #fail() {
-    this.#reveal.state = 'none';
+    this.#reveal = { linked: false, level: 1 };
+    this.#scrollListeners?.abort();
+    this.#scrollListeners = null;
     this.#lens.active = false;
     this.#lens.open = 0;
     cancelAnimationFrame(this.#frame);
@@ -254,7 +273,7 @@ class HalftoneImage extends HTMLElement {
     this.#canvas.height = Math.round(height * ratio);
     if (this.#sample?.complete) {
       this.#readPixels();
-      if (this.#reveal.state === 'covered') this.#draw();
+      if (this.#reveal.linked) this.#updateLevel(true);
     }
   }
 
@@ -305,7 +324,8 @@ class HalftoneImage extends HTMLElement {
 
   /** @param {PointerEvent} event */
   #onPointerMove = (event) => {
-    if (!this.#canvas || this.#reveal.state !== 'none') return;
+    // No tap square while the scroll reveal is still printing this image.
+    if (!this.#canvas || this.#reveal.level < 1) return;
     // offsetX/Y are in the element's own coordinates when the target is the image or this element.
     if (event.target !== this.#img && event.target !== this) return;
 
@@ -364,7 +384,9 @@ class HalftoneImage extends HTMLElement {
 
   #onMotionChange = () => {
     if (!reducedMotion.matches) return;
-    this.#reveal.state = 'none';
+    this.#reveal = { linked: false, level: 1 };
+    this.#scrollListeners?.abort();
+    this.#scrollListeners = null;
     this.#lens.active = false;
     this.#lens.open = 0;
     cancelAnimationFrame(this.#frame);
@@ -388,13 +410,8 @@ class HalftoneImage extends HTMLElement {
     lens.open += ((lens.active ? 1 : 0) - lens.open) * FADE;
     if (!lens.active && lens.open < 0.01) lens.open = 0;
 
-    if (this.#reveal.state === 'developing' && performance.now() - this.#reveal.start >= LOOK.revealSeconds * 1000) {
-      this.#reveal.state = 'none';
-    }
-
     this.#draw();
 
-    if (this.#reveal.state === 'developing') return this.#start();
     const moving = Math.abs(lens.targetX - lens.x) + Math.abs(lens.targetY - lens.y) > 0.3;
     if (lens.active ? moving || lens.open < 0.99 : lens.open > 0) this.#start();
   };
@@ -412,15 +429,12 @@ class HalftoneImage extends HTMLElement {
     if (!ctx || !this.#pixels || !this.#inks.length) return;
 
     ctx.setTransform(this.#ratio, 0, 0, this.#ratio, 0, 0);
-    const { state } = this.#reveal;
-
-    // Touch reveal: the whole image as a coarse print that develops into the photo.
-    if (state === 'covered' || state === 'developing') {
-      const t = state === 'covered' ? 0 : Math.min(1, (performance.now() - this.#reveal.start) / (LOOK.revealSeconds * 1000));
-      const eased = 1 - Math.pow(1 - t, 3);
+    // Touch reveal: the whole image as a print that resolves into the photo with the scroll.
+    if (this.#reveal.linked && this.#reveal.level < 1) {
+      const level = this.#reveal.level;
       // Dots shrink and fill in (coarse → fine), then the print lifts off the photo.
-      const cell = LOOK.cell * (LOOK.revealScale - (LOOK.revealScale - 1) * eased);
-      ctx.globalAlpha = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
+      const cell = LOOK.cell * (LOOK.revealScale - (LOOK.revealScale - 1) * level);
+      ctx.globalAlpha = level < 0.65 ? 1 : 1 - (level - 0.65) / 0.35;
       ctx.fillStyle = LOOK.paper;
       ctx.fillRect(0, 0, this.#width, this.#height);
       this.#printDots(0, 0, this.#width, this.#height, cell);
