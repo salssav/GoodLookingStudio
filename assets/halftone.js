@@ -13,7 +13,7 @@
  *   under them. Where the image is white, no ink: the paper stays white.
  * - Transparent PNGs are laid on white paper first, so they never print black.
  * - Raw, imperfect dots (fixed in place, derived from position, never time):
- *   lumpy edges, uneven sizes, small dots dropping out, softly patchy coverage.
+ *   round but uneven dots, small dots dropping out, softly patchy coverage.
  * - Touch screens (no hover) also get a SCROLL-LINKED REVEAL: an image coming
  *   up from the bottom of the screen is a coarse, rough halftone of itself,
  *   and it resolves into the photo (dots shrinking and filling in, then the
@@ -32,17 +32,17 @@
 /** The look. Change it here; it applies to every image on the site. */
 const LOOK = {
   inks: 4, // max ink colours per image, like a 4-colour screen-print job
-  cell: 7, // px between dot centres (chunky, hand-printed)
+  cell: 4.5, // px between dot centres (tight, like a real printed photo)
   angle: 45, // screen angle in degrees
   size: 150, // px, side of the square screen around the pointer (small = more precise)
   paper: '#ffffff', // paper = the image's white
   paperThreshold: 232, // pixels lighter than this on every channel count as paper (no ink)
   dotGain: 1.3, // >1 lets dark dots touch and merge, like ink spreading on paper
   wobble: 0.2, // stable size/position variation per dot (0 = machine-perfect)
-  roughness: 0.28, // how lumpy each dot's edge is (0 = perfect circles)
+  roughness: 0.12, // how out-of-round each dot is (0 = perfect circles); kept low so dots read round
   dropout: 0.5, // chance that a small dot doesn't print at all
   pressure: 0.45, // uneven squeegee pressure: how much lighter some soft patches print
-  revealScale: 3.2, // touch screens: the reveal starts with dots this many times bigger
+  revealScale: 1.6, // touch screens: the reveal starts from a slightly coarser print
   revealSteps: 14, // the scroll reveal redraws in this many steps (cheaper, slightly print-like)
 };
 
@@ -509,7 +509,7 @@ class HalftoneImage extends HTMLElement {
         if (coverage < 0.04) continue;
 
         // Uneven squeegee pressure: soft, wide patches (anchored to the image) print lighter.
-        const pressure = 1 - LOOK.pressure * valueNoise(x / (LOOK.cell * 11), y / (LOOK.cell * 11));
+        const pressure = 1 - LOOK.pressure * valueNoise(x / 80, y / 80);
 
         // Stable per-dot variation (same dot, same wobble), so nothing flickers while moving.
         const dot = maxDot * Math.sqrt(coverage * pressure) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble);
@@ -663,8 +663,8 @@ function pixelAt(pixels, x, y) {
 }
 
 /**
- * Draws one hand-printed dot: a circle whose edge is pushed in and out a little at
- * each of its points, the same way every time for the same lattice point.
+ * Draws one hand-printed dot: round, but very slightly oval and tilted, the same way
+ * every time for the same lattice point (so nothing flickers while the pointer moves).
  *
  * @param {CanvasRenderingContext2D} ctx
  * @param {number} x
@@ -674,18 +674,10 @@ function pixelAt(pixels, x, y) {
  * @param {number} v - lattice row
  */
 function roughDot(ctx, x, y, radius, u, v) {
-  const points = radius > 3 ? 9 : 6;
-  const turn = hash(u * 3.1, v * 1.7) * Math.PI * 2;
+  const squash = 1 + (hash(u * 7.7, v * 5.3) - 0.5) * 2 * LOOK.roughness;
+  const tilt = hash(u * 3.1, v * 1.7) * Math.PI;
   ctx.beginPath();
-  for (let i = 0; i < points; i++) {
-    const angle = turn + (i / points) * Math.PI * 2;
-    const r = radius * (1 + (hash(u * 7.7 + i, v * 5.3 - i) - 0.5) * 2 * LOOK.roughness);
-    const px = x + Math.cos(angle) * r;
-    const py = y + Math.sin(angle) * r;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
+  ctx.ellipse(x, y, radius * squash, radius / squash, tilt, 0, Math.PI * 2);
   ctx.fill();
 }
 
