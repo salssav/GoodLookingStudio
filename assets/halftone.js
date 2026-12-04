@@ -15,10 +15,10 @@
  * - Raw, imperfect dots (fixed in place, derived from position, never time):
  *   round but uneven dots, small dots dropping out, softly patchy coverage.
  * - Touch screens (no hover) also get a SCROLL-LINKED REVEAL: an image coming
- *   up from the bottom of the screen is a coarse, rough halftone of itself,
- *   and it resolves into the photo (dots shrinking and filling in, then the
- *   print lifting off) as its centre reaches the middle of the screen. It
- *   follows the scroll, so scrolling back down prints it again.
+ *   up from the bottom of the screen is printed as halftone; from halfway to
+ *   the centre it blends into the photo in many small, eased layers (fading,
+ *   dots shrinking in place; the dot screen itself never moves). It follows
+ *   the scroll, so scrolling back down prints it again.
  * - The dot screen is anchored to the image; the window has crisp square edges.
  * - Mouse/pen: on hover. Touch: tap to place the square where you tap, drag
  *   sideways to move it (vertical swipes still scroll the page); it stays put
@@ -42,9 +42,9 @@ const LOOK = {
   roughness: 0.12, // how out-of-round each dot is (0 = perfect circles); kept low so dots read round
   dropout: 0.5, // chance that a small dot doesn't print at all
   pressure: 0.45, // uneven squeegee pressure: how much lighter some soft patches print
-  revealScale: 1.6, // touch screens: the reveal starts from a slightly coarser print
-  revealSteps: 14, // the scroll reveal redraws in this many steps (cheaper, slightly print-like)
-  revealExtraLast: 2, // extra in-between layers inside the very last step, so the print doesn't jump to the photo
+  revealSteps: 14, // the scroll reveal redraws in this many steps while the print is solid
+  revealFadeFrom: 0.5, // where (0–1 of the way to the centre) the print starts blending into the photo
+  revealFadeDetail: 3, // the blend uses this many times more steps, so it's smooth, not abrupt
 };
 
 /** Touch screens (no hover) get the scroll reveal instead of the hover square. */
@@ -191,15 +191,10 @@ class HalftoneImage extends HTMLElement {
     const viewport = window.innerHeight || 1;
     const centre = rect.top + rect.height / 2;
     const raw = Math.min(1, Math.max(0, (viewport - centre) / (viewport / 2)));
-    const steps = LOOK.revealSteps;
-    let level = Math.round(raw * steps) / steps;
-    // The last step (faint print → photo) is split into finer layers, so the print
-    // fades out gently instead of jumping straight to the photo.
-    const lastPrint = (steps - 1) / steps;
-    if (raw > lastPrint && raw < 1) {
-      const parts = LOOK.revealExtraLast + 1;
-      level = lastPrint + Math.round((raw - lastPrint) * steps * parts) / (steps * parts);
-    }
+    // Coarse steps while the print is solid; finer steps once it starts blending, so the
+    // blend into the photo happens in many small layers instead of a few big jumps.
+    const steps = raw < LOOK.revealFadeFrom ? LOOK.revealSteps : LOOK.revealSteps * LOOK.revealFadeDetail;
+    const level = Math.round(raw * steps) / steps;
     if (level === this.#reveal.level && !force) return;
     this.#reveal.level = level;
     if (this.#pixels) this.#draw();
@@ -441,12 +436,15 @@ class HalftoneImage extends HTMLElement {
     // Touch reveal: the whole image as a print that resolves into the photo with the scroll.
     if (this.#reveal.linked && this.#reveal.level < 1) {
       const level = this.#reveal.level;
-      // Dots shrink and fill in (coarse → fine), then the print lifts off the photo.
-      const cell = LOOK.cell * (LOOK.revealScale - (LOOK.revealScale - 1) * level);
-      ctx.globalAlpha = level < 0.65 ? 1 : 1 - (level - 0.65) / 0.35;
+      // The dot screen never changes size, so no dot ever moves (changing the spacing used to
+      // make the whole print slide towards the top-left corner). The print stays solid, then
+      // blends into the photo: it fades while each dot shrinks a little around its own
+      // centre, eased so the last part slows down instead of snapping to the photo.
+      const blend = smoothstep(LOOK.revealFadeFrom, 1, level);
+      ctx.globalAlpha = 1 - blend;
       ctx.fillStyle = LOOK.paper;
       ctx.fillRect(0, 0, this.#width, this.#height);
-      this.#printDots(0, 0, this.#width, this.#height, cell);
+      this.#printDots(0, 0, this.#width, this.#height, LOOK.cell, 1 - 0.35 * blend);
       ctx.globalAlpha = 1;
       return;
     }
@@ -480,8 +478,9 @@ class HalftoneImage extends HTMLElement {
    * @param {number} width
    * @param {number} height
    * @param {number} cell - dot spacing in px
+   * @param {number} [scale] - shrinks every dot around its own centre (1 = full size)
    */
-  #printDots(left, top, width, height, cell) {
+  #printDots(left, top, width, height, cell, scale = 1) {
     const ctx = this.#ctx;
     const pixels = this.#pixels;
     if (!ctx || !pixels) return;
@@ -521,11 +520,11 @@ class HalftoneImage extends HTMLElement {
         const pressure = 1 - LOOK.pressure * valueNoise(x / 80, y / 80);
 
         // Stable per-dot variation (same dot, same wobble), so nothing flickers while moving.
-        const dot = maxDot * Math.sqrt(coverage * pressure) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble);
+        const dot = maxDot * Math.sqrt(coverage * pressure) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble) * scale;
         const nudge = (hash(v, u) - 0.5) * cell * LOOK.wobble;
 
         // Small dots break up: some just don't print.
-        if (dot < cell * 0.22 && hash(u + 17.3, v - 4.1) < LOOK.dropout) continue;
+        if (dot / scale < cell * 0.22 && hash(u + 17.3, v - 4.1) < LOOK.dropout) continue;
 
         ctx.fillStyle = `rgb(${ink.r} ${ink.g} ${ink.b})`;
         roughDot(ctx, x + nudge, y - nudge, dot, u, v);
@@ -688,6 +687,18 @@ function roughDot(ctx, x, y, radius, u, v) {
   ctx.beginPath();
   ctx.ellipse(x, y, radius * squash, radius / squash, tilt, 0, Math.PI * 2);
   ctx.fill();
+}
+
+/**
+ * Eased 0→1 between two edges (0 below `edge0`, 1 above `edge1`).
+ *
+ * @param {number} edge0
+ * @param {number} edge1
+ * @param {number} x
+ */
+function smoothstep(edge0, edge1, x) {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
 }
 
 /**
