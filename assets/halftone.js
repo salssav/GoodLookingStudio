@@ -1,537 +1,655 @@
 /**
- * <halftone-image>: GoodLooking's signature effect, a screen-print window.
+ * GoodLooking halftone: a raw screen-print patch over the site's images.
+ * ===========================================================================
  *
- * Wraps a normal <img> (which always stays in the HTML for SEO, accessibility
- * and as the no-JS fallback) and adds a <canvas> on top. Around the pointer, a
- * square "screen" shows the same picture, same size and place, printed out of
- * halftone dots the way it could be screen-printed:
+ * WHAT IT LOOKS LIKE
+ * A rectangular patch with a rough, inky border shows the image underneath
+ * printed as a coarse halftone: ONE solid ink on paper. Tone comes only from
+ * dot size (big dots = dark, small = light, none = paper). The dot screen is
+ * rotated 45°, dots have noisy edges and slightly random sizes, small dots
+ * break up or drop out, dark areas merge into each other (ink spread), large
+ * soft noise makes some areas print patchier (uneven squeegee pressure), and
+ * a paper/fabric grain is multiplied over everything. No anti-aliasing: the
+ * edges are deliberately crunchy. It redraws in steps (~11 fps) with a small
+ * "boil", like stop-motion, instead of smooth 60 fps.
  *
- * - Max 4 inks per image: its 4 main colours are separated out (k-means), like
- *   spot colours on a screen-print job. White is the paper, never an ink.
- * - Each dot uses the nearest of those inks, sized by how much of that ink the
- *   spot needs (a light pink spot = a small red dot), so the dots match what's
- *   under them. Where the image is white, no ink: the paper stays white.
- * - Transparent PNGs are laid on white paper first, so they never print black.
- * - The dot screen is anchored to the image; the window has crisp square edges.
- * - Mouse/pen: on hover. Touch: tap to place the square where you tap, drag
- *   sideways to move it (vertical swipes still scroll the page); it stays put
- *   until you scroll or tap outside the image.
- * - prefers-reduced-motion: nothing runs; the plain image is shown.
+ * HOW IT BEHAVES
+ * - Desktop (hover + fine pointer): the patch follows the mouse over images.
+ * - Touch (no hover): every ~1–1.5 s the patch jumps to a random spot on a
+ *   random image that's on screen; tapping an image moves it to the tap. It
+ *   never blocks scrolling (listeners are passive, nothing is prevented).
+ * - prefers-reduced-motion: nothing runs; the plain images show.
  *
- * Pixels come from a CORS-enabled copy of the image (data-sample-src). If the
- * browser can't read it, the plain image simply stays.
+ * HOW IT WORKS
+ * 1. Every studio image is wrapped in <halftone-image data-sample-src="…">
+ *    (snippets/studio-image.liquid). The <img> stays in the HTML for SEO,
+ *    accessibility and the no-JS fallback; the wrapper only registers it.
+ * 2. ONE WebGL canvas is fixed over the viewport (pointer-events: none). Each
+ *    step it is cleared and, if the patch sits on a visible image, a
+ *    full-screen triangle is drawn with the scissor test limited to the patch,
+ *    so the fragment shader only runs inside the patch.
+ * 3. The shader maps each pixel to the 45° dot lattice, samples the image's
+ *    luminance at the centres of the nearest 3×3 dots (so big dots can grow
+ *    into each other), turns that into dot radii, adds noise, and combines the
+ *    dots with a smooth union (ink spread). Hard threshold: ink or paper.
+ * 4. Textures load lazily (first hover, or when visible on touch) from the
+ *    Shopify CDN with crossOrigin = "anonymous". An image that can't be read
+ *    is skipped; the rest keep working.
+ * 5. Rendering stops whenever the patch is hidden or its image is off screen,
+ *    and while the tab is hidden. Phones render at a lower resolution.
+ *
+ * SETTINGS come from Theme settings → Halftone, passed in as JSON
+ * (#halftone-config, written in layout/theme.liquid): on/off, ink colour,
+ * paper colour, dot spacing, roughness, patch size, mobile jump interval.
  */
 
-/** The look. Change it here; it applies to every image on the site. */
-const LOOK = {
-  inks: 4, // max ink colours per image, like a 4-colour screen-print job
-  cell: 5, // px between dot centres (finer = more detail survives; real halftones lose sub-dot detail too)
-  angle: 45, // screen angle in degrees
-  size: 260, // px, side of the square screen around the pointer
-  paper: '#ffffff', // paper = the image's white
-  paperThreshold: 232, // pixels lighter than this on every channel count as paper (no ink)
-  dotGain: 1.22, // >1 lets dark dots touch and merge, like ink spreading on paper
-  wobble: 0.08, // tiny, stable size/position variation per dot (0 = machine-perfect)
+const DEFAULTS = {
+  ink: '#1b1b1b',
+  paper: '#f3eee4',
+  spacing: 10, // px between dot centres
+  roughness: 0.6, // 0–1
+  patchSize: 280, // px, side of the patch
+  jumpInterval: 1.2, // seconds between jumps on touch screens
 };
 
+/** Stop-motion frame rate. */
+const FPS = 11;
+
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const canHover = matchMedia('(hover: hover) and (pointer: fine)');
 
-/** Upper bound for canvas backing pixels. */
-const MAX_CANVAS_PIXELS = 2_500_000;
+// -----------------------------------------------------------------------------
+// Shaders
+// -----------------------------------------------------------------------------
 
-/** Smoothing (0–1, higher = snappier). */
-const FOLLOW = 0.32;
-const FADE = 0.22;
+const VERTEX_SHADER = `
+attribute vec2 a_position;
+void main() {
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}
+`;
+
+const FRAGMENT_SHADER = `
+precision highp float;
+
+uniform sampler2D u_tex;
+uniform vec2 u_res;      // canvas size (backing px)
+uniform vec4 u_img;      // image box: x, y (top-left), width, height (backing px)
+uniform vec4 u_crop;     // texture uv = u_crop.xy + local * u_crop.zw (object-fit: cover)
+uniform vec4 u_patch;    // patch centre x, y and half width, half height (backing px)
+uniform float u_cell;    // dot spacing (backing px)
+uniform float u_rough;   // roughness 0–1
+uniform float u_step;    // stop-motion frame number (drives the "boil")
+uniform vec3 u_ink;
+uniform vec3 u_paper;
+
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+             mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 3; i++) {
+    v += a * vnoise(p);
+    p *= 2.07;
+    a *= 0.5;
+  }
+  return v;
+}
+
+// Smooth union of two signed distances: dots that get close melt together (ink spread).
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+// Image darkness (0 = paper, 1 = full ink) at a canvas pixel. Transparent = paper.
+float darknessAt(vec2 px) {
+  vec2 local = clamp((px - u_img.xy) / u_img.zw, 0.0, 1.0);
+  vec4 c = texture2D(u_tex, u_crop.xy + local * u_crop.zw);
+  float lum = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+  return 1.0 - mix(1.0, lum, c.a);
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
+
+  // Only on the image itself.
+  if (p.x < u_img.x || p.y < u_img.y || p.x > u_img.x + u_img.z || p.y > u_img.y + u_img.w) discard;
+
+  // Rough, inky patch border: a noisy edge with a little spatter just outside it.
+  vec2 d = abs(p - u_patch.xy) / u_patch.zw;
+  float box = max(d.x, d.y);
+  float edge = 0.94 + (fbm(p * 0.035 + u_step * 0.31) - 0.5) * 0.22 * (0.4 + u_rough);
+  if (box > edge) {
+    // Ink flecks just past the edge: soft noise blobs, not square pixels.
+    float fleck = vnoise(p * 0.55 + u_step * 3.1);
+    if (box > edge + 0.06 || fleck < 0.72) discard;
+  }
+
+  // 45° halftone screen.
+  const float C = 0.70710678;
+  mat2 toScreen = mat2(C, C, -C, C);   // lattice → canvas
+  mat2 toLattice = mat2(C, -C, C, C);  // canvas → lattice
+  vec2 q = (toLattice * p) / u_cell;
+  vec2 id = floor(q);
+
+  float sd = 1e5;
+  float k = u_cell * (0.06 + 0.18 * u_rough); // how readily neighbouring dots merge
+
+  for (int j = -1; j <= 1; j++) {
+    for (int i = -1; i <= 1; i++) {
+      vec2 cid = id + vec2(float(i), float(j));
+      vec2 centre = toScreen * ((cid + 0.5) * u_cell);
+
+      // Uneven squeegee pressure: large, soft patches print lighter.
+      float pressure = mix(1.0, 0.45 + 1.0 * vnoise(centre / (u_cell * 14.0) + 7.3), u_rough);
+      float dark = clamp(darknessAt(centre) * pressure, 0.0, 1.0);
+
+      // Area-true dot size + a little random size variation that "boils" per frame.
+      float jitter = hash12(cid + vec2(u_step * 1.7, u_step * 0.37)) - 0.5;
+      float r = sqrt(dark) * u_cell * 0.6 * (1.0 + u_rough * 0.5 * jitter);
+
+      // Small dots break up / drop out.
+      if (r < u_cell * (0.07 + 0.13 * u_rough * hash12(cid * 1.31 + u_step))) continue;
+
+      // Rough, noisy dot edge: a broad wobble plus a fine, gritty one.
+      float wobble = (vnoise(p * (2.2 / u_cell) + u_step * 1.9) - 0.5) * u_cell * 0.42 * u_rough
+                   + (vnoise(p * (7.0 / u_cell) - u_step * 2.3) - 0.5) * u_cell * 0.2 * u_rough;
+      sd = smin(sd, length(p - centre) - r + wobble, k);
+    }
+  }
+
+  // Hard threshold: solid ink or bare paper, no grey, no anti-aliasing.
+  vec3 colour = sd < 0.0 ? u_ink : u_paper;
+
+  // Paper / fabric grain, multiplied over ink and paper alike.
+  float grain = 0.88 + 0.12 * hash12(floor(p));
+  float weave = 0.97 + 0.03 * sin(p.x * 0.8) * sin(p.y * 0.8);
+  colour *= mix(1.0, grain * weave, 0.55);
+
+  gl_FragColor = vec4(colour, 1.0);
+}
+`;
+
+// -----------------------------------------------------------------------------
+// The renderer (one per page)
+// -----------------------------------------------------------------------------
 
 /**
- * @typedef {{ data: Uint8ClampedArray, width: number, height: number }} Pixels
- * @typedef {{ r: number, g: number, b: number, luminance: number }} Ink
+ * @typedef {{
+ *   element: HTMLElement,
+ *   img: HTMLImageElement | null,
+ *   texture: WebGLTexture | null,
+ *   width: number,
+ *   height: number,
+ *   status: 'idle' | 'loading' | 'ready' | 'failed',
+ *   visible: boolean,
+ * }} Entry
  */
 
-class HalftoneImage extends HTMLElement {
-  /** @type {HTMLImageElement | null} */
-  #img = null;
+class HalftoneRenderer {
+  /** @type {Map<HTMLElement, Entry>} */
+  entries = new Map();
 
-  /** @type {HTMLCanvasElement | null} */
-  #canvas = null;
+  settings = readSettings();
 
-  /** @type {CanvasRenderingContext2D | null} */
-  #ctx = null;
+  /** @type {HTMLCanvasElement} */
+  canvas;
 
-  /** @type {HTMLImageElement | null} */
-  #sample = null;
+  /** @type {WebGLRenderingContext} */
+  gl;
 
-  /** Image pixels at display size, on white paper, cover-cropped like the <img>. */
-  /** @type {Pixels | null} */
-  #pixels = null;
+  /** @type {Record<string, WebGLUniformLocation | null>} */
+  uniforms = {};
 
-  /** This image's inks (max LOOK.inks), separated from its own colours. */
-  /** @type {Ink[]} */
-  #inks = [];
+  /** Where the patch is: an image plus an offset inside it (CSS px), so it moves with scrolling. */
+  patch = { entry: /** @type {Entry | null} */ (null), x: 0, y: 0, shown: false };
 
-  /** @type {AbortController | null} */
-  #listeners = null;
+  ratio = 1;
+  step = 0;
+  frame = 0;
+  lastDraw = 0;
+  drawnSomething = false;
 
-  /** @type {ResizeObserver | null} */
-  #resize = null;
+  /** @type {number | undefined} */
+  jumpTimer;
 
-  #frame = 0;
-  #width = 0;
-  #height = 0;
-  #ratio = 1;
+  /** @type {IntersectionObserver} */
+  visibility;
 
-  // The screen window: where it is, where it's heading, how open it is.
-  #lens = { x: 0, y: 0, targetX: 0, targetY: 0, open: 0, active: false };
+  listeners = new AbortController();
 
-  connectedCallback() {
-    if (reducedMotion.matches) return;
+  /**
+   * @param {HTMLCanvasElement} canvas
+   * @param {WebGLRenderingContext} gl
+   */
+  constructor(canvas, gl) {
+    this.canvas = canvas;
+    this.gl = gl;
+    this.#setupGL();
+    this.resize();
 
-    this.#img = this.querySelector('img');
-    if (!this.#img) return;
+    const { signal } = this.listeners;
+    window.addEventListener('resize', () => this.resize(), { signal, passive: true });
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.wake()), { signal });
+    reducedMotion.addEventListener('change', () => reducedMotion.matches && this.destroy(), { signal });
 
-    this.#canvas = document.createElement('canvas');
-    this.#canvas.className = 'halftone__canvas';
-    this.#canvas.setAttribute('aria-hidden', 'true');
-    this.append(this.#canvas);
-    this.#ctx = this.#canvas.getContext('2d');
-
-    this.#listeners = new AbortController();
-    const { signal } = this.#listeners;
-    this.addEventListener('pointermove', this.#onPointerMove, { signal });
-    this.addEventListener('pointerdown', this.#onPointerMove, { signal });
-    this.addEventListener('pointerleave', this.#onPointerEnd, { signal });
-    this.addEventListener('pointercancel', this.#onTouchCancel, { signal });
-    reducedMotion.addEventListener('change', this.#onMotionChange, { signal });
-
-    this.#resize = new ResizeObserver(() => this.#measure());
-    this.#resize.observe(this);
-  }
-
-  disconnectedCallback() {
-    this.#listeners?.abort();
-    this.#touchListeners?.abort();
-    this.#touchListeners = null;
-    this.#resize?.disconnect();
-    cancelAnimationFrame(this.#frame);
-    this.#canvas?.remove();
-    this.#listeners = null;
-    this.#resize = null;
-    this.#canvas = null;
-    this.#ctx = null;
-    this.#pixels = null;
-    this.#frame = 0;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Loading and measuring
-  // ---------------------------------------------------------------------------
-
-  /** Loads the pixel source the first time someone actually points at the image. */
-  #loadSample() {
-    if (this.#sample) return;
-    const src = this.dataset.sampleSrc;
-    if (!src) return this.#fail();
-
-    const sample = new Image();
-    sample.crossOrigin = 'anonymous';
-    sample.decoding = 'async';
-    sample.addEventListener('load', () => {
-      this.#readPixels();
-      this.#start();
+    this.visibility = new IntersectionObserver((records) => {
+      for (const record of records) {
+        const entry = this.entries.get(/** @type {HTMLElement} */ (record.target));
+        if (!entry) continue;
+        entry.visible = record.isIntersecting;
+        // On touch screens, get visible images ready to jump onto.
+        if (entry.visible && !canHover.matches) this.#load(entry);
+      }
     });
-    sample.addEventListener('error', () => this.#fail());
-    sample.src = src;
-    this.#sample = sample;
-  }
 
-  /** The canvas can't read the pixels (CORS) or the sample failed: keep the plain image. */
-  #fail() {
-    this.#lens.active = false;
-    this.#lens.open = 0;
-    cancelAnimationFrame(this.#frame);
-    this.#frame = 0;
-    this.#canvas?.remove();
-    this.#canvas = null;
-    this.#ctx = null;
-    this.#pixels = null;
-  }
-
-  #measure() {
-    if (!this.#canvas) return;
-    const width = this.offsetWidth;
-    const height = this.offsetHeight;
-    if (!width || !height) return;
-
-    let ratio = Math.min(window.devicePixelRatio || 1, 2);
-    if (width * height * ratio * ratio > MAX_CANVAS_PIXELS) {
-      ratio = Math.sqrt(MAX_CANVAS_PIXELS / (width * height));
-    }
-
-    this.#width = width;
-    this.#height = height;
-    this.#ratio = ratio;
-    this.#canvas.width = Math.round(width * ratio);
-    this.#canvas.height = Math.round(height * ratio);
-    if (this.#sample?.complete) this.#readPixels();
-  }
-
-  /** Reads the sample at display size on white paper, cropped like `object-fit: cover`. */
-  #readPixels() {
-    const sample = this.#sample;
-    if (!sample?.naturalWidth || !this.#width || !this.#height) return;
-
-    const width = Math.round(this.#width);
-    const height = Math.round(this.#height);
-    const boxRatio = width / height;
-    const imageRatio = sample.naturalWidth / sample.naturalHeight;
-    let sx = 0;
-    let sy = 0;
-    let sw = sample.naturalWidth;
-    let sh = sample.naturalHeight;
-    if (imageRatio > boxRatio) {
-      sw = sh * boxRatio;
-      sx = (sample.naturalWidth - sw) / 2;
+    if (canHover.matches) {
+      document.addEventListener('pointermove', this.#onPointerMove, { signal, passive: true });
+      window.addEventListener('scroll', this.#onScroll, { signal, passive: true });
     } else {
-      sh = sw / boxRatio;
-      sy = (sample.naturalHeight - sh) / 2;
-    }
-
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return;
-
-    // Paper first: transparent areas of PNGs become white, never black.
-    ctx.fillStyle = LOOK.paper;
-    ctx.fillRect(0, 0, width, height);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(sample, sx, sy, sw, sh, 0, 0, width, height);
-    try {
-      this.#pixels = { data: ctx.getImageData(0, 0, width, height).data, width, height };
-      this.#inks = separateInks(this.#pixels, LOOK.inks);
-    } catch {
-      // Tainted canvas: the image host didn't allow CORS.
-      this.#fail();
+      document.addEventListener('click', this.#onTap, { signal, capture: true, passive: true });
+      this.#scheduleJump();
     }
   }
 
+  /** @param {HTMLElement} element */
+  register(element) {
+    if (this.entries.has(element)) return;
+    this.entries.set(element, {
+      element,
+      img: element.querySelector('img'),
+      texture: null,
+      width: 0,
+      height: 0,
+      status: 'idle',
+      visible: false,
+    });
+    this.visibility.observe(element);
+  }
+
+  /** @param {HTMLElement} element */
+  unregister(element) {
+    const entry = this.entries.get(element);
+    if (!entry) return;
+    this.visibility.unobserve(element);
+    if (entry.texture) this.gl.deleteTexture(entry.texture);
+    if (this.patch.entry === entry) this.#hide();
+    this.entries.delete(element);
+  }
+
+  resize() {
+    // Phones render coarser: cheaper, and the print is chunky anyway.
+    const ratio = canHover.matches ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+    this.ratio = ratio;
+    // clientWidth/Height = the visible viewport without scrollbars, same space as getBoundingClientRect().
+    const { clientWidth, clientHeight } = document.documentElement;
+    this.canvas.width = Math.round(clientWidth * ratio);
+    this.canvas.height = Math.round(clientHeight * ratio);
+    this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    this.wake();
+  }
+
+  destroy() {
+    this.stop();
+    clearTimeout(this.jumpTimer);
+    this.listeners.abort();
+    this.visibility.disconnect();
+    for (const entry of this.entries.values()) if (entry.texture) this.gl.deleteTexture(entry.texture);
+    this.canvas.remove();
+    renderer = null;
+  }
+
   // ---------------------------------------------------------------------------
-  // Events
+  // Interaction
   // ---------------------------------------------------------------------------
 
-  /** @param {PointerEvent} event */
+  /** Desktop: the patch follows the mouse while it's over an image. @param {PointerEvent} event */
   #onPointerMove = (event) => {
-    if (!this.#canvas) return;
-    // offsetX/Y are in the element's own coordinates when the target is the image or this element.
-    if (event.target !== this.#img && event.target !== this) return;
-
-    this.#loadSample();
-
-    const lens = this.#lens;
-    lens.targetX = event.offsetX;
-    lens.targetY = event.offsetY;
-    if (!lens.active && lens.open < 0.05) {
-      lens.x = lens.targetX;
-      lens.y = lens.targetY;
-    }
-    lens.active = true;
-    this.#start();
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    this.#placeAt(event.clientX, event.clientY);
   };
 
-  /** @param {PointerEvent} event */
-  #onPointerEnd = (event) => {
-    // On touch, pointerleave fires as the finger lifts: keep the square where it was tapped.
-    if (event.pointerType === 'touch') {
-      this.#closeOnScrollOrTapOutside();
+  /** Desktop: scrolling under a still mouse can bring a different image under it. */
+  #onScroll = () => {
+    if (this.lastPointer) this.#placeAt(this.lastPointer.x, this.lastPointer.y);
+  };
+
+  /** @type {{ x: number, y: number } | null} */
+  lastPointer = null;
+
+  /**
+   * @param {number} clientX
+   * @param {number} clientY
+   */
+  #placeAt(clientX, clientY) {
+    this.lastPointer = { x: clientX, y: clientY };
+    const target = document.elementFromPoint(clientX, clientY)?.closest('halftone-image');
+    const entry = target instanceof HTMLElement ? this.entries.get(target) : undefined;
+    if (!entry || entry.status === 'failed') return this.#hide();
+
+    this.#load(entry);
+    const rect = entry.element.getBoundingClientRect();
+    this.patch = { entry, x: clientX - rect.left, y: clientY - rect.top, shown: true };
+    this.wake();
+  }
+
+  /** Touch: a tap on an image moves the patch there (and restarts the jump timer). @param {MouseEvent} event */
+  #onTap = (event) => {
+    const target = event.target instanceof Element ? event.target.closest('halftone-image') : null;
+    const entry = target instanceof HTMLElement ? this.entries.get(target) : undefined;
+    if (!entry || entry.status === 'failed') return;
+    this.#load(entry);
+    const rect = entry.element.getBoundingClientRect();
+    this.patch = { entry, x: event.clientX - rect.left, y: event.clientY - rect.top, shown: true };
+    this.#scheduleJump();
+    this.wake();
+  };
+
+  /** Touch: jump to a random spot on a random visible image, then schedule the next jump. */
+  #scheduleJump() {
+    clearTimeout(this.jumpTimer);
+    const base = this.settings.jumpInterval * 1000;
+    this.jumpTimer = window.setTimeout(() => {
+      const candidates = [...this.entries.values()].filter((entry) => entry.visible && entry.status === 'ready');
+      const entry = candidates[Math.floor(Math.random() * candidates.length)];
+      if (entry && !document.hidden) {
+        const rect = entry.element.getBoundingClientRect();
+        this.patch = { entry, x: Math.random() * rect.width, y: Math.random() * rect.height, shown: true };
+        this.wake();
+      }
+      this.#scheduleJump();
+    }, base * (0.85 + Math.random() * 0.4));
+  }
+
+  #hide() {
+    if (!this.patch.shown) return;
+    this.patch = { entry: null, x: 0, y: 0, shown: false };
+    this.wake();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Textures
+  // ---------------------------------------------------------------------------
+
+  /** @param {Entry} entry */
+  #load(entry) {
+    if (entry.status !== 'idle') return;
+    const src = entry.element.dataset.sampleSrc;
+    if (!src) {
+      entry.status = 'failed';
       return;
     }
-    this.#close();
-  };
+    entry.status = 'loading';
 
-  /** The browser took the touch for a scroll: close. */
-  #onTouchCancel = () => {
-    this.#close();
-  };
-
-  #close() {
-    this.#touchListeners?.abort();
-    this.#touchListeners = null;
-    this.#lens.active = false;
-    this.#start();
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.decoding = 'async';
+    image.addEventListener('load', () => {
+      const gl = this.gl;
+      const texture = gl.createTexture();
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      } catch {
+        // Tainted (no CORS): skip this image, keep the rest working.
+        gl.deleteTexture(texture);
+        entry.status = 'failed';
+        return;
+      }
+      entry.texture = texture;
+      entry.width = image.naturalWidth;
+      entry.height = image.naturalHeight;
+      entry.status = 'ready';
+      this.wake();
+    });
+    image.addEventListener('error', () => {
+      entry.status = 'failed';
+    });
+    image.src = src;
   }
-
-  /** @type {AbortController | null} */
-  #touchListeners = null;
-
-  /** After a tap the square stays; the next scroll, or a tap anywhere else, closes it. */
-  #closeOnScrollOrTapOutside() {
-    if (this.#touchListeners) return;
-    this.#touchListeners = new AbortController();
-    const { signal } = this.#touchListeners;
-    window.addEventListener('scroll', () => this.#close(), { signal, passive: true, once: true });
-    document.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (!(event.target instanceof Node) || !this.contains(event.target)) this.#close();
-      },
-      { signal, capture: true }
-    );
-  }
-
-  #onMotionChange = () => {
-    if (!reducedMotion.matches) return;
-    this.#lens.active = false;
-    this.#lens.open = 0;
-    cancelAnimationFrame(this.#frame);
-    this.#frame = 0;
-    this.#clear();
-  };
 
   // ---------------------------------------------------------------------------
-  // Animation and drawing
+  // Stop-motion loop
   // ---------------------------------------------------------------------------
 
-  #start() {
-    if (!this.#frame) this.#frame = requestAnimationFrame(this.#tick);
+  /** Starts the loop if there's something to draw (or a leftover patch to clear). */
+  wake() {
+    if (!this.frame && !document.hidden) this.frame = requestAnimationFrame(this.#tick);
   }
 
-  #tick = () => {
-    this.#frame = 0;
-    const lens = this.#lens;
-    lens.x += (lens.targetX - lens.x) * FOLLOW;
-    lens.y += (lens.targetY - lens.y) * FOLLOW;
-    lens.open += ((lens.active ? 1 : 0) - lens.open) * FADE;
-    if (!lens.active && lens.open < 0.01) lens.open = 0;
+  stop() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+  }
 
-    this.#draw();
+  /** @param {number} now */
+  #tick = (now) => {
+    this.frame = 0;
+    const entry = this.patch.entry;
+    const active = this.patch.shown && entry?.status === 'ready' && entry.visible;
 
-    const moving = Math.abs(lens.targetX - lens.x) + Math.abs(lens.targetY - lens.y) > 0.3;
-    if (lens.active ? moving || lens.open < 0.99 : lens.open > 0) this.#start();
+    if (!active) {
+      // Nothing to show: clear once and go to sleep until something wakes us.
+      if (this.drawnSomething) this.#clear();
+      return;
+    }
+
+    // Draw on a ~11 fps beat, not every display frame.
+    if (now - this.lastDraw >= 1000 / FPS) {
+      this.lastDraw = now;
+      this.step = (this.step + 1) % 997;
+      this.#draw(/** @type {Entry} */ (entry));
+    }
+    this.frame = requestAnimationFrame(this.#tick);
   };
 
   #clear() {
-    if (!this.#ctx || !this.#canvas) return;
-    this.#ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.#ctx.globalAlpha = 1;
-    this.#ctx.clearRect(0, 0, this.#canvas.width, this.#canvas.height);
+    const gl = this.gl;
+    gl.disable(gl.SCISSOR_TEST);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    this.drawnSomething = false;
   }
 
-  #draw() {
-    const ctx = this.#ctx;
-    const pixels = this.#pixels;
+  /** @param {Entry} entry */
+  #draw(entry) {
+    const gl = this.gl;
+    const { settings, ratio, uniforms: u } = this;
     this.#clear();
-    if (!ctx || !pixels || !this.#inks.length || this.#lens.open <= 0) return;
 
-    const { x: cx, y: cy, open } = this.#lens;
-    const cell = LOOK.cell;
-    // The square opens from its centre.
-    const half = (LOOK.size / 2) * (0.7 + 0.3 * open);
-    const left = cx - half;
-    const top = cy - half;
+    const rect = entry.element.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2 || !entry.texture) return;
 
-    ctx.setTransform(this.#ratio, 0, 0, this.#ratio, 0, 0);
-    ctx.globalAlpha = Math.min(1, open * 1.6);
+    // Patch: never bigger than ~85% of the image it sits on (small images on phones).
+    const size = Math.min(settings.patchSize, rect.width * 0.85, rect.height * 0.85);
+    const cx = rect.left + this.patch.x;
+    const cy = rect.top + this.patch.y;
 
-    // The screen: a crisp square of paper; dots are clipped to it.
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(left, top, half * 2, half * 2);
-    ctx.clip();
-    ctx.fillStyle = LOOK.paper;
-    ctx.fillRect(left, top, half * 2, half * 2);
-
-    // Dots on a rotated lattice anchored to the image, so they line up with what's under them.
-    const angle = (LOOK.angle * Math.PI) / 180;
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const cu = (cx * cos + cy * sin) / cell;
-    const cv = (-cx * sin + cy * cos) / cell;
-    const span = Math.ceil((half * Math.SQRT2) / cell) + 1;
-    const maxDot = (cell / 2) * LOOK.dotGain;
-
-    for (let v = Math.floor(cv) - span; v <= Math.ceil(cv) + span; v++) {
-      for (let u = Math.floor(cu) - span; u <= Math.ceil(cu) + span; u++) {
-        const x = (u * cos - v * sin) * cell;
-        const y = (u * sin + v * cos) * cell;
-        if (x < left - cell || x > left + half * 2 + cell || y < top - cell || y > top + half * 2 + cell) continue;
-
-        const color = pixelAt(pixels, x, y);
-        if (!color) continue;
-        const [r, g, b] = color;
-        const threshold = LOOK.paperThreshold;
-        if (r >= threshold && g >= threshold && b >= threshold) continue; // paper: no ink
-
-        const ink = nearestInk(this.#inks, r, g, b);
-        if (!ink) continue;
-
-        // How much of this ink the spot needs: the ink's own darkness = full coverage,
-        // lighter tints of it = smaller dots, white = none.
-        const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-        const coverage = Math.min(1, Math.max(0, (1 - luminance) / Math.max(0.08, 1 - ink.luminance)));
-        if (coverage < 0.04) continue;
-
-        // Stable per-dot variation (same dot, same wobble), so nothing flickers while moving.
-        const dot = maxDot * Math.sqrt(coverage) * (1 + (hash(u, v) - 0.5) * 2 * LOOK.wobble);
-        const nudge = (hash(v, u) - 0.5) * cell * LOOK.wobble;
-
-        ctx.fillStyle = `rgb(${ink.r} ${ink.g} ${ink.b})`;
-        ctx.beginPath();
-        ctx.arc(x + nudge, y - nudge, dot, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    // object-fit: cover, so the dots line up with what the <img> shows.
+    const boxRatio = rect.width / rect.height;
+    const imageRatio = entry.width / entry.height || boxRatio;
+    let crop = [0, 0, 1, 1];
+    if (imageRatio > boxRatio) {
+      const w = boxRatio / imageRatio;
+      crop = [(1 - w) / 2, 0, w, 1];
+    } else if (imageRatio < boxRatio) {
+      const h = imageRatio / boxRatio;
+      crop = [0, (1 - h) / 2, 1, h];
     }
-    ctx.restore();
-    ctx.globalAlpha = 1;
+
+    // Scissor to the patch (plus room for the ragged border) and the image.
+    const pad = size * 0.08;
+    const left = Math.max(rect.left, cx - size / 2 - pad);
+    const top = Math.max(rect.top, cy - size / 2 - pad);
+    const right = Math.min(rect.right, cx + size / 2 + pad);
+    const bottom = Math.min(rect.bottom, cy + size / 2 + pad);
+    if (right <= left || bottom <= top) return;
+
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(
+      Math.floor(left * ratio),
+      Math.floor(this.canvas.height - bottom * ratio),
+      Math.ceil((right - left) * ratio),
+      Math.ceil((bottom - top) * ratio)
+    );
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, entry.texture);
+    gl.uniform1i(u.u_tex ?? null, 0);
+    gl.uniform2f(u.u_res ?? null, this.canvas.width, this.canvas.height);
+    gl.uniform4f(u.u_img ?? null, rect.left * ratio, rect.top * ratio, rect.width * ratio, rect.height * ratio);
+    gl.uniform4f(u.u_crop ?? null, crop[0] ?? 0, crop[1] ?? 0, crop[2] ?? 1, crop[3] ?? 1);
+    gl.uniform4f(u.u_patch ?? null, cx * ratio, cy * ratio, (size / 2) * ratio, (size / 2) * ratio);
+    gl.uniform1f(u.u_cell ?? null, settings.spacing * ratio);
+    gl.uniform1f(u.u_rough ?? null, settings.roughness);
+    gl.uniform1f(u.u_step ?? null, this.step);
+    gl.uniform3fv(u.u_ink ?? null, settings.inkRGB);
+    gl.uniform3fv(u.u_paper ?? null, settings.paperRGB);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    this.drawnSomething = true;
+  }
+
+  #setupGL() {
+    const gl = this.gl;
+    const program = gl.createProgram();
+    const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
+    const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+    if (!program || !vertex || !fragment) throw new Error('halftone: shader setup failed');
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? 'link failed');
+    gl.useProgram(program);
+
+    // One triangle that covers the whole canvas; the scissor limits it to the patch.
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, 'a_position');
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+    for (const name of ['u_tex', 'u_res', 'u_img', 'u_crop', 'u_patch', 'u_cell', 'u_rough', 'u_step', 'u_ink', 'u_paper']) {
+      this.uniforms[name] = gl.getUniformLocation(program, name);
+    }
   }
 }
 
 /**
- * Separates an image into at most `count` ink colours (k-means on a sample of
- * its non-paper pixels), like choosing spot colours for a screen-print job.
- *
- * @param {Pixels} pixels
- * @param {number} count
- * @returns {Ink[]}
+ * @param {WebGLRenderingContext} gl
+ * @param {number} type
+ * @param {string} source
  */
-function separateInks(pixels, count) {
-  const { data } = pixels;
-  const total = pixels.width * pixels.height;
-  const stride = Math.max(1, Math.floor(total / 4000));
-  const threshold = LOOK.paperThreshold;
-
-  /** @type {[number, number, number][]} */
-  const samples = [];
-  for (let i = 0; i < total; i += stride) {
-    const r = data[i * 4] ?? 255;
-    const g = data[i * 4 + 1] ?? 255;
-    const b = data[i * 4 + 2] ?? 255;
-    if (r >= threshold && g >= threshold && b >= threshold) continue; // paper
-    samples.push([r, g, b]);
+function compile(gl, type, source) {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    console.warn('halftone shader:', gl.getShaderInfoLog(shader));
+    return null;
   }
-  if (!samples.length) return [];
+  return shader;
+}
 
-  // Start from the most DISTINCT colours (darkest first, then each time the colour
-  // furthest from the ones already picked), so a small but striking colour, like an
-  // orange in a brown photo, still gets its own ink.
-  const lum = (/** @type {[number, number, number]} */ c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  const distance = (/** @type {number[]} */ a, /** @type {number[]} */ b) =>
-    ((a[0] ?? 0) - (b[0] ?? 0)) ** 2 + ((a[1] ?? 0) - (b[1] ?? 0)) ** 2 + ((a[2] ?? 0) - (b[2] ?? 0)) ** 2;
-  const darkest = samples.reduce((a, b) => (lum(b) < lum(a) ? b : a));
-  /** @type {number[][]} */
-  let centers = [[...darkest]];
-  while (centers.length < Math.min(count, samples.length)) {
-    let far = samples[0] ?? [0, 0, 0];
-    let farDistance = -1;
-    for (const sample of samples) {
-      const nearest = Math.min(...centers.map((c) => distance(c, sample)));
-      if (nearest > farDistance) {
-        farDistance = nearest;
-        far = sample;
-      }
-    }
-    if (farDistance <= 0) break; // fewer distinct colours than inks
-    centers.push([...far]);
+/** Reads Theme settings → Halftone from the JSON the layout prints. */
+function readSettings() {
+  /** @type {Partial<typeof DEFAULTS>} */
+  let raw = {};
+  try {
+    raw = JSON.parse(document.getElementById('halftone-config')?.textContent ?? '{}');
+  } catch {
+    raw = {};
   }
-
-  // Only a light refinement: more rounds would pull a small striking colour back into the
-  // big neutral areas (an orange swallowed by browns).
-  for (let iteration = 0; iteration < 3; iteration++) {
-    const sums = centers.map(() => [0, 0, 0, 0]);
-    for (const [r, g, b] of samples) {
-      let best = 0;
-      let bestDistance = Infinity;
-      centers.forEach((c, index) => {
-        const d = ((c[0] ?? 0) - r) ** 2 + ((c[1] ?? 0) - g) ** 2 + ((c[2] ?? 0) - b) ** 2;
-        if (d < bestDistance) {
-          bestDistance = d;
-          best = index;
-        }
-      });
-      const sum = sums[best];
-      if (!sum) continue;
-      sum[0] = (sum[0] ?? 0) + r;
-      sum[1] = (sum[1] ?? 0) + g;
-      sum[2] = (sum[2] ?? 0) + b;
-      sum[3] = (sum[3] ?? 0) + 1;
-    }
-    centers = centers.map((c, index) => {
-      const sum = sums[index];
-      const n = sum?.[3] ?? 0;
-      return n ? [(sum?.[0] ?? 0) / n, (sum?.[1] ?? 0) / n, (sum?.[2] ?? 0) / n] : c;
-    });
-  }
-
-  // Inks print as solid colour: push each a little toward full strength (darker, richer).
-  return centers.map(([r = 0, g = 0, b = 0]) => {
-    const deepen = (/** @type {number} */ value) => Math.round(value * 0.9);
-    const ink = { r: deepen(r), g: deepen(g), b: deepen(b), luminance: 0 };
-    ink.luminance = (0.2126 * ink.r + 0.7152 * ink.g + 0.0722 * ink.b) / 255;
-    return ink;
-  });
+  const settings = { ...DEFAULTS, ...raw };
+  return {
+    ...settings,
+    spacing: clamp(Number(settings.spacing) || DEFAULTS.spacing, 4, 40),
+    roughness: clamp(Number(settings.roughness), 0, 1),
+    patchSize: clamp(Number(settings.patchSize) || DEFAULTS.patchSize, 80, 800),
+    jumpInterval: clamp(Number(settings.jumpInterval) || DEFAULTS.jumpInterval, 0.4, 5),
+    inkRGB: hexToRGB(settings.ink, DEFAULTS.ink),
+    paperRGB: hexToRGB(settings.paper, DEFAULTS.paper),
+  };
 }
 
 /**
- * The ink closest to a colour.
- *
- * @param {Ink[]} inks
- * @param {number} r
- * @param {number} g
- * @param {number} b
+ * @param {string} hex
+ * @param {string} fallback
+ * @returns {[number, number, number]}
  */
-function nearestInk(inks, r, g, b) {
-  let best = inks[0];
-  let bestDistance = Infinity;
-  for (const ink of inks) {
-    const d = (ink.r - r) ** 2 + (ink.g - g) ** 2 + (ink.b - b) ** 2;
-    if (d < bestDistance) {
-      bestDistance = d;
-      best = ink;
-    }
-  }
-  return best;
+function hexToRGB(hex, fallback) {
+  const match = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim()) ?? /^#?([0-9a-f]{6})$/i.exec(fallback);
+  const value = Number.parseInt(match?.[1] ?? '000000', 16);
+  return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
 /**
- * Average colour of a 3×3 neighbourhood around an image-space point, or null outside the image.
- *
- * @param {Pixels} pixels
- * @param {number} x
- * @param {number} y
- * @returns {[number, number, number] | null}
+ * @param {number} value
+ * @param {number} min
+ * @param {number} max
  */
-function pixelAt(pixels, x, y) {
-  const px = Math.round(x);
-  const py = Math.round(y);
-  if (px < 0 || py < 0 || px >= pixels.width || py >= pixels.height) return null;
-
-  let r = 0;
-  let g = 0;
-  let b = 0;
-  let count = 0;
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      const qx = Math.min(pixels.width - 1, Math.max(0, px + dx));
-      const qy = Math.min(pixels.height - 1, Math.max(0, py + dy));
-      const index = (qy * pixels.width + qx) * 4;
-      r += pixels.data[index] ?? 0;
-      g += pixels.data[index + 1] ?? 0;
-      b += pixels.data[index + 2] ?? 0;
-      count++;
-    }
-  }
-  return [Math.round(r / count), Math.round(g / count), Math.round(b / count)];
+function clamp(value, min, max) {
+  return Math.min(Math.max(Number.isFinite(value) ? value : min, min), max);
 }
 
-/**
- * Cheap, stable pseudo-random value (0–1) for a lattice point.
- *
- * @param {number} a
- * @param {number} b
- */
-function hash(a, b) {
-  const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return n - Math.floor(n);
+// -----------------------------------------------------------------------------
+// Boot: one renderer, created by the first <halftone-image> on the page
+// -----------------------------------------------------------------------------
+
+/** @type {HalftoneRenderer | null} */
+let renderer = null;
+let unavailable = false;
+
+function getRenderer() {
+  if (renderer || unavailable || reducedMotion.matches) return renderer;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'halftone-layer';
+  canvas.setAttribute('aria-hidden', 'true');
+  const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false });
+  if (!gl) {
+    unavailable = true; // no WebGL: plain images
+    return null;
+  }
+  document.body.append(canvas);
+  try {
+    renderer = new HalftoneRenderer(canvas, gl);
+  } catch (error) {
+    console.warn(error);
+    canvas.remove();
+    unavailable = true;
+  }
+  return renderer;
+}
+
+/** Marks an image for the halftone patch. The <img> inside stays untouched. */
+class HalftoneImage extends HTMLElement {
+  connectedCallback() {
+    getRenderer()?.register(this);
+  }
+
+  disconnectedCallback() {
+    renderer?.unregister(this);
+  }
 }
 
 if (!customElements.get('halftone-image')) {
