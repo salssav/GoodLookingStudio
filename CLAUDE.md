@@ -102,7 +102,7 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - **Mobile:** no horizontal scrolling (`overflow-x: clip` on html/body in base.css).
 - **Menu layout (desktop):** shop name on the left, menu centred on the page (3-column grid).
 - **Footer: hidden for now (Dec 7, 2026)** while a nicer design is found. Both footer-group sections are set to `"disabled": true` (content kept; re-enable with the eye icon in the theme editor). The new footer still needs designing.
-- **Header logo:** its own size via `--nav-logo-height` (2.25rem desktop, 1.75rem phones) and `--nav-logo-max-width` in `sections/studio-header.liquid`, independent of the menu text size; logo and menu are vertically centred.
+- **Header logo:** its own size via `--nav-logo-height` (2.25rem desktop, 1.75rem phones) and `--nav-logo-max-width` in `sections/studio-header.liquid`, independent of the menu text size; logo and menu are vertically centred. The header blends with `mix-blend-mode: difference`, so the logo is pre-inverted (`filter: invert(1)`) to show in its own colour on white (a black logo would otherwise turn white on white). Trim empty margins from logo files, or it looks smaller than `--nav-logo-height`.
 - **Menu type:** tiny spaced capitals (0.5625rem, uppercase, 0.1em tracking), shop name included; phone panel links 0.6875rem. A custom font from Valentina is coming: add the files to `assets/` (woff2) and wire them with `@font-face` in code.
 - **TEMP demo photos:** `demo_photos = true` in `snippets/studio-image.liquid` fills empty image slots (that pass `demo_seed`) with picsum.photos test images. **Set it to false before launch.**
 

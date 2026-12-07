@@ -153,6 +153,21 @@
     object-fit: contain;
   }
 
+  /*
+    The see-through header blends with "difference", which flips every colour against the
+    page behind it: a black logo on the white page would come out white-on-white (invisible).
+    Pre-inverting the logo cancels that out, so on white it shows in its real colours, and
+    over dark photos it flips to light, just like the menu text.
+  */
+  .studio-nav--blend .studio-nav__logo {
+    filter: invert(1);
+  }
+
+  /* While the phone menu panel is open the header stops blending, so undo the pre-invert. */
+  .studio-nav--blend:has(.studio-nav__mobile details[open]) .studio-nav__logo {
+    filter: none;
+  }
+
   @media screen and (max-width: 749px) {
     .studio-nav {
       --nav-logo-height: 1.75rem;
