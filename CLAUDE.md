@@ -60,7 +60,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - **Images are the hero.** Big, bright, edge-to-edge or loosely collaged. The layout and UI stay quiet (lots of space, simple grid, few colours) so the work pops.
 - **Typography does the heavy lifting.** Big, confident headlines in Tibo's chosen font; simple, readable body text. Use type as a graphic element, not just labels.
 - **Print language everywhere:** halftone dots, ink colours, slight off-register, stickers, stitches, tickets and labels. Use it in details, never as clutter.
-- **Playful but controlled: exactly two "wow" interactions (decided Dec 3, 2026):** 1) the halftone loupe on images, 2) the bouncing logo on the home page (DVD-screensaver style, recoloured on every bounce, `assets/bouncing-logo.js`). No other effects (no reveal / squeegee, no sticker). Nothing should block reading or shopping.
+- **Playful but controlled: exactly two "wow" interactions (decided Dec 3, 2026):** 1) the halftone loupe on images, 2) the bouncing logo on the home page (DVD-screensaver style, `assets/bouncing-logo.js`): it switches to the next version of Tibo's logo on every wall bounce (9 PNGs `assets/bounce-logo-1…9-*.png`, trimmed, transparent; #1 GLS is the MAIN logo shown first). Every version gets the same visual area so they read about the same size; only the main logo loads with the page. No other effects (no reveal / squeegee, no sticker). Nothing should block reading or shopping.
 - **Personal:** first-person copy, Tibo's face and hands in the studio, real process photos rather than stock.
 - **Flat and 2D:** no 3D, no glassmorphism, no heavy shadows or gradients. Clear edges, solid colours, visible grid.
 - **Avoid:** generic Shopify look (standard banners, carousels, "Shop now" heroes, rounded-card templates), dark-agency minimalism with no colour, too many animations at once.
@@ -82,7 +82,7 @@ Fonts, colour palette, logo, illustrations, stickers and all photos/copy are com
 - Placeholder content must be obviously placeholder (e.g. "Project title", Shopify placeholder SVGs), never fake real-looking content.
 
 ## Sitemap
-1. **Home (updated Dec 4, 2026): image-only gallery.** Desktop: loose rows around a 16vw row height with real gaps, each image nudged off the line by a 7-step nth-child pattern (like the JS World page on jetserviceworldwide.com); images capped at ~1.2× row height. Phones: ONE image per screen (≤88vw wide, ≤72svh tall, 22svh gaps). No text, no titles. Section `work-collage` (setting: bouncing logo image), blocks `_collage-image` (image + optional link).
+1. **Home (updated Dec 4, 2026): image-only gallery.** Desktop: loose rows around a 16vw row height with real gaps, each image nudged off the line by a 7-step nth-child pattern (like the JS World page on jetserviceworldwide.com); images capped at ~1.2× row height. Phones: ONE image per screen (≤88vw wide, ≤72svh tall, 22svh gaps). No text, no titles. Section `work-collage` (bouncing logo versions listed in the section's `bounce_logos`), blocks `_collage-image` (image + optional link).
 2. **Services:** one block per service with examples, what's included, minimums, and a "start a project" button.
 3. **Recent Work:** **one long page** (decided). One section, one block per project (images, client, what was done, technique). Tibo adds/reorders projects as blocks. Individual project pages may come after launch.
 4. **Shop:** simple grid of big product photos; product pages show garment, fit, sizes and technique.

@@ -1,26 +1,35 @@
 /**
  * <bouncing-logo>: the home page's second "wow", the old DVD screensaver.
  *
- * The logo glides diagonally across the screen, bounces off the edges and
- * switches to the next ink colour on every bounce. Hitting a corner exactly
- * earns a short flash. It never blocks clicks (pointer-events: none in CSS)
- * and is decorative (aria-hidden in the markup).
+ * The logo glides diagonally across the screen and bounces off the edges.
+ * Every bounce switches to the next version of the logo (the <img>s inside,
+ * in order; the first is the main logo, shown when the page opens). Hitting a
+ * corner exactly earns a short flash. It never blocks clicks (pointer-events:
+ * none in CSS) and is decorative (aria-hidden in the markup).
  *
- * Off for prefers-reduced-motion. Moves with transform only, one rAF loop,
- * which the browser pauses in background tabs.
+ * Sizing: every version gets the same visual AREA, so a wide wordmark and a
+ * square badge read as roughly the same size (wide ones wider and shorter,
+ * square ones more compact). The box always matches the current logo's shape,
+ * so each version touches the walls exactly.
+ *
+ * Only the main logo loads with the page; the others (data-src) load once the
+ * page has finished loading. Off for prefers-reduced-motion. Moves with
+ * transform only, one rAF loop, which the browser pauses in background tabs.
  */
-
-/** Ink colours it cycles through on each bounce. */
-const COLORS = ['#ffe500', '#e2427f', '#2c9fd0', '#ff5a1f', '#1fb46a', '#7b4dff'];
 
 /** Speed in px per second (phones a little slower). */
 const SPEED_DESKTOP = 150;
 const SPEED_PHONE = 95;
 
+/** Side of a square with the area every logo version gets, in px. */
+const LOGO_AREA_SIDE_DESKTOP = 125;
+const LOGO_AREA_SIDE_PHONE = 85;
+
 /** How close (px) to a corner counts as "hitting the corner". */
 const CORNER_TOLERANCE = 6;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const desktop = matchMedia('(min-width: 750px)');
 
 class BouncingLogo extends HTMLElement {
   #frame = 0;
@@ -29,7 +38,10 @@ class BouncingLogo extends HTMLElement {
   #y = 0;
   #vx = 1;
   #vy = 1;
-  #colorIndex = 0;
+  #index = 0;
+
+  /** @type {HTMLImageElement[]} */
+  #logos = [];
 
   /** @type {AbortController | null} */
   #listeners = null;
@@ -40,20 +52,26 @@ class BouncingLogo extends HTMLElement {
   connectedCallback() {
     if (reducedMotion.matches) return;
 
+    this.#logos = [...this.querySelectorAll('img')];
+    if (!this.#logos.length) return;
+
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
-    window.addEventListener('resize', this.#keepInside, { signal });
+    window.addEventListener('resize', this.#onResize, { signal });
     reducedMotion.addEventListener('change', this.#onMotionChange, { signal });
 
-    // Random start spot and direction, so it's never the same twice.
+    // The other versions load after the page, so they don't slow the first view down.
+    if (document.readyState === 'complete') this.#loadOthers();
+    else window.addEventListener('load', () => this.#loadOthers(), { signal, once: true });
+
+    // Start with the main logo, at a random spot and direction.
+    this.#show(0);
     const { maxX, maxY } = this.#bounds();
     this.#x = Math.random() * maxX;
     this.#y = Math.random() * maxY;
-    const speed = matchMedia('(min-width: 750px)').matches ? SPEED_DESKTOP : SPEED_PHONE;
+    const speed = desktop.matches ? SPEED_DESKTOP : SPEED_PHONE;
     this.#vx = speed * (Math.random() < 0.5 ? -1 : 1);
     this.#vy = speed * (Math.random() < 0.5 ? -1 : 1);
-    this.#colorIndex = Math.floor(Math.random() * COLORS.length);
-    this.#paint();
     this.#place();
     this.setAttribute('data-ready', '');
 
@@ -66,6 +84,39 @@ class BouncingLogo extends HTMLElement {
     this.#listeners?.abort();
     this.#listeners = null;
     this.#frame = 0;
+  }
+
+  #loadOthers() {
+    for (const logo of this.#logos) {
+      if (logo.dataset.src && !logo.getAttribute('src')) logo.src = logo.dataset.src;
+    }
+  }
+
+  /**
+   * Shows one version and sizes the box to its shape (same area for every version).
+   *
+   * @param {number} index
+   */
+  #show(index) {
+    this.#index = index;
+    this.#logos.forEach((logo, i) => (logo.hidden = i !== index));
+
+    const logo = this.#logos[index];
+    const ratio = logo ? (Number(logo.getAttribute('width')) || 1) / (Number(logo.getAttribute('height')) || 1) : 2;
+    const side = desktop.matches ? LOGO_AREA_SIDE_DESKTOP : LOGO_AREA_SIDE_PHONE;
+    // Very wide wordmarks would get long and thin; cap the stretch a little.
+    const stretch = Math.sqrt(Math.min(ratio, 3.2));
+    this.style.width = `${Math.round(side * stretch)}px`;
+    this.style.height = `${Math.round((side * stretch) / ratio)}px`;
+  }
+
+  /** The next version; skips any that failed to load. */
+  #next() {
+    for (let step = 1; step <= this.#logos.length; step++) {
+      const index = (this.#index + step) % this.#logos.length;
+      const logo = this.#logos[index];
+      if (logo && (!logo.complete || logo.naturalWidth > 0)) return this.#show(index);
+    }
   }
 
   #bounds() {
@@ -81,27 +132,30 @@ class BouncingLogo extends HTMLElement {
     const dt = this.#last ? Math.min(0.05, (now - this.#last) / 1000) : 0;
     this.#last = now;
 
-    const { maxX, maxY } = this.#bounds();
+    let { maxX, maxY } = this.#bounds();
     this.#x += this.#vx * dt;
     this.#y += this.#vy * dt;
 
-    let bouncedX = false;
-    let bouncedY = false;
+    let bounced = false;
     if (this.#x <= 0 || this.#x >= maxX) {
       this.#x = Math.min(Math.max(this.#x, 0), maxX);
       this.#vx *= -1;
-      bouncedX = true;
+      bounced = true;
     }
     if (this.#y <= 0 || this.#y >= maxY) {
       this.#y = Math.min(Math.max(this.#y, 0), maxY);
       this.#vy *= -1;
-      bouncedY = true;
+      bounced = true;
     }
 
-    if (bouncedX || bouncedY) {
-      this.#colorIndex = (this.#colorIndex + 1) % COLORS.length;
-      this.#paint();
-      if (this.#nearCorner(maxX, maxY)) this.#flash();
+    if (bounced) {
+      const corner = this.#nearCorner(maxX, maxY);
+      this.#next();
+      // The new version may be a different shape: keep it inside the screen.
+      ({ maxX, maxY } = this.#bounds());
+      this.#x = Math.min(Math.max(this.#x, 0), maxX);
+      this.#y = Math.min(Math.max(this.#y, 0), maxY);
+      if (corner) this.#flash();
     }
 
     this.#place();
@@ -125,15 +179,12 @@ class BouncingLogo extends HTMLElement {
     this.#flashTimer = window.setTimeout(() => this.classList.remove('is-corner'), 900);
   }
 
-  #paint() {
-    this.style.setProperty('--logo-color', COLORS[this.#colorIndex] ?? COLORS[0] ?? '#000');
-  }
-
   #place() {
     this.style.transform = `translate3d(${this.#x}px, ${this.#y}px, 0)`;
   }
 
-  #keepInside = () => {
+  #onResize = () => {
+    this.#show(this.#index); // phone ↔ desktop size
     const { maxX, maxY } = this.#bounds();
     this.#x = Math.min(this.#x, maxX);
     this.#y = Math.min(this.#y, maxY);

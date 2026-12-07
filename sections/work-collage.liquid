@@ -5,13 +5,13 @@
   JS World page on jetserviceworldwide.com). Phones: one image per screen.
   Pure CSS, so it works without JS. No text, no intro.
 
-  The two interactions live here: every image gets the halftone loupe
+  The two interactions live here: every image gets the halftone effect
   (studio-image), and the logo bounces around the screen like the old DVD
-  screensaver (assets/bouncing-logo.js), recoloured on every bounce.
+  screensaver (assets/bouncing-logo.js), switching to the next version of the
+  logo (assets/bounce-logo-*.png) on every bounce.
 
   Visually hidden h1 (shop name) when it opens the page.
-  Tibo only adds, removes and reorders images (and optional links), and
-  uploads the logo that bounces.
+  Tibo only adds, removes and reorders images (and optional links).
   @example
   <!-- Home page (index.json), the only section -->
 {% endcomment %}
@@ -30,19 +30,33 @@
     {% content_for 'blocks' %}
   </ul>
 
+  {%- liquid
+    # The bouncing logo's versions, in order (file:width:height, files in assets/).
+    # The first one is the MAIN logo, shown when the page opens; every bounce off a wall
+    # switches to the next version.
+    assign bounce_logos = 'bounce-logo-1-gls.png:900:408,bounce-logo-2-screen-printer.png:900:875,bounce-logo-3-peel.png:900:376,bounce-logo-4-looking-colour.png:900:484,bounce-logo-5-looking-purple.png:900:484,bounce-logo-6-gl-oval.png:900:413,bounce-logo-7-good-looking-dots.png:732:900,bounce-logo-8-good-looking-script.png:900:189,bounce-logo-9-lines.png:900:416' | split: ','
+  -%}
   {%- comment -%}
-    Decorative, so hidden from screen readers. The logo is used as a mask, so any
-    PNG/SVG with transparency can be recoloured on each bounce.
+    Decorative, so hidden from screen readers. Only the main logo loads with the page;
+    bouncing-logo.js loads the others (data-src) once the page has finished loading.
   {%- endcomment -%}
   <bouncing-logo class="bouncing-logo" aria-hidden="true">
-    {%- if section.settings.bounce_logo != blank -%}
-      <span
-        class="bouncing-logo__mark"
-        style="--logo-url: url('{{ section.settings.bounce_logo | image_url: width: 400 }}'); aspect-ratio: {{ section.settings.bounce_logo.aspect_ratio }};"
-      ></span>
-    {%- else -%}
-      <span class="bouncing-logo__text">{{ shop.name | escape }}</span>
-    {%- endif -%}
+    {%- for entry in bounce_logos -%}
+      {%- assign logo = entry | split: ':' -%}
+      <img
+        class="bouncing-logo__img"
+        {% if forloop.first %}
+          src="{{ logo[0] | asset_url }}"
+        {% else %}
+          data-src="{{ logo[0] | asset_url }}"
+          hidden
+        {% endif %}
+        width="{{ logo[1] }}"
+        height="{{ logo[2] }}"
+        alt=""
+        decoding="async"
+      >
+    {%- endfor -%}
   </bouncing-logo>
 </section>
 
@@ -87,16 +101,15 @@
     }
   }
 
-  /* ---- Bouncing logo (positioned by bouncing-logo.js with transform) ---- */
+  /* ---- Bouncing logo (positioned and sized by bouncing-logo.js) ---- */
   .bouncing-logo {
-    --logo-color: #ffe500;
-
     position: fixed;
     inset-block-start: 0;
     left: 0; /* stylelint-disable-line csstools/use-logical -- physical screen coordinates for the bounce */
     z-index: var(--layer-raised);
     display: block;
-    inline-size: clamp(4.5rem, 11vw, 9rem);
+    inline-size: 9rem;
+    block-size: 4.5rem;
     pointer-events: none;
     will-change: transform;
   }
@@ -106,26 +119,16 @@
     visibility: hidden;
   }
 
-  .bouncing-logo__mark {
-    display: block;
+  .bouncing-logo__img {
+    position: absolute;
+    inset: 0;
     inline-size: 100%;
-    background-color: var(--logo-color);
-    mask: var(--logo-url) center / contain no-repeat;
+    block-size: 100%;
+    object-fit: contain;
   }
 
-  .bouncing-logo__text {
-    display: block;
-    inline-size: max-content;
-    color: var(--logo-color);
-    font-family: var(--font-heading--family);
-    font-weight: 700;
-    font-size: clamp(1.25rem, 2.4vw, 2rem);
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  .bouncing-logo:has(.bouncing-logo__text) {
-    inline-size: max-content;
+  .bouncing-logo__img[hidden] {
+    display: none;
   }
 
   /* The corner hit. */
@@ -222,14 +225,6 @@
         "image_11",
         "image_12"
       ]
-    }
-  ],
-  "settings": [
-    {
-      "type": "image_picker",
-      "id": "bounce_logo",
-      "label": "t:gls.work_collage.bounce_logo",
-      "info": "t:gls.work_collage.bounce_logo_info"
     }
   ]
 }
