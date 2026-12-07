@@ -14,9 +14,8 @@
     "studio_header": {
       "type": "studio-header",
       "settings": {
-        "menu": "main-menu",
-        "sticky": true,
-        "blend": true
+        "logo": "shopify://shop_images/MAINLOGOTBC.png",
+        "menu": "main-menu"
       }
     }
   },
