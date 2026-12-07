@@ -24,14 +24,16 @@
   <a class="studio-nav__brand" href="{{ routes.root_url }}">
     {%- if section.settings.logo != blank -%}
       {%- liquid
-        # Logo height follows the nav text; width comes from the logo's own proportions.
-        assign logo_sizes = '240px'
+        # The logo has its own height (--nav-logo-height in the CSS below), independent of the
+        # menu text; its width follows the logo's proportions. 480px covers wide logos on
+        # high-density screens.
+        assign logo_sizes = '480px'
       -%}
       {{-
         section.settings.logo
-        | image_url: width: 600
+        | image_url: width: 960
         | image_tag:
-          widths: '150, 300, 450, 600',
+          widths: '240, 480, 720, 960',
           sizes: logo_sizes,
           alt: shop.name,
           class: 'studio-nav__logo'
@@ -105,7 +107,7 @@
   .studio-nav {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: var(--gap-xs) clamp(1rem, 3vw, 2.5rem);
     padding: var(--padding-lg) var(--page-margin, 1rem);
 
@@ -133,11 +135,29 @@
     text-decoration: none;
   }
 
+  /*
+    Header logo size: change --nav-logo-height to make the logo bigger or smaller. It's
+    in rem, NOT tied to the menu text, so the menu stays exactly as it is. The width
+    follows the logo's own proportions (capped so a very wide logo can't crowd the menu).
+  */
+  .studio-nav {
+    --nav-logo-height: 2.25rem;
+    --nav-logo-max-width: 14rem;
+  }
+
   .studio-nav__logo {
     display: block;
-    block-size: 1.6em;
+    block-size: var(--nav-logo-height);
     inline-size: auto;
-    max-inline-size: 12rem;
+    max-inline-size: var(--nav-logo-max-width);
+    object-fit: contain;
+  }
+
+  @media screen and (max-width: 749px) {
+    .studio-nav {
+      --nav-logo-height: 1.75rem;
+      --nav-logo-max-width: 10rem;
+    }
   }
 
   .studio-nav__menu {
@@ -183,7 +203,7 @@
     .studio-nav {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      align-items: baseline;
+      align-items: center;
     }
 
     .studio-nav__brand {
