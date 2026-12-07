@@ -45,8 +45,10 @@
   assign sample_src = ''
 
   if image != blank
+    # crossorigin: the halftone reads the pixels of this exact image (Shopify's image server
+    # allows it), so it needs no second download and can follow animated GIFs.
     capture image_markup
-      echo image | image_url: width: 2400 | image_tag: widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400', sizes: sizes, loading: image_loading, fetchpriority: fetch_priority, class: image_class
+      echo image | image_url: width: 2400 | image_tag: widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400', sizes: sizes, loading: image_loading, fetchpriority: fetch_priority, class: image_class, crossorigin: 'anonymous'
     endcapture
     assign sample_src = image | image_url: width: 800
   elsif demo_photos and demo_seed != blank

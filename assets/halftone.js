@@ -25,8 +25,13 @@
  *   (no tap square: a finger starting to scroll would open it by accident).
  * - prefers-reduced-motion: nothing runs; the plain image is shown.
  *
- * Pixels come from a CORS-enabled copy of the image (data-sample-src). If the
- * browser can't read it, the plain image simply stays.
+ * Pixels are read straight from the <img> on screen (loaded with
+ * crossorigin="anonymous"; Shopify's image server allows it), so there's no
+ * second download, and animated GIFs are re-read so the dots follow their
+ * frames (browsers only give canvas a GIF's first frame, so GIFs are decoded
+ * with ImageDecoder and their frames played in the square). Fallback: a
+ * separate CORS copy (data-sample-src). If neither can be
+ * read, the plain image simply stays.
  */
 
 /** The look. Change it here; it applies to every image on the site. */
@@ -202,6 +207,7 @@ class HalftoneImage extends HTMLElement {
     }
     if (level === this.#reveal.level && !force) return;
     this.#reveal.level = level;
+    if (this.#gif) this.#readGifFrame();
     if (this.#pixels) this.#draw();
   }
 
@@ -233,6 +239,49 @@ class HalftoneImage extends HTMLElement {
   /** Loads the pixel source the first time someone actually points at the image. */
   #loadSample() {
     if (this.#sample) return;
+
+    // Animated GIF: browsers only hand canvas code a GIF's FIRST frame (often blank), so
+    // decode its frames ourselves and play them in the square (ImageDecoder).
+    const gifSrc = this.#img?.currentSrc || this.#img?.src || '';
+    if (/\.gif(\?|$)/i.test(gifSrc) && 'ImageDecoder' in window && !this.#gifFailed) {
+      this.#sample = this.#img;
+      this.#gifPending = true;
+      this.#setUpGif(gifSrc).catch(() => {
+        // No luck (old browser quirk, network): fall back to reading the image as a still.
+        this.#gifFailed = true;
+        this.#gifPending = false;
+        this.#gif = null;
+        this.#sample = null;
+        this.#loadSample();
+      });
+      return;
+    }
+
+    // Preferred: read the pixels straight from the <img> on screen (it's loaded with
+    // crossorigin="anonymous"). No second download (Shopify doesn't resize GIFs, so a
+    // "small copy" of a GIF is the whole file again), and for animated GIFs the dots can
+    // follow the frame that's actually showing.
+    const img = this.#img;
+    if (img && img.crossOrigin === 'anonymous') {
+      this.#sample = img;
+      const ready = () => {
+        this.#readPixels();
+        // The browser refused to share the pixels (image host stopped allowing it): use
+        // the copy. (No pixels just because the size isn't known yet is fine: #measure
+        // reads them as soon as the image has a size.)
+        if (this.#readRefused) return this.#loadCopy();
+        if (this.#reveal.linked) this.#updateLevel(true);
+        this.#start();
+      };
+      if (img.complete && img.naturalWidth) ready();
+      else img.addEventListener('load', ready, { once: true });
+      return;
+    }
+    this.#loadCopy();
+  }
+
+  /** Fallback: a separate CORS-enabled copy of the image (data-sample-src). */
+  #loadCopy() {
     const src = this.dataset.sampleSrc;
     if (!src) return this.#fail();
 
@@ -280,31 +329,49 @@ class HalftoneImage extends HTMLElement {
     this.#ratio = ratio;
     this.#canvas.width = Math.round(width * ratio);
     this.#canvas.height = Math.round(height * ratio);
-    if (this.#sample?.complete) {
+    if (this.#gif) {
+      this.#readGifFrame(true);
+    } else if (this.#sample?.complete) {
       this.#readPixels();
       if (this.#reveal.linked) this.#updateLevel(true);
+      if (this.#lens.active) this.#start();
     }
   }
 
   /** Reads the sample at display size on white paper, cropped like `object-fit: cover`. */
   #readPixels() {
+    // Animated GIFs are read frame by frame by the GIF player instead (see #readGifFrame).
+    if (this.#gif || this.#gifPending) return;
     const sample = this.#sample;
-    if (!sample?.naturalWidth || !this.#width || !this.#height) return;
+    if (!sample?.naturalWidth) return;
+    this.#readFrom(sample, sample.naturalWidth, sample.naturalHeight);
+  }
+
+  /**
+   * Reads any drawable (image, decoded GIF frame) at display size on white paper, cropped
+   * like `object-fit: cover`, and separates its inks.
+   *
+   * @param {CanvasImageSource} source
+   * @param {number} naturalWidth
+   * @param {number} naturalHeight
+   */
+  #readFrom(source, naturalWidth, naturalHeight) {
+    if (!naturalWidth || !naturalHeight || !this.#width || !this.#height) return;
 
     const width = Math.round(this.#width);
     const height = Math.round(this.#height);
     const boxRatio = width / height;
-    const imageRatio = sample.naturalWidth / sample.naturalHeight;
+    const imageRatio = naturalWidth / naturalHeight;
     let sx = 0;
     let sy = 0;
-    let sw = sample.naturalWidth;
-    let sh = sample.naturalHeight;
+    let sw = naturalWidth;
+    let sh = naturalHeight;
     if (imageRatio > boxRatio) {
       sw = sh * boxRatio;
-      sx = (sample.naturalWidth - sw) / 2;
+      sx = (naturalWidth - sw) / 2;
     } else {
       sh = sw / boxRatio;
-      sy = (sample.naturalHeight - sh) / 2;
+      sy = (naturalHeight - sh) / 2;
     }
 
     const canvas = document.createElement('canvas');
@@ -317,13 +384,16 @@ class HalftoneImage extends HTMLElement {
     ctx.fillStyle = LOOK.paper;
     ctx.fillRect(0, 0, width, height);
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(sample, sx, sy, sw, sh, 0, 0, width, height);
+    ctx.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
     try {
       this.#pixels = { data: ctx.getImageData(0, 0, width, height).data, width, height };
       this.#inks = separateInks(this.#pixels, LOOK.inks);
     } catch {
-      // Tainted canvas: the image host didn't allow CORS.
-      this.#fail();
+      // Tainted canvas: the image host didn't allow CORS. Reading the on-screen <img>
+      // failed → try the separate copy; the copy failed too → plain image.
+      this.#pixels = null;
+      this.#readRefused = true;
+      if (this.#sample !== this.#img) this.#fail();
     }
   }
 
@@ -414,8 +484,100 @@ class HalftoneImage extends HTMLElement {
     if (!this.#frame) this.#frame = requestAnimationFrame(this.#tick);
   }
 
+  // ---------------------------------------------------------------------------
+  // Animated GIFs
+  // ---------------------------------------------------------------------------
+
+  /**
+   * The GIF player: its decoder, frame count and frame length; `start` is when playback
+   * started (frames are picked from the clock), `shown` the frame the dots currently use.
+   *
+   * @type {{ decoder: any, frameCount: number, frameMs: number, start: number, shown: number, busy: boolean } | null}
+   */
+  #gif = null;
+  #gifPending = false;
+  #gifFailed = false;
+
+  /** Animated GIF with its own frame player? Then the dots follow its frames. */
+  get #animated() {
+    return Boolean(this.#gif);
+  }
+
+  /**
+   * Decodes the GIF (same file and request mode as the <img>, so normally from the browser
+   * cache) and starts reading its frames.
+   *
+   * @param {string} src
+   */
+  async #setUpGif(src) {
+    // Let the <img> finish first, so this reads the file from the browser cache instead of
+    // downloading a big GIF a second time in parallel.
+    const img = this.#img;
+    if (img && !img.complete) await new Promise((resolve) => img.addEventListener('load', resolve, { once: true }));
+
+    const response = await fetch(src, { mode: 'cors' });
+    if (!response.ok || !response.body) throw new Error('GIF download failed');
+    // @ts-ignore ImageDecoder (WebCodecs) is newer than the DOM types bundled here.
+    const decoder = new ImageDecoder({ data: response.body, type: response.headers.get('content-type') || 'image/gif' });
+    await decoder.tracks.ready;
+    const track = decoder.tracks.selectedTrack;
+
+    // Start as soon as the first frame is in; the frame count grows as the rest arrives.
+    const first = await decoder.decode({ frameIndex: 0 });
+    // GIF frame duration is in microseconds; most GIFs use one speed for every frame.
+    const frameMs = Math.max(20, (first.image.duration || 100000) / 1000);
+    first.image.close();
+
+    const gif = { decoder, frameCount: Math.max(1, track?.frameCount || 1), frameMs, start: performance.now(), shown: -1, busy: false };
+    this.#gif = gif;
+    const updateCount = () => (gif.frameCount = Math.max(1, track?.frameCount || gif.frameCount));
+    track?.addEventListener?.('change', updateCount);
+    decoder.completed.then(updateCount).catch(() => {});
+    this.#gifPending = false;
+    await this.#readGifFrame(true);
+    this.#start();
+  }
+
+  /**
+   * Reads the frame that should be playing now (if it changed) into the dot printer.
+   *
+   * @param {boolean} [force]
+   */
+  async #readGifFrame(force = false) {
+    const gif = this.#gif;
+    if (!gif || gif.busy) return;
+    gif.frameCount = Math.max(gif.frameCount, gif.decoder.tracks.selectedTrack?.frameCount || 1);
+    const index = Math.floor((performance.now() - gif.start) / gif.frameMs) % gif.frameCount;
+    if (index === gif.shown && !force) return;
+    gif.busy = true;
+    try {
+      const { image } = await gif.decoder.decode({ frameIndex: index });
+      this.#readFrom(image, image.displayWidth, image.displayHeight);
+      image.close();
+      gif.shown = index;
+      if (this.#reveal.linked && this.#reveal.level < 1) this.#draw();
+    } catch {
+      // A frame that won't decode: keep the last good one.
+    } finally {
+      gif.busy = false;
+    }
+  }
+
+  #lastFrameRead = 0;
+
+  /** Set when the browser refuses to share an image's pixels (CORS). */
+  #readRefused = false;
+
+  /** Moves the GIF's dots on to the current frame, at most ~8 times a second. */
+  #refreshFrame(now = performance.now()) {
+    if (!this.#gif || now - this.#lastFrameRead < 125) return;
+    this.#lastFrameRead = now;
+    this.#readGifFrame();
+  }
+
   #tick = () => {
     this.#frame = 0;
+    this.#refreshFrame();
     const lens = this.#lens;
     lens.x += (lens.targetX - lens.x) * FOLLOW;
     lens.y += (lens.targetY - lens.y) * FOLLOW;
@@ -425,7 +587,9 @@ class HalftoneImage extends HTMLElement {
     this.#draw();
 
     const moving = Math.abs(lens.targetX - lens.x) + Math.abs(lens.targetY - lens.y) > 0.3;
-    if (lens.active ? moving || lens.open < 0.99 : lens.open > 0) this.#start();
+    // An animated GIF keeps changing under a resting pointer, so keep redrawing while open.
+    const animating = this.#animated && lens.open > 0;
+    if (animating || (lens.active ? moving || lens.open < 0.99 : lens.open > 0)) this.#start();
   };
 
   #clear() {
