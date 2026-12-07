@@ -20,22 +20,6 @@
           },
           "blocks": {}
         },
-        "image_3": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/logo_cuadrito_web.jpg",
-            "link": ""
-          },
-          "blocks": {}
-        },
-        "image_4": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/Jet_Service_black_logo_v2.png",
-            "link": ""
-          },
-          "blocks": {}
-        },
         "image_6": {
           "type": "_collage-image",
           "settings": {
@@ -43,31 +27,11 @@
             "link": ""
           },
           "blocks": {}
-        },
-        "image_7": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/chrome_png.png",
-            "link": ""
-          },
-          "blocks": {}
-        },
-        "image_8": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/Jet_Service_Worldwide_chrome_w_bg.png",
-            "link": ""
-          },
-          "blocks": {}
         }
       },
       "block_order": [
         "image_1",
-        "image_3",
-        "image_4",
-        "image_6",
-        "image_7",
-        "image_8"
+        "image_6"
       ],
       "settings": {}
     }
