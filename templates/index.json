@@ -20,14 +20,6 @@
           },
           "blocks": {}
         },
-        "image_2": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/SI-ezgif.com-video-to-gif-converter.gif",
-            "link": ""
-          },
-          "blocks": {}
-        },
         "image_3": {
           "type": "_collage-image",
           "settings": {
@@ -40,14 +32,6 @@
           "type": "_collage-image",
           "settings": {
             "image": "shopify://shop_images/Jet_Service_black_logo_v2.png",
-            "link": ""
-          },
-          "blocks": {}
-        },
-        "image_5": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/jetpromo1-ezgif.com-video-to-gif-converter.gif",
             "link": ""
           },
           "blocks": {}
@@ -75,26 +59,15 @@
             "link": ""
           },
           "blocks": {}
-        },
-        "image_9": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/Cascada_kevinmejia.jpg",
-            "link": ""
-          },
-          "blocks": {}
         }
       },
       "block_order": [
         "image_1",
-        "image_2",
         "image_3",
         "image_4",
-        "image_5",
         "image_6",
         "image_7",
-        "image_8",
-        "image_9"
+        "image_8"
       ],
       "settings": {}
     }
