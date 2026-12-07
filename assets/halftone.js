@@ -360,19 +360,15 @@ class HalftoneImage extends HTMLElement {
 
     const width = Math.round(this.#width);
     const height = Math.round(this.#height);
-    const boxRatio = width / height;
-    const imageRatio = naturalWidth / naturalHeight;
-    let sx = 0;
-    let sy = 0;
-    let sw = naturalWidth;
-    let sh = naturalHeight;
-    if (imageRatio > boxRatio) {
-      sw = sh * boxRatio;
-      sx = (naturalWidth - sw) / 2;
-    } else {
-      sh = sw / boxRatio;
-      sy = (naturalHeight - sh) / 2;
-    }
+    // Cover-fit by scaling the WHOLE image into the box (like object-fit: cover), using only
+    // its proportions. Don't crop with source pixel coordinates: for a responsive <img>
+    // (srcset), naturalWidth is density-corrected while drawImage works in the file's real
+    // pixels, and that mismatch shifted and scaled the dots off the picture.
+    const scale = Math.max(width / naturalWidth, height / naturalHeight);
+    const drawWidth = naturalWidth * scale;
+    const drawHeight = naturalHeight * scale;
+    const drawX = (width - drawWidth) / 2;
+    const drawY = (height - drawHeight) / 2;
 
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -384,7 +380,7 @@ class HalftoneImage extends HTMLElement {
     ctx.fillStyle = LOOK.paper;
     ctx.fillRect(0, 0, width, height);
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
+    ctx.drawImage(source, drawX, drawY, drawWidth, drawHeight);
     try {
       this.#pixels = { data: ctx.getImageData(0, 0, width, height).data, width, height };
       this.#inks = separateInks(this.#pixels, LOOK.inks);
@@ -408,14 +404,17 @@ class HalftoneImage extends HTMLElement {
     if (event.pointerType === 'touch') return;
     // No tap square while the scroll reveal is still printing this image.
     if (!this.#canvas || this.#reveal.level < 1) return;
-    // offsetX/Y are in the element's own coordinates when the target is the image or this element.
     if (event.target !== this.#img && event.target !== this) return;
 
     this.#loadSample();
 
     const lens = this.#lens;
-    lens.targetX = event.offsetX;
-    lens.targetY = event.offsetY;
+    // Pointer position inside the image, from its on-screen box (offsetX/offsetY are
+    // unreliable across browsers and screen densities). Scaled back to layout pixels in
+    // case a parent is transformed.
+    const rect = this.getBoundingClientRect();
+    lens.targetX = ((event.clientX - rect.left) * this.offsetWidth) / (rect.width || 1);
+    lens.targetY = ((event.clientY - rect.top) * this.offsetHeight) / (rect.height || 1);
     if (!lens.active && lens.open < 0.05) {
       lens.x = lens.targetX;
       lens.y = lens.targetY;
