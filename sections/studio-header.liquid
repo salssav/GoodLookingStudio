@@ -111,27 +111,12 @@
     gap: var(--gap-xs) clamp(1rem, 3vw, 2.5rem);
     padding: var(--padding-lg) var(--page-margin, 1rem);
 
-    /*
-      MENU TEXT: change these to restyle the menu (shop name included).
-      - size: in rem (1rem = 16px). 0.5625rem = 9px.
-      - weight: Ronzino comes in 400 (Regular, the thinnest), 500 (Medium) and 700 (Bold).
-      - letter spacing: in em, so it grows with the size. More = airier, more elegant.
-      The phone menu panel's link size is --nav-panel-font-size (phones only).
-    */
-    --nav-font-size: 0.5625rem;
-    --nav-font-weight: 400;
-    --nav-letter-spacing: 0.14em;
-    --nav-panel-font-size: 0.6875rem;
-
     /* Small, spaced capitals: minimal and a bit typographic. */
-    font-size: var(--nav-font-size);
-    font-weight: var(--nav-font-weight);
-    letter-spacing: var(--nav-letter-spacing);
+    font-size: 0.5625rem;
+    font-weight: 400;
+    letter-spacing: 0.1em;
     line-height: 1.2;
-    text-transform: uppercase;
-    /* Lighter-looking text on Mac (light text on the blended dark side otherwise looks heavier). */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    text-transform: lowercase;
   }
 
   .studio-nav--blend {
@@ -156,7 +141,7 @@
     follows the logo's own proportions (capped so a very wide logo can't crowd the menu).
   */
   .studio-nav {
-    --nav-logo-height: 3.5rem;
+    --nav-logo-height: 4rem;
     --nav-logo-max-width: 14rem;
   }
 
@@ -168,24 +153,9 @@
     object-fit: contain;
   }
 
-  /*
-    The see-through header blends with "difference", which flips every colour against the
-    page behind it: a black logo on the white page would come out white-on-white (invisible).
-    Pre-inverting the logo cancels that out, so on white it shows in its real colours, and
-    over dark photos it flips to light, just like the menu text.
-  */
-  .studio-nav--blend .studio-nav__logo {
-    filter: invert(1);
-  }
-
-  /* While the phone menu panel is open the header stops blending, so undo the pre-invert. */
-  .studio-nav--blend:has(.studio-nav__mobile details[open]) .studio-nav__logo {
-    filter: none;
-  }
-
   @media screen and (max-width: 749px) {
     .studio-nav {
-      --nav-logo-height: 2.75rem;
+      --nav-logo-height: 1.75rem;
       --nav-logo-max-width: 10rem;
     }
   }
@@ -339,7 +309,7 @@
     .studio-nav__panel .studio-nav__list {
       flex-direction: column;
       gap: var(--gap-lg, 1rem);
-      font-size: var(--nav-panel-font-size);
+      font-size: 0.6875rem;
       line-height: 1.2;
     }
 
