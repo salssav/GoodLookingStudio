@@ -119,8 +119,24 @@
     text-transform: lowercase;
   }
 
+  /*
+    How the see-through text is drawn. "difference" needs WHITE text to come out black on
+    white and flip over photos. But browsers thicken light text (to help it read on dark
+    backgrounds), so white text blended this way looked almost bold. Instead the text is
+    drawn BLACK (true Regular weight) and turned white with a filter just before it
+    blends: same result, real thin letters. The filter also flips the logo, so a black
+    logo shows black on the white page too.
+    (Only on the brand, desktop menu and menu button: never on the phone panel, and a
+    filter on .studio-nav itself would trap the panel's full-screen position.)
+  */
   .studio-nav--blend {
-    color: #fff;
+    color: #000;
+  }
+
+  .studio-nav--blend .studio-nav__brand,
+  .studio-nav--blend .studio-nav__menu,
+  .studio-nav--blend .studio-nav__toggle {
+    filter: invert(1);
   }
 
   .studio-nav:not(.studio-nav--blend) {
@@ -320,6 +336,10 @@
 
     .studio-nav:has(.studio-nav__mobile details[open]) {
       color: var(--color-foreground);
+    }
+
+    .studio-nav--blend:has(.studio-nav__mobile details[open]) :is(.studio-nav__brand, .studio-nav__toggle) {
+      filter: none;
     }
   }
 
