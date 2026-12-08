@@ -19,19 +19,10 @@
             "link": ""
           },
           "blocks": {}
-        },
-        "image_6": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/image_8.png",
-            "link": ""
-          },
-          "blocks": {}
         }
       },
       "block_order": [
-        "image_1",
-        "image_6"
+        "image_1"
       ],
       "settings": {}
     }
