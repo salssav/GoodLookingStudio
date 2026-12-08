@@ -411,7 +411,8 @@
     },
     "nav": {
       "main": "Main",
-      "menu": "Menu"
+      "menu": "Menu",
+      "secondary": "Secondary"
     }
   }
 }

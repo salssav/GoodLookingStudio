@@ -1,0 +1,24 @@
+{%- doc -%}
+  The <li> links of one header menu (sections/studio-header.liquid).
+  The current section (and its sub-pages, e.g. Shop on a product page) is
+  underlined: it replaces section titles.
+
+  @param {object} menu - A link list (menu) from the header settings.
+
+  @example
+  <ul>{% render 'studio-nav-links', menu: section.settings.menu %}</ul>
+{%- enddoc -%}
+
+{%- for link in menu.links -%}
+  <li>
+    <a
+      class="studio-nav__link{% if link.active or link.child_active %} is-active{% endif %}"
+      href="{{ link.url }}"
+      {% if link.current %}
+        aria-current="page"
+      {% endif %}
+    >
+      {{- link.title | escape -}}
+    </a>
+  </li>
+{%- endfor -%}
