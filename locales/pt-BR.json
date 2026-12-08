@@ -404,8 +404,7 @@
     },
     "nav": {
       "main": "Principal",
-      "menu": "Menu",
-      "secondary": "Secundário"
+      "menu": "Menu"
     }
   }
 }

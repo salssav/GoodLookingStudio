@@ -1348,8 +1348,7 @@
       "name": "Header",
       "logo": "Logo",
       "logo_info": "Leave empty to show your shop name as text.",
-      "menu": "Main menu",
-      "menu_info": "On computers the last two links (e.g. About, Shop) sit on the right side of the page; the others are centred. Reorder the menu in Online Store > Navigation to choose."
+      "menu": "Menu"
     },
     "request": {
       "name": "Let's get to work form",

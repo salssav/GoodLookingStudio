@@ -1250,8 +1250,7 @@
       "name": "En-tête",
       "logo": "Logo",
       "logo_info": "Laisse vide pour afficher le nom de ta boutique en texte.",
-      "menu": "Menu principal",
-      "menu_info": "Sur ordinateur, les deux derniers liens (par ex. About, Shop) sont à droite de la page ; les autres sont centrés. Change l’ordre du menu dans Boutique en ligne > Navigation pour choisir."
+      "menu": "Menu"
     },
     "request": {
       "name": "Formulaire « Let's get to work »",
