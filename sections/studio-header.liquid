@@ -6,21 +6,12 @@
   when a product is added: Theme settings → Cart → auto-open.)
   - Sticky, with "see-through" text that blends with whatever scrolls
     underneath (mix-blend-mode), so it reads over colourful images.
-  Editor: logo, main menu (centred) and an optional second menu next to the
-  name (content); the look lives here.
+  Editor: logo and menu only (content); the look lives here.
   @example
   <!-- Header group (sections/header-group.json) -->
 {% endcomment %}
 
-{%- liquid
-  assign menu = section.settings.menu
-  # Optional second menu (e.g. About, Shop): on computers it sits on the left, next to the name.
-  assign side_menu = section.settings.menu_side
-  assign has_links = false
-  if menu.links.size > 0 or side_menu.links.size > 0
-    assign has_links = true
-  endif
--%}
+{%- assign menu = section.settings.menu -%}
 
 <script
   type="module"
@@ -30,48 +21,55 @@
 <header
   class="studio-nav studio-nav--blend studio-nav--sticky"
 >
-  <div class="studio-nav__start">
-    <a class="studio-nav__brand" href="{{ routes.root_url }}">
-      {%- if section.settings.logo != blank -%}
-        {%- liquid
-          # The logo has its own height (--nav-logo-height in the CSS below), independent of the
-          # menu text; its width follows the logo's proportions. 480px covers wide logos on
-          # high-density screens.
-          assign logo_sizes = '480px'
-        -%}
-        {{-
-          section.settings.logo
-          | image_url: width: 960
-          | image_tag:
-            widths: '240, 480, 720, 960',
-            sizes: logo_sizes,
-            alt: shop.name,
-            class: 'studio-nav__logo'
-        -}}
-      {%- else -%}
-        {{- shop.name | escape -}}
-      {%- endif -%}
-    </a>
-
-    {%- comment -%} Desktop: the second menu, next to the name. {%- endcomment -%}
-    {%- if side_menu.links.size > 0 -%}
-      <nav class="studio-nav__side" aria-label="{{ 'gls.nav.secondary' | t }}">
-        <ul class="studio-nav__list" role="list">
-          {%- render 'studio-nav-links', menu: side_menu -%}
-        </ul>
-      </nav>
+  <a class="studio-nav__brand" href="{{ routes.root_url }}">
+    {%- if section.settings.logo != blank -%}
+      {%- liquid
+        # The logo has its own height (--nav-logo-height in the CSS below), independent of the
+        # menu text; its width follows the logo's proportions. 480px covers wide logos on
+        # high-density screens.
+        assign logo_sizes = '480px'
+      -%}
+      {{-
+        section.settings.logo
+        | image_url: width: 960
+        | image_tag:
+          widths: '240, 480, 720, 960',
+          sizes: logo_sizes,
+          alt: shop.name,
+          class: 'studio-nav__logo'
+      -}}
+    {%- else -%}
+      {{- shop.name | escape -}}
     {%- endif -%}
-  </div>
+  </a>
 
-  {%- if has_links -%}
-    {%- comment -%} Desktop: the main menu as one line of words, centred. {%- endcomment -%}
-    {%- if menu.links.size > 0 -%}
-      <nav class="studio-nav__menu" aria-label="{{ 'gls.nav.main' | t }}">
-        <ul class="studio-nav__list" role="list">
-          {%- render 'studio-nav-links', menu: menu -%}
-        </ul>
-      </nav>
-    {%- endif -%}
+  {%- if menu.links.size > 0 -%}
+    {%- capture menu_list -%}
+    <ul class="studio-nav__list" role="list">
+      {%- for link in menu.links -%}
+        <li>
+          {%- comment -%}
+            The highlighted item replaces section titles: it marks the section you're in,
+            including sub-pages (e.g. Shop stays marked on a product page).
+          {%- endcomment -%}
+          <a
+            class="studio-nav__link{% if link.active or link.child_active %} is-active{% endif %}"
+            href="{{ link.url }}"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title | escape -}}
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+    {%- endcapture -%}
+
+    {%- comment -%} Desktop: the menu as one line of words. {%- endcomment -%}
+    <nav class="studio-nav__menu" aria-label="{{ 'gls.nav.main' | t }}">
+      {{ menu_list }}
+    </nav>
 
     {%- comment -%}
       Phones: a menu button (native <details>, works without JS) opening a full-screen
@@ -83,12 +81,8 @@
           <span class="visually-hidden">{{ 'gls.nav.menu' | t }}</span>
           <span class="studio-nav__bars" aria-hidden="true"></span>
         </summary>
-        {%- comment -%} Both menus together: the main one first. {%- endcomment -%}
         <nav class="studio-nav__panel" aria-label="{{ 'gls.nav.main' | t }}">
-          <ul class="studio-nav__list" role="list">
-            {%- render 'studio-nav-links', menu: menu -%}
-            {%- render 'studio-nav-links', menu: side_menu -%}
-          </ul>
+          {{ menu_list }}
         </nav>
       </details>
     </mobile-menu>
@@ -118,11 +112,11 @@
     padding: var(--padding-lg) var(--page-margin, 1rem);
 
     /* Small, spaced capitals: minimal and a bit typographic. */
-    font-size: 0.8625rem;
-    font-weight: 400;
+    font-size: 1.0rem;
+    font-weight: 450;
     letter-spacing: 0.1em;
     line-height: 1.2;
-    text-transform: u
+    text-transform:none;
   }
 
   /*
@@ -140,7 +134,6 @@
   }
 
   .studio-nav--blend .studio-nav__brand,
-  .studio-nav--blend .studio-nav__side,
   .studio-nav--blend .studio-nav__menu,
   .studio-nav--blend .studio-nav__toggle {
     filter: invert(1);
@@ -221,18 +214,7 @@
     outline-offset: var(--focus-outline-offset);
   }
 
-  /* Name, plus the optional second menu right after it. */
-  .studio-nav__start {
-    display: flex;
-    align-items: center;
-    gap: clamp(1rem, 3vw, 2.5rem);
-    min-width: 0;
-  }
-
-  /*
-    Desktop: name (+ second menu) on the left, main menu centred on the page (the empty
-    third column balances it).
-  */
+  /* Desktop: name on the left, menu centred on the page (the empty third column balances it). */
   @media screen and (min-width: 750px) {
     .studio-nav {
       display: grid;
@@ -240,7 +222,7 @@
       align-items: center;
     }
 
-    .studio-nav__start {
+    .studio-nav__brand {
       justify-self: start;
     }
   }
@@ -257,9 +239,7 @@
       justify-content: space-between;
     }
 
-    /* Both menus live in the panel on phones. */
-    .studio-nav__menu,
-    .studio-nav__side {
+    .studio-nav__menu {
       display: none;
     }
 
@@ -399,14 +379,7 @@
       "type": "link_list",
       "id": "menu",
       "label": "t:gls.studio_header.menu",
-      "info": "t:gls.studio_header.menu_info",
       "default": "main-menu"
-    },
-    {
-      "type": "link_list",
-      "id": "menu_side",
-      "label": "t:gls.studio_header.menu_side",
-      "info": "t:gls.studio_header.menu_side_info"
     }
   ]
 }
