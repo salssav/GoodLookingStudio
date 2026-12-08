@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  The home page: an image-only gallery. Desktop: two big images per row,
+  The home page: an image-only gallery. Desktop: three images per row,
   each a different width and dropped/pushed a little off the grid, so it
   looks laid out by hand (like the World page on jetserviceworldwide.com).
   Phones: one image per screen.
@@ -78,14 +78,15 @@
   }
 
   /*
-    Desktop: two columns, two big images per row. Each image keeps its own proportions;
+    Desktop: --gallery-columns images per row (3 to try it out; 2 = bigger images). Each image keeps its own proportions;
     its width, side and drop come from a repeating pattern in _collage-image, so the rows
     never line up like a tidy grid (like the World page on jetserviceworldwide.com).
   */
   @media screen and (min-width: 750px) {
     .off-gallery__list {
+      --gallery-columns: 3;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
       align-items: start;
       gap: clamp(2.5rem, 6vw, 6rem) clamp(1.5rem, 4vw, 4rem);
       padding: clamp(1rem, 3vw, 2.5rem) var(--page-margin, 1rem) 0;
