@@ -1,6 +1,7 @@
 {% doc %}
-  One image in the home gallery. Image only: no title or caption. Optional
-  link (e.g. to the project on the Recent Work page). It keeps its own
+  One image or video in the home gallery. No title or caption. Optional
+  link (e.g. to the project on the Recent Work page). A video (silent, looping,
+  see studio-video) takes the image's place when one is picked. It keeps its own
   proportions (--ratio = width / height drives its size); where it sits in
   the gallery comes from its position in the list (CSS in this file);
   halftone comes from studio-image.
@@ -25,8 +26,12 @@
   # TEMP demo photos: give empty slots varied shapes (portrait / square / landscape).
   assign demo_shape = block.id | slice: -1 | plus: 0 | modulo: 3
 
+  assign video = block.settings.video
+
   # Width / height, so the row can size this image without cropping it.
-  if block.settings.image != blank
+  if video != blank
+    assign ratio = video.aspect_ratio
+  elsif block.settings.image != blank
     assign ratio = block.settings.image.aspect_ratio
   else
     case demo_shape
@@ -51,18 +56,22 @@
     class="gallery-item__inner"
     {% if block.settings.link != blank %}
       href="{{ block.settings.link }}"
-      {%- assign link_name = block.settings.image.alt | default: link_fallback_name -%}
+      {%- assign link_name = video.alt | default: block.settings.image.alt | default: link_fallback_name -%}
       aria-label="{{ link_name | escape }}"
     {% endif %}
   >
-    {%- render 'studio-image',
-      image: block.settings.image,
-      sizes: '(min-width: 750px) 30vw, 88vw',
-      class: 'gallery-item__image',
-      loading: image_loading,
-      demo_seed: block.id,
-      demo_shape: demo_shape
-    -%}
+    {%- if video != blank -%}
+      {%- render 'studio-video', video: video, class: 'gallery-item__image', loading: image_loading -%}
+    {%- else -%}
+      {%- render 'studio-image',
+        image: block.settings.image,
+        sizes: '(min-width: 750px) 30vw, 88vw',
+        class: 'gallery-item__image',
+        loading: image_loading,
+        demo_seed: block.id,
+        demo_shape: demo_shape
+      -%}
+    {%- endif -%}
   </{{ item_tag }}>
 </li>
 
@@ -143,6 +152,12 @@
       "type": "image_picker",
       "id": "image",
       "label": "t:gls.common.image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:gls.collage_image.video",
+      "info": "t:gls.collage_image.video_info"
     },
     {
       "type": "url",

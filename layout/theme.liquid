@@ -28,6 +28,8 @@
 
     {%- comment -%} GoodLooking: halftone image effect (snippets/studio-image.liquid). {%- endcomment -%}
     <script type="module" src="{{ 'halftone.js' | asset_url }}"></script>
+    {%- comment -%} GoodLooking: silent looping videos (snippets/studio-video.liquid). {%- endcomment -%}
+    <script type="module" src="{{ 'studio-video.js' | asset_url }}"></script>
 
     {% if request.design_mode %}
       {%- render 'theme-editor' -%}

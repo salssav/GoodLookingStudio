@@ -1,0 +1,106 @@
+{% doc %}
+  Renders one uploaded video (a `video` setting) for the GoodLooking sections,
+  the video counterpart of studio-image: silent, looping, no controls, like a
+  moving photo. It gets the same HALFTONE effect as images (<halftone-image>,
+  assets/halftone.js reads the playing frame).
+
+  assets/studio-video.js plays it only while it's on screen (and never for
+  prefers-reduced-motion: the still preview image shows instead).
+
+  Shopify converts uploads into several sizes; this picks one MP4 that looks
+  sharp in the gallery without downloading the biggest file.
+
+  @param {object} video - Video object from a `video` setting (not blank)
+  @param {string} [class] - Extra class for the <video>
+  @param {string} [loading] - 'lazy' (default): download only when it comes near the screen; 'eager': start right away
+  @param {boolean} [halftone] - Set to false to opt out of the effect (default true)
+
+  @example
+  {% render 'studio-video', video: block.settings.video, class: 'gallery-item__image' %}
+{% enddoc %}
+
+{%- liquid
+  assign video_class = 'studio-image studio-video__media ' | append: class | strip
+  assign video_loading = loading | default: 'lazy'
+
+  assign use_halftone = true
+  if halftone == false
+    assign use_halftone = false
+  endif
+
+  # The MP4 that's closest to 1280px wide without going over (else the smallest one).
+  assign best_source = nil
+  assign smallest_source = nil
+  for source in video.sources
+    if source.mime_type != 'video/mp4'
+      continue
+    endif
+    if smallest_source == nil or source.width < smallest_source.width
+      assign smallest_source = source
+    endif
+    if source.width <= 1280
+      if best_source == nil or source.width > best_source.width
+        assign best_source = source
+      endif
+    endif
+  endfor
+  if best_source == nil
+    assign best_source = smallest_source
+  endif
+
+  assign preload = 'none'
+  if video_loading == 'eager'
+    assign preload = 'metadata'
+  endif
+-%}
+
+{%- if best_source != nil -%}
+  {%- capture video_markup -%}
+    {%- comment -%}
+      No autoplay attribute: studio-video.js starts it when it's on screen, so videos further
+      down don't all download at once. crossorigin: the halftone reads the frames.
+    {%- endcomment -%}
+    <studio-video class="studio-video">
+      <video
+        class="{{ video_class }}"
+        muted
+        loop
+        playsinline
+        disablepictureinpicture
+        preload="{{ preload }}"
+        crossorigin="anonymous"
+        width="{{ best_source.width }}"
+        height="{{ best_source.height }}"
+        {% if video.preview_image %}
+          poster="{{ video.preview_image | image_url: width: 1200 }}"
+        {% endif %}
+        {% if video.alt != blank %}
+          aria-label="{{ video.alt | escape }}"
+        {% else %}
+          aria-hidden="true"
+        {% endif %}
+      >
+        <source src="{{ best_source.url }}" type="video/mp4">
+      </video>
+    </studio-video>
+  {%- endcapture -%}
+
+  {%- if use_halftone -%}
+    <halftone-image class="halftone">
+      {{- video_markup -}}
+    </halftone-image>
+  {%- else -%}
+    {{- video_markup -}}
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  /* The wrapper adds no box: the <video> sits in the layout exactly like an <img>. */
+  .studio-video {
+    display: contents;
+  }
+
+  .studio-video__media {
+    display: block;
+  }
+{% endstylesheet %}

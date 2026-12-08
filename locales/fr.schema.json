@@ -1217,6 +1217,8 @@
       "name": "Image du collage",
       "size_medium": "Moyenne",
       "size_wide": "Large",
+      "video": "Vidéo",
+      "video_info": "Facultatif. Se lit en boucle, sans son, à la place de l’image, comme une photo qui bouge. Utilise un MP4 court (5 à 15 secondes, sans son).",
       "link": "Lien",
       "link_info": "Facultatif, par ex. le projet sur ta page Projets récents."
     },

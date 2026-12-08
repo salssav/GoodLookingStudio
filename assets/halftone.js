@@ -32,6 +32,11 @@
  * with ImageDecoder and their frames played in the square). Fallback: a
  * separate CORS copy (data-sample-src). If neither can be
  * read, the plain image simply stays.
+ *
+ * Videos (snippets/studio-video.liquid) work the same way: the <video> takes the
+ * <img>'s place and the dots follow the frame that's playing (re-read ~8 times
+ * a second while the square or the phone reveal is showing). If the video host
+ * doesn't allow reading frames, the plain video stays.
  */
 
 /** The look. Change it here; it applies to every image on the site. */
@@ -73,8 +78,11 @@ const FADE = 0.22;
  */
 
 class HalftoneImage extends HTMLElement {
-  /** @type {HTMLImageElement | null} */
+  /** The picture on screen: an <img>, or a <video> (studio-video). @type {HTMLImageElement | HTMLVideoElement | null} */
   #img = null;
+
+  /** Set while the element is on (or near) the screen (phones; see #setUpReveal). */
+  #onScreen = false;
 
   /** @type {HTMLCanvasElement | null} */
   #canvas = null;
@@ -122,7 +130,7 @@ class HalftoneImage extends HTMLElement {
   connectedCallback() {
     if (reducedMotion.matches) return;
 
-    this.#img = this.querySelector('img');
+    this.#img = this.querySelector('img, video');
     if (!this.#img) return;
 
     this.#canvas = document.createElement('canvas');
@@ -154,6 +162,7 @@ class HalftoneImage extends HTMLElement {
     this.#near = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
+        this.#onScreen = entry.isIntersecting;
         if (entry.isIntersecting) {
           this.#loadSample();
           this.#followScroll();
@@ -208,7 +217,10 @@ class HalftoneImage extends HTMLElement {
     if (level === this.#reveal.level && !force) return;
     this.#reveal.level = level;
     if (this.#gif) this.#readGifFrame();
+    else if (this.#video) this.#readPixels();
     if (this.#pixels) this.#draw();
+    // A video keeps moving under the print: keep the dots following it while it prints.
+    if (this.#video && level < 1) this.#start();
   }
 
   disconnectedCallback() {
@@ -236,9 +248,31 @@ class HalftoneImage extends HTMLElement {
   // Loading and measuring
   // ---------------------------------------------------------------------------
 
+  /** The <video>, when this wraps one (studio-video) instead of an image. */
+  get #video() {
+    return this.#img instanceof HTMLVideoElement ? this.#img : null;
+  }
+
   /** Loads the pixel source the first time someone actually points at the image. */
   #loadSample() {
     if (this.#sample) return;
+
+    // Video: read the frame that's playing, straight from the <video> on screen.
+    const video = this.#video;
+    if (video) {
+      this.#sample = video;
+      const ready = () => {
+        this.#readPixels();
+        // The video host doesn't allow reading frames: keep the plain video.
+        if (this.#readRefused) return this.#fail();
+        if (this.#reveal.linked) this.#updateLevel(true);
+        this.#start();
+      };
+      // HAVE_CURRENT_DATA: a frame is there to read.
+      if (video.readyState >= 2) ready();
+      else video.addEventListener('loadeddata', ready, { once: true });
+      return;
+    }
 
     // Animated GIF: browsers only hand canvas code a GIF's FIRST frame (often blank), so
     // decode its frames ourselves and play them in the square (ImageDecoder).
@@ -331,7 +365,7 @@ class HalftoneImage extends HTMLElement {
     this.#canvas.height = Math.round(height * ratio);
     if (this.#gif) {
       this.#readGifFrame(true);
-    } else if (this.#sample?.complete) {
+    } else if (this.#video ? this.#sample && this.#video.readyState >= 2 : this.#sample?.complete) {
       this.#readPixels();
       if (this.#reveal.linked) this.#updateLevel(true);
       if (this.#lens.active) this.#start();
@@ -343,6 +377,11 @@ class HalftoneImage extends HTMLElement {
     // Animated GIFs are read frame by frame by the GIF player instead (see #readGifFrame).
     if (this.#gif || this.#gifPending) return;
     const sample = this.#sample;
+    if (sample instanceof HTMLVideoElement) {
+      if (sample.readyState < 2 || !sample.videoWidth) return;
+      this.#readFrom(sample, sample.videoWidth, sample.videoHeight);
+      return;
+    }
     if (!sample?.naturalWidth) return;
     this.#readFrom(sample, sample.naturalWidth, sample.naturalHeight);
   }
@@ -497,9 +536,9 @@ class HalftoneImage extends HTMLElement {
   #gifPending = false;
   #gifFailed = false;
 
-  /** Animated GIF with its own frame player? Then the dots follow its frames. */
+  /** Animated GIF or video? Then the dots follow its frames. */
   get #animated() {
-    return Boolean(this.#gif);
+    return Boolean(this.#gif) || Boolean(this.#video && this.#sample);
   }
 
   /**
@@ -567,11 +606,12 @@ class HalftoneImage extends HTMLElement {
   /** Set when the browser refuses to share an image's pixels (CORS). */
   #readRefused = false;
 
-  /** Moves the GIF's dots on to the current frame, at most ~8 times a second. */
+  /** Moves a GIF's or video's dots on to the current frame, at most ~8 times a second. */
   #refreshFrame(now = performance.now()) {
-    if (!this.#gif || now - this.#lastFrameRead < 125) return;
+    if (!this.#animated || now - this.#lastFrameRead < 125) return;
     this.#lastFrameRead = now;
-    this.#readGifFrame();
+    if (this.#gif) this.#readGifFrame();
+    else this.#readPixels();
   }
 
   #tick = () => {
@@ -586,8 +626,10 @@ class HalftoneImage extends HTMLElement {
     this.#draw();
 
     const moving = Math.abs(lens.targetX - lens.x) + Math.abs(lens.targetY - lens.y) > 0.3;
-    // An animated GIF keeps changing under a resting pointer, so keep redrawing while open.
-    const animating = this.#animated && lens.open > 0;
+    // An animated GIF or video keeps changing under a resting pointer, so keep redrawing
+    // while the square is open, and while a video on screen is mid-reveal (phones).
+    const printing = this.#reveal.linked && this.#reveal.level < 1 && this.#onScreen;
+    const animating = this.#animated && (lens.open > 0 || (printing && Boolean(this.#video)));
     if (animating || (lens.active ? moving || lens.open < 0.99 : lens.open > 0)) this.#start();
   };
 

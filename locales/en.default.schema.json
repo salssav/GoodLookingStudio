@@ -1315,6 +1315,8 @@
       "name": "Collage image",
       "size_medium": "Medium",
       "size_wide": "Wide",
+      "video": "Video",
+      "video_info": "Optional. Plays silently on a loop instead of the image, like a moving photo. Use a short MP4 (5 to 15 seconds, no sound).",
       "link": "Link",
       "link_info": "Optional, e.g. the project on your Recent Work page."
     },
