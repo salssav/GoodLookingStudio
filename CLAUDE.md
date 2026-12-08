@@ -103,7 +103,7 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - **Menu layout (desktop):** shop name on the left, menu centred on the page (3-column grid).
 - **Footer: hidden for now (Dec 7, 2026)** while a nicer design is found. Both footer-group sections are set to `"disabled": true` (content kept; re-enable with the eye icon in the theme editor). The new footer still needs designing.
 - **Header logo:** its own size via `--nav-logo-height` (3.5rem desktop, 2.75rem phones; sized for the current logo file, which has empty bands top and bottom) and `--nav-logo-max-width` in `sections/studio-header.liquid`, independent of the menu text size; logo and menu are vertically centred. The header blends with `mix-blend-mode: difference`, so the logo is pre-inverted (`filter: invert(1)`) to show in its own colour on white (a black logo would otherwise turn white on white). Trim empty margins from logo files, or it looks smaller than `--nav-logo-height`.
-- **Menu type:** tiny spaced capitals (0.5625rem, uppercase, 0.1em tracking), shop name included; phone panel links 0.6875rem.
+- **Menu type:** tiny spaced capitals in Ronzino Regular (0.5625rem, weight 400, uppercase, 0.14em tracking; "elegant and thin", Medium was too bold), all set by the --nav-font-* variables at the top of .studio-nav in sections/studio-header.liquid, shop name included; phone panel links 0.6875rem.
 - **TEMP demo photos:** `demo_photos = true` in `snippets/studio-image.liquid` fills empty image slots (that pass `demo_seed`) with picsum.photos test images. **Set it to false before launch.**
 
 **Implementation**
