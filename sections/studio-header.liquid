@@ -17,6 +17,18 @@
   if menu.links.size > 0
     assign has_links = true
   endif
+
+  # Computers: the LAST links of the menu (e.g. About, Shop) sit on the far right; the
+  # others follow the name on the left. Tibo picks which by ordering the menu (Online
+  # Store > Navigation). Change right_count to move more or fewer links to the right.
+  assign right_count = 2
+  assign link_count = menu.links.size
+  assign left_count = link_count | minus: right_count
+  if left_count < 1
+    # Too few links to split: keep them all on the left.
+    assign left_count = link_count
+    assign right_count = 0
+  endif
 -%}
 
 <script
@@ -50,11 +62,19 @@
   </a>
 
   {%- if has_links -%}
-    {%- comment -%} Desktop: the menu as one line of words, under the name. {%- endcomment -%}
+    {%- comment -%}
+      Desktop: one line of words. The first links follow the name on the left, the last
+      ones sit on the far right (two lists in one nav).
+    {%- endcomment -%}
     <nav class="studio-nav__menu" aria-label="{{ 'gls.nav.main' | t }}">
       <ul class="studio-nav__list" role="list">
-        {%- render 'studio-nav-links', menu: menu -%}
+        {%- render 'studio-nav-links', menu: menu, limit: left_count -%}
       </ul>
+      {%- if right_count > 0 -%}
+        <ul class="studio-nav__list" role="list">
+          {%- render 'studio-nav-links', menu: menu, offset: left_count -%}
+        </ul>
+      {%- endif -%}
     </nav>
 
     {%- comment -%}
@@ -203,13 +223,22 @@
     outline-offset: var(--focus-outline-offset);
   }
 
-  /* Desktop: the name on top, the menu in one row right under it, both on the left. */
+  /*
+    Desktop: one row. Name + first links on the left, last links (About, Shop) pushed to
+    the far right.
+  */
   @media screen and (min-width: 750px) {
     .studio-nav {
-      flex-direction: column;
       flex-wrap: nowrap;
-      align-items: flex-start;
-      gap: 0.3rem; /* space between the name and the menu */
+      gap: clamp(1.25rem, 3vw, 2.5rem); /* space between the name and the first link */
+    }
+
+    .studio-nav__menu {
+      display: flex;
+      flex: 1;
+      justify-content: space-between;
+      align-items: center;
+      gap: clamp(1.25rem, 3vw, 2.5rem);
     }
   }
 
