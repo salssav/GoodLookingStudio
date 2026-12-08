@@ -4,14 +4,21 @@
   moving photo. It gets the same HALFTONE effect as images (<halftone-image>,
   assets/halftone.js reads the playing frame).
 
-  assets/studio-video.js plays it only while it's on screen (and never for
-  prefers-reduced-motion: the still preview image shows instead).
+  What visitors see is a plain <canvas> (the "screen"), not the <video>:
+  assets/studio-video.js hides the video and paints its frames onto the
+  screen. Browsers and extensions put their own buttons on <video> elements on
+  hover (pop-out, skip, timers...); with no visible video there's nothing to
+  attach them to. Before the first frame, the screen shows the preview image.
+  Without JS, the plain video (with its preview image) shows instead.
+
+  studio-video.js plays it only while it's on screen; for
+  prefers-reduced-motion it never plays and the preview image stays.
 
   Shopify converts uploads into several sizes; this picks one MP4 that looks
   sharp in the gallery without downloading the biggest file.
 
   @param {object} video - Video object from a `video` setting (not blank)
-  @param {string} [class] - Extra class for the <video>
+  @param {string} [class] - Extra class for the screen (and the no-JS video)
   @param {string} [loading] - 'lazy' (default): download only when it comes near the screen; 'eager': start right away
   @param {boolean} [halftone] - Set to false to opt out of the effect (default true)
 
@@ -20,7 +27,7 @@
 {% enddoc %}
 
 {%- liquid
-  assign video_class = 'studio-image studio-video__media ' | append: class | strip
+  assign media_class = 'studio-image ' | append: class | strip
   assign video_loading = loading | default: 'lazy'
 
   assign use_halftone = true
@@ -52,36 +59,54 @@
   if video_loading == 'eager'
     assign preload = 'metadata'
   endif
+
+  assign poster = ''
+  if video.preview_image
+    assign poster = video.preview_image | image_url: width: 1200
+  endif
 -%}
 
 {%- if best_source != nil -%}
   {%- capture video_markup -%}
-    {%- comment -%}
-      No autoplay attribute: studio-video.js starts it when it's on screen, so videos further
-      down don't all download at once. crossorigin: the halftone reads the frames.
-    {%- endcomment -%}
     <studio-video class="studio-video">
+      {%- comment -%}
+        The source of the frames. No autoplay attribute: studio-video.js starts it when it's
+        on screen, so videos further down don't all download at once. crossorigin: the
+        halftone reads the frames.
+      {%- endcomment -%}
       <video
-        class="{{ video_class }}"
+        class="{{ media_class }} studio-video__source"
         muted
         loop
         playsinline
         disablepictureinpicture
+        disableremoteplayback
         preload="{{ preload }}"
         crossorigin="anonymous"
         width="{{ best_source.width }}"
         height="{{ best_source.height }}"
-        {% if video.preview_image %}
-          poster="{{ video.preview_image | image_url: width: 1200 }}"
+        {% if poster != blank %}
+          poster="{{ poster }}"
+        {% endif %}
+        aria-hidden="true"
+      >
+        <source src="{{ best_source.url }}" type="video/mp4">
+      </video>
+      {%- comment -%} What visitors see (shown once studio-video.js runs). {%- endcomment -%}
+      <canvas
+        class="{{ media_class }} studio-video__screen"
+        width="{{ best_source.width }}"
+        height="{{ best_source.height }}"
+        {% if poster != blank %}
+          style="background-image: url('{{ poster }}');"
         {% endif %}
         {% if video.alt != blank %}
+          role="img"
           aria-label="{{ video.alt | escape }}"
         {% else %}
           aria-hidden="true"
         {% endif %}
-      >
-        <source src="{{ best_source.url }}" type="video/mp4">
-      </video>
+      ></canvas>
     </studio-video>
   {%- endcapture -%}
 
@@ -95,19 +120,36 @@
 {%- endif -%}
 
 {% stylesheet %}
-  /* The wrapper adds no box: the <video> sits in the layout exactly like an <img>. */
+  /* The wrapper adds no box: the screen (or video) sits in the layout exactly like an <img>. */
   .studio-video {
     display: contents;
   }
 
-  /*
-    The mouse never "touches" the video itself (the halftone wrapper or link around it gets
-    the hover and clicks instead). Browsers add their own buttons to videos on hover
-    (e.g. Opera's pop-out arrow); without hover on the video they don't appear, so it
-    stays a clean moving picture.
-  */
-  .studio-video__media {
+  .studio-video__source,
+  .studio-video__screen {
     display: block;
     pointer-events: none;
+  }
+
+  /* The screen: preview image underneath until the first frame is painted over it. */
+  .studio-video__screen {
+    display: none;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  /* Once JS runs: show the screen, take the video out of sight (it keeps playing). */
+  .studio-video[data-painted] .studio-video__screen {
+    display: block;
+  }
+
+  .studio-video[data-painted] .studio-video__source {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
   }
 {% endstylesheet %}
