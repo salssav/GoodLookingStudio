@@ -12,6 +12,15 @@
     "collage": {
       "type": "work-collage",
       "blocks": {
+        "collage_image_7VxXgD": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "video": "shopify://files/videos/Mon film.mov",
+            "link": ""
+          },
+          "blocks": {}
+        },
         "collage_image_aeFtP7": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
@@ -31,6 +40,7 @@
         }
       },
       "block_order": [
+        "collage_image_7VxXgD",
         "collage_image_aeFtP7",
         "image_1"
       ],
