@@ -1,15 +1,23 @@
 {%- doc -%}
-  The <li> links of one header menu (sections/studio-header.liquid).
+  The <li> links of the header menu (sections/studio-header.liquid), or a run
+  of them (the header splits the menu: centre links and right-side links).
   The current section (and its sub-pages, e.g. Shop on a product page) is
   underlined: it replaces section titles.
 
   @param {object} menu - A link list (menu) from the header settings.
+  @param {number} [offset] - Skip this many links first (default 0).
+  @param {number} [limit] - Show at most this many links (default all).
 
   @example
-  <ul>{% render 'studio-nav-links', menu: section.settings.menu %}</ul>
+  <ul>{% render 'studio-nav-links', menu: section.settings.menu, limit: 3 %}</ul>
 {%- enddoc -%}
 
-{%- for link in menu.links -%}
+{%- liquid
+  assign from = offset | default: 0
+  assign count = limit | default: menu.links.size
+-%}
+
+{%- for link in menu.links offset: from limit: count -%}
   <li>
     <a
       class="studio-nav__link{% if link.active or link.child_active %} is-active{% endif %}"

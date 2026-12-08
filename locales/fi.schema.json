@@ -1251,9 +1251,7 @@
       "logo": "Logo",
       "logo_info": "Leave empty to show your shop name as text.",
       "menu": "Main menu",
-      "menu_info": "Centred on computers.",
-      "menu_side": "Menu on the right",
-      "menu_side_info": "Optional. On computers these links sit on the right side of the page. On phones they join the main menu. Make the menu in Online Store > Navigation."
+      "menu_info": "On computers the last two links (e.g. About, Shop) sit on the right side of the page; the others are centred. Reorder the menu in Online Store > Navigation to choose."
     },
     "request": {
       "name": "Let's get to work form",
