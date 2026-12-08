@@ -1,8 +1,9 @@
 {% comment %}
   Section contract.
-  The home page: an image-only gallery. Desktop: loose rows around a shared
-  height with real gaps, each image nudged a little off the line (like the
-  JS World page on jetserviceworldwide.com). Phones: one image per screen.
+  The home page: an image-only gallery. Desktop: two big images per row,
+  each a different width and dropped/pushed a little off the grid, so it
+  looks laid out by hand (like the World page on jetserviceworldwide.com).
+  Phones: one image per screen.
   Pure CSS, so it works without JS. No text, no intro.
 
   The two interactions live here: every image gets the halftone effect
@@ -77,27 +78,17 @@
   }
 
   /*
-    Desktop: loose rows with real gaps (like the JS World page on jetserviceworldwide.com).
-    Images keep their own proportions around a shared row height, and each one is nudged
-    a little off the line (see _collage-image), so it never reads as a tidy grid.
+    Desktop: two columns, two big images per row. Each image keeps its own proportions;
+    its width, side and drop come from a repeating pattern in _collage-image, so the rows
+    never line up like a tidy grid (like the World page on jetserviceworldwide.com).
   */
   @media screen and (min-width: 750px) {
-    .off-gallery {
-      --gallery-row: 16vw;
-    }
-
     .off-gallery__list {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      gap: clamp(2rem, 4.5vw, 4.5rem) clamp(1.25rem, 3vw, 3rem);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      gap: clamp(2.5rem, 6vw, 6rem) clamp(1.5rem, 4vw, 4rem);
       padding: clamp(1rem, 3vw, 2.5rem) var(--page-margin, 1rem) 0;
-    }
-
-    /* The last row stays at row height (left-aligned) instead of stretching. */
-    .off-gallery__list::after {
-      content: '';
-      flex: 999 1 0;
     }
   }
 

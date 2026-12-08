@@ -100,7 +100,14 @@
     display: contents;
   }
 
+  /*
+    The mouse never "touches" the video itself (the halftone wrapper or link around it gets
+    the hover and clicks instead). Browsers add their own buttons to videos on hover
+    (e.g. Opera's pop-out arrow); without hover on the video they don't appear, so it
+    stays a clean moving picture.
+  */
   .studio-video__media {
     display: block;
+    pointer-events: none;
   }
 {% endstylesheet %}

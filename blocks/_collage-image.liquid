@@ -105,41 +105,61 @@
   }
 
   /*
-    Desktop: each image sits around the row height (--ratio × --gallery-row), may grow a
-    little to tidy its row but never past ~1.2× the row height (30vw for very wide ones),
-    and a repeating seven-step pattern drops some images lower and pushes some sideways,
-    so rows feel placed by hand rather than aligned.
+    Desktop: two big images per row (see work-collage). Each one takes a different share
+    of its column (--w), sits on a different side of it and drops a different amount, in a
+    repeating 8-step pattern (4 rows), so it looks laid out by hand. Never taller than
+    ~80% of the screen, so tall portraits stay in view.
   */
   @media screen and (min-width: 750px) {
     .gallery-item {
-      flex: var(--ratio) 1 calc(var(--ratio) * var(--gallery-row));
-      max-inline-size: min(calc(var(--ratio) * var(--gallery-row) * 1.2), 30vw);
+      --w: 80%;
+      inline-size: min(var(--w), calc(80svh * var(--ratio)));
     }
 
-    .gallery-item:nth-child(7n + 2) {
-      margin-block-start: clamp(2rem, 4vw, 4rem);
+    .gallery-item:nth-child(8n + 1) {
+      --w: 92%;
+      justify-self: start;
     }
 
-    .gallery-item:nth-child(7n + 3) {
-      margin-block-start: clamp(0.5rem, 1vw, 1rem);
-      margin-inline-start: clamp(0.5rem, 2vw, 2rem);
+    .gallery-item:nth-child(8n + 2) {
+      --w: 70%;
+      justify-self: end;
+      margin-block-start: clamp(4rem, 14vw, 14rem);
     }
 
-    .gallery-item:nth-child(7n + 4) {
-      margin-block-start: clamp(3rem, 6vw, 6rem);
+    .gallery-item:nth-child(8n + 3) {
+      --w: 66%;
+      justify-self: center;
+      margin-block-start: clamp(0.5rem, 2vw, 2rem);
     }
 
-    .gallery-item:nth-child(7n + 5) {
-      margin-inline-start: clamp(1rem, 4vw, 4rem);
+    .gallery-item:nth-child(8n + 4) {
+      --w: 86%;
+      justify-self: start;
     }
 
-    .gallery-item:nth-child(7n + 6) {
-      margin-block-start: clamp(1.5rem, 3vw, 3rem);
+    .gallery-item:nth-child(8n + 5) {
+      --w: 76%;
+      justify-self: end;
+      margin-block-start: clamp(2rem, 8vw, 8rem);
     }
 
-    .gallery-item:nth-child(7n + 7) {
-      margin-block-start: clamp(0.75rem, 1.5vw, 1.5rem);
-      margin-inline-start: clamp(0.5rem, 1.5vw, 1.5rem);
+    .gallery-item:nth-child(8n + 6) {
+      --w: 62%;
+      justify-self: center;
+      margin-block-start: clamp(1rem, 3vw, 3rem);
+    }
+
+    .gallery-item:nth-child(8n + 7) {
+      --w: 72%;
+      justify-self: start;
+      margin-block-start: clamp(1rem, 4vw, 4rem);
+    }
+
+    .gallery-item:nth-child(8n + 8) {
+      --w: 90%;
+      justify-self: end;
+      margin-block-start: clamp(3rem, 10vw, 10rem);
     }
   }
 {% endstylesheet %}
