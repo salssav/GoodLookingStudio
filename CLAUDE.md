@@ -78,7 +78,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 ## Brand assets and content (status: pending from Tibo)
 Fonts, colour palette, logo, illustrations, stickers and all photos/copy are coming from Tibo (expected the week of Dec 2, 2026).
 - **Build structure first, with neutral placeholders**, so dropping in his assets is a settings/editor change, not a code change.
-- Fonts: Valentina is providing the typography; add font files to `assets/` and wire them in code (`@font-face` + the theme's font variables). No font settings for Tibo.
+- **Font (Dec 8, 2026): Ronzino** (Collletttivo, SIL OFL 1.1), self-hosted `assets/ronzino-*.woff2` (Regular/Medium/Bold + obliques), wired in `snippets/studio-fonts.liquid` (rendered after theme-styles-variables in both layouts). It overrides the four `--font-*--family` variables, so it replaces whatever fonts Theme settings pick. No font settings for Tibo.
 - Placeholder content must be obviously placeholder (e.g. "Project title", Shopify placeholder SVGs), never fake real-looking content.
 
 ## Sitemap
@@ -103,7 +103,7 @@ Images turn into print-style halftone dots. This is the site's "wow" moment.
 - **Menu layout (desktop):** shop name on the left, menu centred on the page (3-column grid).
 - **Footer: hidden for now (Dec 7, 2026)** while a nicer design is found. Both footer-group sections are set to `"disabled": true` (content kept; re-enable with the eye icon in the theme editor). The new footer still needs designing.
 - **Header logo:** its own size via `--nav-logo-height` (3.5rem desktop, 2.75rem phones; sized for the current logo file, which has empty bands top and bottom) and `--nav-logo-max-width` in `sections/studio-header.liquid`, independent of the menu text size; logo and menu are vertically centred. The header blends with `mix-blend-mode: difference`, so the logo is pre-inverted (`filter: invert(1)`) to show in its own colour on white (a black logo would otherwise turn white on white). Trim empty margins from logo files, or it looks smaller than `--nav-logo-height`.
-- **Menu type:** tiny spaced capitals (0.5625rem, uppercase, 0.1em tracking), shop name included; phone panel links 0.6875rem. A custom font from Valentina is coming: add the files to `assets/` (woff2) and wire them with `@font-face` in code.
+- **Menu type:** tiny spaced capitals (0.5625rem, uppercase, 0.1em tracking), shop name included; phone panel links 0.6875rem.
 - **TEMP demo photos:** `demo_photos = true` in `snippets/studio-image.liquid` fills empty image slots (that pass `demo_seed`) with picsum.photos test images. **Set it to false before launch.**
 
 **Implementation**
@@ -126,4 +126,4 @@ No product builder, quantities picker or design tool on the site. Just a friendl
 - Works without JavaScript (plain form submit). JS only adds niceties (the ticket).
 
 ## Open decisions (check with Valentina)
-- Fonts and colour palette (coming from Tibo this week)
+- Colour palette (coming from Tibo)

@@ -1,0 +1,79 @@
+{%- doc -%}
+  The site's typeface: Ronzino by Collletttivo (SIL Open Font License 1.1),
+  self-hosted from assets/ronzino-*.woff2.
+
+  Rendered in layout/theme.liquid right after theme-styles-variables, so these
+  values replace the fonts picked in Theme settings. Every font on the site
+  (headings, paragraphs, buttons, cart, prices...) is built from these four
+  variables, so changing them here changes the whole site.
+  Weights come from Theme settings as before: Regular (400), Medium (500) and
+  Bold (700) exist, and other weights snap to the nearest one.
+
+  @example
+  {% render 'studio-fonts' %}
+{%- enddoc -%}
+
+{{ 'ronzino-regular.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+
+<style>
+  @font-face {
+    font-family: 'Ronzino';
+    src: url('{{ 'ronzino-regular.woff2' | asset_url }}') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Ronzino';
+    src: url('{{ 'ronzino-oblique.woff2' | asset_url }}') format('woff2');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Ronzino';
+    src: url('{{ 'ronzino-medium.woff2' | asset_url }}') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Ronzino';
+    src: url('{{ 'ronzino-mediumoblique.woff2' | asset_url }}') format('woff2');
+    font-weight: 500;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Ronzino';
+    src: url('{{ 'ronzino-bold.woff2' | asset_url }}') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Ronzino';
+    src: url('{{ 'ronzino-boldoblique.woff2' | asset_url }}') format('woff2');
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+  }
+
+  :root {
+    --font-studio--family: 'Ronzino', Arial, Helvetica, sans-serif;
+    --font-body--family: var(--font-studio--family);
+    --font-subheading--family: var(--font-studio--family);
+    --font-heading--family: var(--font-studio--family);
+    --font-accent--family: var(--font-studio--family);
+    /* Upright everywhere, whatever style the old Theme settings font had (the obliques are for <em>). */
+    --font-body--style: normal;
+    --font-subheading--style: normal;
+    --font-heading--style: normal;
+    --font-accent--style: normal;
+  }
+</style>
