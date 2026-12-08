@@ -6,12 +6,21 @@
   when a product is added: Theme settings → Cart → auto-open.)
   - Sticky, with "see-through" text that blends with whatever scrolls
     underneath (mix-blend-mode), so it reads over colourful images.
-  Editor: logo and menu only (content); the look lives here.
+  Editor: logo, main menu (centred) and an optional second menu on the right
+  (content); the look lives here.
   @example
   <!-- Header group (sections/header-group.json) -->
 {% endcomment %}
 
-{%- assign menu = section.settings.menu -%}
+{%- liquid
+  assign menu = section.settings.menu
+  # Optional second menu (e.g. About, Shop): on computers it sits on the right side of the page.
+  assign side_menu = section.settings.menu_side
+  assign has_links = false
+  if menu.links.size > 0 or side_menu.links.size > 0
+    assign has_links = true
+  endif
+-%}
 
 <script
   type="module"
@@ -43,33 +52,24 @@
     {%- endif -%}
   </a>
 
-  {%- if menu.links.size > 0 -%}
-    {%- capture menu_list -%}
-    <ul class="studio-nav__list" role="list">
-      {%- for link in menu.links -%}
-        <li>
-          {%- comment -%}
-            The highlighted item replaces section titles: it marks the section you're in,
-            including sub-pages (e.g. Shop stays marked on a product page).
-          {%- endcomment -%}
-          <a
-            class="studio-nav__link{% if link.active or link.child_active %} is-active{% endif %}"
-            href="{{ link.url }}"
-            {% if link.current %}
-              aria-current="page"
-            {% endif %}
-          >
-            {{- link.title | escape -}}
-          </a>
-        </li>
-      {%- endfor -%}
-    </ul>
-    {%- endcapture -%}
+  {%- if has_links -%}
+    {%- comment -%} Desktop: the main menu as one line of words, centred. {%- endcomment -%}
+    {%- if menu.links.size > 0 -%}
+      <nav class="studio-nav__menu" aria-label="{{ 'gls.nav.main' | t }}">
+        <ul class="studio-nav__list" role="list">
+          {%- render 'studio-nav-links', menu: menu -%}
+        </ul>
+      </nav>
+    {%- endif -%}
 
-    {%- comment -%} Desktop: the menu as one line of words. {%- endcomment -%}
-    <nav class="studio-nav__menu" aria-label="{{ 'gls.nav.main' | t }}">
-      {{ menu_list }}
-    </nav>
+    {%- comment -%} Desktop: the second menu, on the right side of the page. {%- endcomment -%}
+    {%- if side_menu.links.size > 0 -%}
+      <nav class="studio-nav__side" aria-label="{{ 'gls.nav.secondary' | t }}">
+        <ul class="studio-nav__list" role="list">
+          {%- render 'studio-nav-links', menu: side_menu -%}
+        </ul>
+      </nav>
+    {%- endif -%}
 
     {%- comment -%}
       Phones: a menu button (native <details>, works without JS) opening a full-screen
@@ -81,8 +81,12 @@
           <span class="visually-hidden">{{ 'gls.nav.menu' | t }}</span>
           <span class="studio-nav__bars" aria-hidden="true"></span>
         </summary>
+        {%- comment -%} Both menus together: the main one first. {%- endcomment -%}
         <nav class="studio-nav__panel" aria-label="{{ 'gls.nav.main' | t }}">
-          {{ menu_list }}
+          <ul class="studio-nav__list" role="list">
+            {%- render 'studio-nav-links', menu: menu -%}
+            {%- render 'studio-nav-links', menu: side_menu -%}
+          </ul>
         </nav>
       </details>
     </mobile-menu>
@@ -134,6 +138,7 @@
   }
 
   .studio-nav--blend .studio-nav__brand,
+  .studio-nav--blend .studio-nav__side,
   .studio-nav--blend .studio-nav__menu,
   .studio-nav--blend .studio-nav__toggle {
     filter: invert(1);
@@ -214,7 +219,10 @@
     outline-offset: var(--focus-outline-offset);
   }
 
-  /* Desktop: name on the left, menu centred on the page (the empty third column balances it). */
+  /*
+    Desktop: name on the left, main menu centred on the page, the optional second menu
+    on the right (three columns; the outer two share the leftover space equally).
+  */
   @media screen and (min-width: 750px) {
     .studio-nav {
       display: grid;
@@ -224,6 +232,11 @@
 
     .studio-nav__brand {
       justify-self: start;
+    }
+
+    .studio-nav__side {
+      grid-column: 3;
+      justify-self: end;
     }
   }
 
@@ -239,7 +252,9 @@
       justify-content: space-between;
     }
 
-    .studio-nav__menu {
+    /* Both menus live in the panel on phones. */
+    .studio-nav__menu,
+    .studio-nav__side {
       display: none;
     }
 
@@ -379,7 +394,14 @@
       "type": "link_list",
       "id": "menu",
       "label": "t:gls.studio_header.menu",
+      "info": "t:gls.studio_header.menu_info",
       "default": "main-menu"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_side",
+      "label": "t:gls.studio_header.menu_side",
+      "info": "t:gls.studio_header.menu_side_info"
     }
   ]
 }

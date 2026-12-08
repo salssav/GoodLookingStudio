@@ -1350,8 +1350,8 @@
       "logo_info": "Leave empty to show your shop name as text.",
       "menu": "Main menu",
       "menu_info": "Centred on computers.",
-      "menu_side": "Menu next to the name",
-      "menu_side_info": "Optional. On computers these links sit on the left, next to your name or logo. On phones they join the main menu. Make the menu in Online Store > Navigation."
+      "menu_side": "Menu on the right",
+      "menu_side_info": "Optional. On computers these links sit on the right side of the page. On phones they join the main menu. Make the menu in Online Store > Navigation."
     },
     "request": {
       "name": "Let's get to work form",

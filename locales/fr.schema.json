@@ -1252,8 +1252,8 @@
       "logo_info": "Laisse vide pour afficher le nom de ta boutique en texte.",
       "menu": "Menu principal",
       "menu_info": "Centré sur ordinateur.",
-      "menu_side": "Menu à côté du nom",
-      "menu_side_info": "Facultatif. Sur ordinateur, ces liens sont à gauche, à côté de ton nom ou logo. Sur téléphone, ils rejoignent le menu principal. Crée le menu dans Boutique en ligne > Navigation."
+      "menu_side": "Menu à droite",
+      "menu_side_info": "Facultatif. Sur ordinateur, ces liens sont à droite de la page. Sur téléphone, ils rejoignent le menu principal. Crée le menu dans Boutique en ligne > Navigation."
     },
     "request": {
       "name": "Formulaire « Let's get to work »",
