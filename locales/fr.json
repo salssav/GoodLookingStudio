@@ -404,7 +404,8 @@
     },
     "nav": {
       "main": "Principal",
-      "menu": "Menu"
+      "menu": "Menu",
+      "close": "Fermer"
     }
   }
 }

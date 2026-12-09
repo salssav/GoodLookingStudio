@@ -397,7 +397,8 @@
     },
     "nav": {
       "main": "Main",
-      "menu": "Menu"
+      "menu": "Menu",
+      "close": "Close"
     }
   }
 }

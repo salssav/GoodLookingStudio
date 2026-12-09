@@ -64,8 +64,9 @@
     <mobile-menu class="studio-nav__mobile">
       <details>
         <summary class="studio-nav__toggle">
-          <span class="visually-hidden">{{ 'gls.nav.menu' | t }}</span>
-          <span class="studio-nav__bars" aria-hidden="true"></span>
+          {%- comment -%} The word "Menu", or "Close" while the panel is open. {%- endcomment -%}
+          <span class="studio-nav__word studio-nav__word--menu">{{ 'gls.nav.menu' | t }}</span>
+          <span class="studio-nav__word studio-nav__word--close">{{ 'gls.nav.close' | t }}</span>
         </summary>
         {%- comment -%} The whole menu, in order. {%- endcomment -%}
         <nav class="studio-nav__panel" aria-label="{{ 'gls.nav.main' | t }}">
@@ -274,14 +275,18 @@
       z-index: 2;
     }
 
-    /* Three flat bars that turn into an X when open. 44px tap target. */
+    /*
+      The menu button is a word: "Menu", and "Close" while the panel is open. Same type as
+      the rest of the menu. 44px tall tap target; the side padding (cancelled by the
+      negative margin) widens it without moving the word off the page margin.
+    */
     .studio-nav__toggle {
       position: relative;
       z-index: 2;
-      display: grid;
-      place-items: center;
-      inline-size: 2.75rem;
+      display: flex;
+      align-items: center;
       block-size: 2.75rem;
+      padding-inline: 0.6rem;
       margin-inline-end: -0.6rem;
       list-style: none;
       cursor: pointer;
@@ -291,45 +296,13 @@
       display: none;
     }
 
-    .studio-nav__bars,
-    .studio-nav__bars::before,
-    .studio-nav__bars::after {
-      display: block;
-      inline-size: 1.125rem;
-      block-size: 1px;
-      background-color: currentcolor;
-      transition: transform var(--animation-speed) var(--animation-easing);
+    .studio-nav__word--close,
+    details[open] .studio-nav__word--menu {
+      display: none;
     }
 
-    .studio-nav__bars {
-      position: relative;
-    }
-
-    .studio-nav__bars::before,
-    .studio-nav__bars::after {
-      content: '';
-      position: absolute;
-      inset-inline-start: 0;
-    }
-
-    .studio-nav__bars::before {
-      transform: translateY(-5px);
-    }
-
-    .studio-nav__bars::after {
-      transform: translateY(5px);
-    }
-
-    details[open] .studio-nav__bars {
-      background-color: transparent;
-    }
-
-    details[open] .studio-nav__bars::before {
-      transform: rotate(45deg);
-    }
-
-    details[open] .studio-nav__bars::after {
-      transform: rotate(-45deg);
+    details[open] .studio-nav__word--close {
+      display: inline;
     }
 
     /* The panel: the whole screen, big plain words, starting under the header line. */
@@ -361,14 +334,6 @@
 
     .studio-nav--blend:has(.studio-nav__mobile details[open]) :is(.studio-nav__brand, .studio-nav__toggle) {
       filter: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .studio-nav__bars,
-    .studio-nav__bars::before,
-    .studio-nav__bars::after {
-      transition: none;
     }
   }
 
