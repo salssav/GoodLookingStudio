@@ -17,18 +17,6 @@
   if menu.links.size > 0
     assign has_links = true
   endif
-
-  # Computers: the LAST links of the menu (e.g. About, Shop) sit on the far right; the
-  # others follow the name on the left. Tibo picks which by ordering the menu (Online
-  # Store > Navigation). Change right_count to move more or fewer links to the right.
-  assign right_count = 2
-  assign link_count = menu.links.size
-  assign left_count = link_count | minus: right_count
-  if left_count < 1
-    # Too few links to split: keep them all on the left.
-    assign left_count = link_count
-    assign right_count = 0
-  endif
 -%}
 
 <script
@@ -62,19 +50,11 @@
   </a>
 
   {%- if has_links -%}
-    {%- comment -%}
-      Desktop: one line of words. The first links follow the name on the left, the last
-      ones sit on the far right (two lists in one nav).
-    {%- endcomment -%}
+    {%- comment -%} Desktop: the whole menu as one line of words, centred on the page. {%- endcomment -%}
     <nav class="studio-nav__menu" aria-label="{{ 'gls.nav.main' | t }}">
       <ul class="studio-nav__list" role="list">
-        {%- render 'studio-nav-links', menu: menu, limit: left_count -%}
+        {%- render 'studio-nav-links', menu: menu -%}
       </ul>
-      {%- if right_count > 0 -%}
-        <ul class="studio-nav__list" role="list">
-          {%- render 'studio-nav-links', menu: menu, offset: left_count -%}
-        </ul>
-      {%- endif -%}
     </nav>
 
     {%- comment -%}
@@ -246,10 +226,9 @@
   }
 
   /*
-    Desktop: three columns. Name on the left, the first links centred on the page, the
-    last links (About, Shop) on the far right. The outer columns share the leftover space
-    equally, so the middle group sits exactly in the centre. The nav spans the middle and
-    right columns and lines its two lists up with them (subgrid).
+    Desktop: three columns. Name/logo on the left, the whole menu centred on the page, the
+    third column empty. The outer columns share the leftover space equally, so the menu
+    sits exactly in the centre whatever the size of the logo.
   */
   @media screen and (min-width: 750px) {
     .studio-nav {
@@ -263,14 +242,7 @@
     }
 
     .studio-nav__menu {
-      display: grid;
-      grid-column: 2 / 4;
-      grid-template-columns: subgrid;
-      align-items: center;
-    }
-
-    .studio-nav__menu > .studio-nav__list:last-child:not(:first-child) {
-      justify-self: end;
+      grid-column: 2;
     }
   }
 
