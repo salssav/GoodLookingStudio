@@ -44,6 +44,12 @@
     endcase
   endif
 
+  # The gallery's first item: on phones it shows its plain photo, no halftone (CSS below).
+  assign item_class = 'gallery-item'
+  if section.blocks.first.id == block.id
+    assign item_class = 'gallery-item gallery-item--first'
+  endif
+
   if block.settings.link != blank
     assign item_tag = 'a'
   else
@@ -51,7 +57,7 @@
   endif
 -%}
 
-<li class="gallery-item" style="--ratio: {{ ratio }};" {{ block.shopify_attributes }}>
+<li class="{{ item_class }}" style="--ratio: {{ ratio }};" {{ block.shopify_attributes }}>
   <{{ item_tag }}
     class="gallery-item__inner"
     {% if block.settings.link != blank %}
@@ -103,7 +109,9 @@
     its layer is simply hidden on this one item.
   */
   @media screen and (max-width: 749px), (hover: none) {
-    .off-gallery__list > .gallery-item:first-child .halftone__canvas {
+    /* Marked in Liquid (the section's first block); first-of-type as a backup. */
+    .gallery-item--first .halftone__canvas,
+    .off-gallery__list > .gallery-item:first-of-type .halftone__canvas {
       display: none;
     }
   }
