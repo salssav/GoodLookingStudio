@@ -1,0 +1,98 @@
+{% doc %}
+  The bouncing logo, one of the site's two "wow" interactions: it glides
+  around the screen like the old DVD screensaver (assets/bouncing-logo.js)
+  and switches to the next version of the logo (assets/bounce-logo-*.png) on
+  every bounce off a wall. On EVERY page: rendered once from layout/theme.liquid.
+
+  Decorative and never in the way: hidden from screen readers, ignores the
+  mouse (pointer-events: none), off for prefers-reduced-motion. Only the main
+  logo loads with the page; bouncing-logo.js loads the others (data-src) once
+  the page has finished loading.
+
+  @example
+  {% render 'bouncing-logo' %}
+{% enddoc %}
+
+{%- liquid
+  # The versions, in order (file:width:height, files in assets/). The first one is the MAIN
+  # logo, shown when the page opens; every bounce off a wall switches to the next version.
+  assign bounce_logos = 'bounce-logo-1-gls.png:900:408,bounce-logo-2-screen-printer.png:900:875,bounce-logo-3-peel.png:900:376,bounce-logo-4-looking-colour.png:900:484,bounce-logo-5-looking-purple.png:900:484,bounce-logo-6-gl-oval.png:900:413,bounce-logo-7-good-looking-dots.png:732:900,bounce-logo-8-good-looking-script.png:900:189,bounce-logo-9-lines.png:900:416' | split: ','
+-%}
+
+<script
+  type="module"
+  src="{{ 'bouncing-logo.js' | asset_url }}"
+></script>
+
+<bouncing-logo class="bouncing-logo" aria-hidden="true">
+  {%- for entry in bounce_logos -%}
+    {%- assign logo = entry | split: ':' -%}
+    <img
+      class="bouncing-logo__img"
+      {% if forloop.first %}
+        src="{{ logo[0] | asset_url }}"
+      {% else %}
+        data-src="{{ logo[0] | asset_url }}"
+        hidden
+      {% endif %}
+      width="{{ logo[1] }}"
+      height="{{ logo[2] }}"
+      alt=""
+      decoding="async"
+    >
+  {%- endfor -%}
+</bouncing-logo>
+
+{% stylesheet %}
+  /* Positioned and sized by bouncing-logo.js. */
+  .bouncing-logo {
+    position: fixed;
+    inset-block-start: 0;
+    left: 0; /* stylelint-disable-line csstools/use-logical -- physical screen coordinates for the bounce */
+    z-index: var(--layer-raised);
+    display: block;
+    inline-size: 9rem;
+    block-size: 4.5rem;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* Hidden until JS has placed it (and always hidden for reduced motion). */
+  .bouncing-logo:not([data-ready]) {
+    visibility: hidden;
+  }
+
+  .bouncing-logo__img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .bouncing-logo__img[hidden] {
+    display: none;
+  }
+
+  /* The corner hit. */
+  .bouncing-logo.is-corner {
+    animation: bouncing-logo-corner 0.9s steps(2, jump-none) 1;
+  }
+
+  @keyframes bouncing-logo-corner {
+    0%,
+    100% {
+      filter: none;
+    }
+
+    50% {
+      filter: invert(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bouncing-logo {
+      display: none;
+    }
+  }
+{% endstylesheet %}

@@ -166,5 +166,8 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
+
+    {%- comment -%} GoodLooking: the bouncing logo, on every page. {%- endcomment -%}
+    {% render 'bouncing-logo' %}
   </body>
 </html>
