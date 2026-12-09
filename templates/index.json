@@ -12,11 +12,37 @@
     "collage": {
       "type": "work-collage",
       "blocks": {
+        "collage_image_TKPj4M": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/056DC998-0CCA-4941-8EF0-9DF0C3508088.jpg",
+            "link": ""
+          },
+          "blocks": {}
+        },
         "collage_image_aeFtP7": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
             "video": "shopify://files/videos/tibo (1080p).mp4",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_k36TcK": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "video": "shopify://files/videos/9e7de46a6649487ab36da7d073073786.mov",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "image_1": {
+          "type": "_collage-image",
+          "settings": {
+            "image": "shopify://shop_images/ezgif.com-optimize.gif",
             "link": ""
           },
           "blocks": {}
@@ -30,19 +56,23 @@
           },
           "blocks": {}
         },
-        "image_1": {
+        "collage_image_z8kDkT": {
           "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
           "settings": {
-            "image": "shopify://shop_images/ezgif.com-optimize.gif",
+            "video": "shopify://files/videos/6782b514aabe4c96a31d455292fed379.mov",
             "link": ""
           },
           "blocks": {}
         }
       },
       "block_order": [
+        "collage_image_TKPj4M",
         "collage_image_aeFtP7",
+        "collage_image_k36TcK",
+        "image_1",
         "collage_image_7VxXgD",
-        "image_1"
+        "collage_image_z8kDkT"
       ],
       "settings": {}
     }
