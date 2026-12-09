@@ -224,21 +224,31 @@
   }
 
   /*
-    Desktop: one row. Name + first links on the left, last links (About, Shop) pushed to
-    the far right.
+    Desktop: three columns. Name on the left, the first links centred on the page, the
+    last links (About, Shop) on the far right. The outer columns share the leftover space
+    equally, so the middle group sits exactly in the centre. The nav spans the middle and
+    right columns and lines its two lists up with them (subgrid).
   */
   @media screen and (min-width: 750px) {
     .studio-nav {
-      flex-wrap: nowrap;
-      gap: clamp(1.25rem, 3vw, 2.5rem); /* space between the name and the first link */
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: clamp(1.25rem, 3vw, 2.5rem);
+    }
+
+    .studio-nav__brand {
+      justify-self: start;
     }
 
     .studio-nav__menu {
-      display: flex;
-      flex: 1;
-      justify-content: space-between;
+      display: grid;
+      grid-column: 2 / 4;
+      grid-template-columns: subgrid;
       align-items: center;
-      gap: clamp(1.25rem, 3vw, 2.5rem);
+    }
+
+    .studio-nav__menu > .studio-nav__list:last-child:not(:first-child) {
+      justify-self: end;
     }
   }
 
