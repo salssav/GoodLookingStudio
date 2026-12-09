@@ -73,20 +73,15 @@
   }
 
   /*
-    Desktop: the whole block sits on the right side of the page, ending at the right page
-    margin (the logo's mirror). The heading lines up with the right edge; the paragraphs
-    keep left-aligned lines inside their column, so they stay easy to read.
+    Everything on the right: the block sits against the right page margin (the logo's
+    mirror) and every line, heading and paragraphs, is right-aligned so it touches that
+    edge. Phones too.
   */
-  @media screen and (min-width: 750px) {
-    .studio-text__inner {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-    }
-
-    .studio-text__heading {
-      text-align: end;
-    }
+  .studio-text__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: end;
   }
 {% endstylesheet %}
 
