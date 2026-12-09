@@ -36,6 +36,14 @@
 </section>
 
 {% stylesheet %}
+  /*
+    Space above the section: much less than other studio sections (up to 6rem), so the
+    intro sits close under the menu. Change it here.
+  */
+  .studio-section.studio-text {
+    padding-block-start: clamp(0.5rem, 1.5vw, 1.25rem);
+  }
+
   /* Lined up with the header and the gallery: the same page margin on the left. */
   .studio-text__inner {
     padding-inline: var(--page-margin, 1rem);
@@ -66,7 +74,7 @@
   }
 
   .studio-text__body > * + * {
-    margin-block-start: none;
+    margin-block-start: 1em;
   }
 
   .studio-text__body strong {
