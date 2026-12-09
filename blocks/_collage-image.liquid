@@ -97,6 +97,17 @@
     outline-offset: calc(var(--focus-outline-width) * -1);
   }
 
+  /*
+    Phones and other touch screens: the FIRST item shows its plain photo, without the
+    halftone reveal (decided Dec 9, 2026). CSS only, so the effect's code stays untouched:
+    its layer is simply hidden on this one item.
+  */
+  @media screen and (max-width: 749px), (hover: none) {
+    .off-gallery__list > .gallery-item:first-child .halftone__canvas {
+      display: none;
+    }
+  }
+
   /* Phones: one image per screen, as big as fits (never taller than ~72% of the screen). */
   @media screen and (max-width: 749px) {
     .gallery-item {

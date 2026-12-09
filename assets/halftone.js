@@ -67,12 +67,6 @@ const LOOK = {
 /** Touch screens (no hover) get the scroll reveal instead of the hover square. */
 const canHover = matchMedia('(hover: hover) and (pointer: fine)');
 
-/**
- * The phone layout (same breakpoint as the theme's CSS). Phone-sized screens get the
- * scroll reveal even with a mouse, e.g. the theme editor's phone preview on a computer.
- */
-const phoneLayout = matchMedia('(max-width: 749px)');
-
 // Every imperfection below is derived from the dot's position on the image, never from
 // time, so the print is still: moving the pointer only reveals more of the same print.
 
@@ -163,17 +157,7 @@ class HalftoneImage extends HTMLElement {
     this.#resize = new ResizeObserver(() => this.#measure());
     this.#resize.observe(this);
 
-    // The MOBILE version (scroll reveal) for touch screens AND phone-sized screens, except
-    // the home gallery's FIRST image: it shows the plain photo straight away (decided
-    // Dec 9, 2026). With a mouse, the hover window works too once an image is revealed.
-    const mobile = !canHover.matches || phoneLayout.matches;
-    if (mobile && !this.#isFirstGalleryImage) this.#setUpReveal();
-  }
-
-  /** The first image (or video) of the home gallery (sections/work-collage). */
-  get #isFirstGalleryImage() {
-    const item = this.closest('.gallery-item');
-    return Boolean(item && item.parentElement?.closest('.off-gallery__list') && !item.previousElementSibling);
+    if (!canHover.matches) this.#setUpReveal();
   }
 
   /**
@@ -306,7 +290,6 @@ class HalftoneImage extends HTMLElement {
     if (video) {
       this.#sample = video;
       const ready = () => {
-        this.#readRefused = false;
         this.#readPixels();
         // The video host doesn't allow reading frames: keep the plain video.
         if (this.#readRefused) return this.#fail();
@@ -314,11 +297,8 @@ class HalftoneImage extends HTMLElement {
         this.#start();
       };
       // HAVE_CURRENT_DATA: a frame is there to read.
-      if (video.readyState >= 2) return ready();
-      video.addEventListener('loadeddata', ready, { once: true });
-      // Until then, print the video's preview image (data-sample-src). Phones may never
-      // play the video (e.g. iPhone Low Power Mode): the reveal still prints its picture.
-      this.#printPosterWhileWaiting(video);
+      if (video.readyState >= 2) ready();
+      else video.addEventListener('loadeddata', ready, { once: true });
       return;
     }
 
@@ -360,27 +340,6 @@ class HalftoneImage extends HTMLElement {
       return;
     }
     this.#loadCopy();
-  }
-
-  /**
-   * Prints a video's preview image (data-sample-src) until the video has a frame to read.
-   *
-   * @param {HTMLVideoElement} video
-   */
-  #printPosterWhileWaiting(video) {
-    const src = this.dataset.sampleSrc;
-    if (!src) return;
-    const poster = new Image();
-    poster.crossOrigin = 'anonymous';
-    poster.decoding = 'async';
-    poster.addEventListener('load', () => {
-      // The video got there first: its frames win.
-      if (video.readyState >= 2 && this.#pixels) return;
-      this.#readFrom(poster, poster.naturalWidth, poster.naturalHeight);
-      if (this.#reveal.linked) this.#updateLevel(true);
-      this.#start();
-    });
-    poster.src = src;
   }
 
   /** Fallback: a separate CORS-enabled copy of the image (data-sample-src). */

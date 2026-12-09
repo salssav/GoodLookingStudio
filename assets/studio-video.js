@@ -2,13 +2,9 @@
  * <studio-video>: a silent looping video (snippets/studio-video.liquid) shown like a
  * moving photo, with no buttons of any kind.
  *
- * MOUSE/PEN devices: visitors don't see the <video> itself: it plays out of sight and
- * this paints its frames onto a plain <canvas> (the "screen"). Browsers and extensions
- * attach their own hover buttons (pop-out, skip, timers...) to <video> elements; a
- * canvas gets none.
- * TOUCH screens: no hover, so no such buttons; the real <video> plays in its place
- * (iPhones don't play a video they consider hidden, so the canvas trick would leave
- * only the preview image there, and no frames for the halftone).
+ * Visitors don't see the <video> itself: it plays out of sight and this paints its
+ * frames onto a plain <canvas> (the "screen"). Browsers and extensions attach their own
+ * hover buttons (pop-out, skip, timers...) to <video> elements; a canvas gets none.
  *
  * - Plays only while the screen is on (or near) the page view; pauses when it leaves.
  *   Videos further down don't download until needed (preload="none" in the markup).
@@ -19,9 +15,6 @@
  */
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-/** Devices with a mouse or pen (where browsers add hover buttons to videos). */
-const canHover = matchMedia('(hover: hover) and (pointer: fine)');
 
 /** Upper bound for the screen's backing pixels (sharp on retina, not wasteful). */
 const MAX_SCREEN_PIXELS = 2_500_000;
@@ -54,27 +47,23 @@ class StudioVideo extends HTMLElement {
     this.#screen = this.querySelector('canvas.studio-video__screen');
     const video = this.#video;
     const screen = this.#screen;
-    if (!video) return;
+    if (!video || !screen) return;
+
+    this.#ctx = screen.getContext('2d');
+    // From here on the screen shows instead of the video (CSS).
+    this.setAttribute('data-painted', '');
 
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
     reducedMotion.addEventListener('change', this.#update, { signal });
+    video.addEventListener('playing', this.#startPainting, { signal });
+    video.addEventListener('loadeddata', this.#paint, { signal });
+    video.addEventListener('seeked', this.#paint, { signal });
 
-    // Mouse/pen: paint the frames onto the screen and park the video out of sight (CSS).
-    // Touch: leave the real video showing (see the note at the top).
-    const painting = canHover.matches && screen;
-    if (painting) {
-      this.#ctx = screen.getContext('2d');
-      this.setAttribute('data-painted', '');
-      video.addEventListener('playing', this.#startPainting, { signal });
-      video.addEventListener('loadeddata', this.#paint, { signal });
-      video.addEventListener('seeked', this.#paint, { signal });
-      this.#resize = new ResizeObserver(() => this.#measure());
-      this.#resize.observe(screen);
-    }
+    this.#resize = new ResizeObserver(() => this.#measure());
+    this.#resize.observe(screen);
 
-    // Play while on (or near) the screen. Watch whatever is showing: the screen when
-    // painting (the parked video is always "on screen"), else the video itself.
+    // Watch the screen (the video itself is parked out of sight).
     this.#observer = new IntersectionObserver(
       ([entry]) => {
         this.#visible = Boolean(entry?.isIntersecting);
@@ -82,7 +71,7 @@ class StudioVideo extends HTMLElement {
       },
       { rootMargin: '200px 0px' }
     );
-    this.#observer.observe(painting ? screen : video);
+    this.#observer.observe(screen);
   }
 
   disconnectedCallback() {
