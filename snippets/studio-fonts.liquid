@@ -1,21 +1,50 @@
 {%- doc -%}
-  The site's typeface: Ronzino by Collletttivo (SIL Open Font License 1.1),
-  self-hosted from assets/ronzino-*.woff2.
+  The site's typeface, self-hosted from assets/. Both are free (SIL Open Font
+  License 1.1):
+  - Inter (variable: one file for every weight, 100 to 900), rsms.me/inter
+  - Ronzino by Collletttivo (Regular 400, Medium 500, Bold 700 + obliques)
 
-  Rendered in layout/theme.liquid right after theme-styles-variables, so these
-  values replace the fonts picked in Theme settings. Every font on the site
-  (headings, paragraphs, buttons, cart, prices...) is built from these four
-  variables, so changing them here changes the whole site.
-  Weights come from Theme settings as before: Regular (400), Medium (500) and
-  Bold (700) exist, and other weights snap to the nearest one.
+  TO SWITCH FONTS: change `site_font` below ('inter' or 'ronzino'). Only that
+  font is preloaded and used; the other one is never downloaded.
+
+  Rendered in both layouts right after theme-styles-variables, so these values
+  replace the fonts picked in Theme settings. Every font on the site
+  (headings, paragraphs, buttons, cart, prices, menu...) is built from the
+  four --font-*--family variables below.
 
   @example
   {% render 'studio-fonts' %}
 {%- enddoc -%}
 
-{{ 'ronzino-regular.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{%- liquid
+  # 'inter' or 'ronzino'.
+  assign site_font = 'inter'
+-%}
+
+{%- if site_font == 'ronzino' -%}
+  {{ 'ronzino-regular.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{%- else -%}
+  {{ 'inter-variable.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{%- endif -%}
 
 <style>
+  /* Inter: one variable file covers every weight. */
+  @font-face {
+    font-family: 'Inter Studio';
+    src: url('{{ 'inter-variable.woff2' | asset_url }}') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Inter Studio';
+    src: url('{{ 'inter-variable-italic.woff2' | asset_url }}') format('woff2');
+    font-weight: 100 900;
+    font-style: italic;
+    font-display: swap;
+  }
+
   @font-face {
     font-family: 'Ronzino';
     src: url('{{ 'ronzino-regular.woff2' | asset_url }}') format('woff2');
@@ -65,12 +94,16 @@
   }
 
   :root {
-    --font-studio--family: 'Ronzino', Arial, Helvetica, sans-serif;
+    {%- if site_font == 'ronzino' %}
+      --font-studio--family: 'Ronzino', Arial, Helvetica, sans-serif;
+    {%- else %}
+      --font-studio--family: 'Inter Studio', Arial, Helvetica, sans-serif;
+    {%- endif %}
     --font-body--family: var(--font-studio--family);
     --font-subheading--family: var(--font-studio--family);
     --font-heading--family: var(--font-studio--family);
     --font-accent--family: var(--font-studio--family);
-    /* Upright everywhere, whatever style the old Theme settings font had (the obliques are for <em>). */
+    /* Upright everywhere, whatever style the old Theme settings font had (the italics are for <em>). */
     --font-body--style: normal;
     --font-subheading--style: normal;
     --font-heading--style: normal;
