@@ -30,6 +30,7 @@ After launch Tibo edits the site himself, without Valentina. Build every feature
 - **After pulling, check `shopify[bot]` commits ("Update from Shopify ...") for CODE changes** (`assets/`, `sections/*.liquid`, `blocks/`, `snippets/`, `locales/`, `config/settings_schema.json`, `layout/`). Editor saves should only touch content (`templates/*.json`, `sections/*-group.json`, `config/settings_data.json`). On Dec 3, 2026 an editor save wrote an older copy of the code back to main and undid three commits (fixed in 1d09ad6). If it happens: restore the code files from the last good commit, keep the content files from the bot commit.
 - Don't edit `config/settings_data.json` or `templates/*.json` by hand unless asked. They hold Tibo's editor content.
 - Run `shopify theme check` before committing and fix any errors.
+- **If a pushed change doesn't show on the preview** after a few minutes, check what Shopify actually has (preview's compiled_assets/styles.css, or a read-only `shopify theme pull --only <file>` into a temp folder). On Dec 9, 2026 Shopify's GitHub sync silently skipped one push (b4f50c5); an empty commit (`git commit --allow-empty`) + push made it sync within a minute.
 - Small, focused commits with clear messages.
 
 ## Code conventions (established Dec 2, 2026)
