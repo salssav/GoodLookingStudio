@@ -298,6 +298,7 @@ class HalftoneImage extends HTMLElement {
     if (video) {
       this.#sample = video;
       const ready = () => {
+        this.#readRefused = false;
         this.#readPixels();
         // The video host doesn't allow reading frames: keep the plain video.
         if (this.#readRefused) return this.#fail();
@@ -305,8 +306,11 @@ class HalftoneImage extends HTMLElement {
         this.#start();
       };
       // HAVE_CURRENT_DATA: a frame is there to read.
-      if (video.readyState >= 2) ready();
-      else video.addEventListener('loadeddata', ready, { once: true });
+      if (video.readyState >= 2) return ready();
+      video.addEventListener('loadeddata', ready, { once: true });
+      // Until then, print the video's preview image (data-sample-src). Phones may never
+      // play the video (e.g. iPhone Low Power Mode): the reveal still prints its picture.
+      this.#printPosterWhileWaiting(video);
       return;
     }
 
@@ -348,6 +352,27 @@ class HalftoneImage extends HTMLElement {
       return;
     }
     this.#loadCopy();
+  }
+
+  /**
+   * Prints a video's preview image (data-sample-src) until the video has a frame to read.
+   *
+   * @param {HTMLVideoElement} video
+   */
+  #printPosterWhileWaiting(video) {
+    const src = this.dataset.sampleSrc;
+    if (!src) return;
+    const poster = new Image();
+    poster.crossOrigin = 'anonymous';
+    poster.decoding = 'async';
+    poster.addEventListener('load', () => {
+      // The video got there first: its frames win.
+      if (video.readyState >= 2 && this.#pixels) return;
+      this.#readFrom(poster, poster.naturalWidth, poster.naturalHeight);
+      if (this.#reveal.linked) this.#updateLevel(true);
+      this.#start();
+    });
+    poster.src = src;
   }
 
   /** Fallback: a separate CORS-enabled copy of the image (data-sample-src). */

@@ -111,7 +111,11 @@
   {%- endcapture -%}
 
   {%- if use_halftone -%}
-    <halftone-image class="halftone">
+    {%- comment -%}
+      data-sample-src: the preview image, printed by the halftone until the video's frames
+      are available (or for good, if the phone won't play it, e.g. Low Power Mode).
+    {%- endcomment -%}
+    <halftone-image class="halftone" {% if poster != blank %}data-sample-src="{{ poster }}"{% endif %}>
       {{- video_markup -}}
     </halftone-image>
   {%- else -%}
