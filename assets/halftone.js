@@ -157,7 +157,15 @@ class HalftoneImage extends HTMLElement {
     this.#resize = new ResizeObserver(() => this.#measure());
     this.#resize.observe(this);
 
-    if (!canHover.matches) this.#setUpReveal();
+    // Touch screens get the scroll reveal, except the home gallery's FIRST image: it shows
+    // the plain photo straight away (decided Dec 9, 2026). Mouse/pen hover still works on it.
+    if (!canHover.matches && !this.#isFirstGalleryImage) this.#setUpReveal();
+  }
+
+  /** The first image (or video) of the home gallery (sections/work-collage). */
+  get #isFirstGalleryImage() {
+    const item = this.closest('.gallery-item');
+    return Boolean(item && item.parentElement?.closest('.off-gallery__list') && !item.previousElementSibling);
   }
 
   /**
