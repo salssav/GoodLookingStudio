@@ -29,7 +29,9 @@
  * crossorigin="anonymous"; Shopify's image server allows it), so there's no
  * second download, and animated GIFs are re-read so the dots follow their
  * frames (browsers only give canvas a GIF's first frame, so GIFs are decoded
- * with ImageDecoder and their frames played in the square). Fallback: a
+ * with ImageDecoder, or by GifFrames at the bottom of this file where the
+ * browser has no ImageDecoder, e.g. Safari on iPhone, and their frames played
+ * in the square). Fallback: a
  * separate CORS copy (data-sample-src). If neither can be
  * read, the plain image simply stays.
  *
@@ -45,7 +47,7 @@ const LOOK = {
   cell: 4.5, // px between dot centres (tight, like a real printed photo)
   angle: 45, // screen angle in degrees
   // The hover window around the pointer (mouse/pen), in px. Same values = a square.
-  windowWidth: 160, // px wide
+  windowWidth: 170, // px wide
   windowHeight: 180, // px tall
   paper: '#ffffff', // paper = the image's white
   paperThreshold: 232, // pixels lighter than this on every channel count as paper (no ink)
@@ -303,7 +305,7 @@ class HalftoneImage extends HTMLElement {
     // Animated GIF: browsers only hand canvas code a GIF's FIRST frame (often blank), so
     // decode its frames ourselves and play them in the square (ImageDecoder).
     const gifSrc = this.#img?.currentSrc || this.#img?.src || '';
-    if (/\.gif(\?|$)/i.test(gifSrc) && 'ImageDecoder' in window && !this.#gifFailed) {
+    if (/\.gif(\?|$)/i.test(gifSrc) && !this.#gifFailed) {
       this.#sample = this.#img;
       this.#gifPending = true;
       this.#setUpGif(gifSrc).catch(() => {
@@ -581,16 +583,21 @@ class HalftoneImage extends HTMLElement {
 
     const response = await fetch(src, { mode: 'cors' });
     if (!response.ok || !response.body) throw new Error('GIF download failed');
-    // @ts-ignore ImageDecoder (WebCodecs) is newer than the DOM types bundled here.
-    const decoder = new ImageDecoder({ data: response.body, type: response.headers.get('content-type') || 'image/gif' });
+    // The browser's own decoder (Chrome, Edge, Firefox), else our small one (GifFrames,
+    // bottom of this file) for browsers without it, e.g. Safari on iPhone.
+    const decoder =
+      'ImageDecoder' in window
+        ? // @ts-ignore ImageDecoder (WebCodecs) is newer than the DOM types bundled here.
+          new ImageDecoder({ data: response.body, type: response.headers.get('content-type') || 'image/gif' })
+        : new GifFrames(new Uint8Array(await response.arrayBuffer()));
     await decoder.tracks.ready;
     const track = decoder.tracks.selectedTrack;
 
     // Start as soon as the first frame is in; the frame count grows as the rest arrives.
     const first = await decoder.decode({ frameIndex: 0 });
     // GIF frame duration is in microseconds; most GIFs use one speed for every frame.
-    const frameMs = Math.max(20, (first.image.duration || 100000) / 1000);
-    first.image.close();
+    const frameMs = Math.max(20, (first.image.duration || first.duration || 100000) / 1000);
+    first.image.close?.();
 
     const gif = { decoder, frameCount: Math.max(1, track?.frameCount || 1), frameMs, start: performance.now(), shown: -1, busy: false };
     this.#gif = gif;
@@ -610,14 +617,14 @@ class HalftoneImage extends HTMLElement {
   async #readGifFrame(force = false) {
     const gif = this.#gif;
     if (!gif || gif.busy) return;
-    gif.frameCount = Math.max(gif.frameCount, gif.decoder.tracks.selectedTrack?.frameCount || 1);
+    gif.frameCount = Math.max(gif.frameCount, gif.decoder.tracks?.selectedTrack?.frameCount || 1);
     const index = Math.floor((performance.now() - gif.start) / gif.frameMs) % gif.frameCount;
     if (index === gif.shown && !force) return;
     gif.busy = true;
     try {
       const { image } = await gif.decoder.decode({ frameIndex: index });
-      this.#readFrom(image, image.displayWidth, image.displayHeight);
-      image.close();
+      this.#readFrom(image, image.displayWidth ?? image.width, image.displayHeight ?? image.height);
+      image.close?.();
       gif.shown = index;
       if (this.#reveal.linked && this.#reveal.level < 1) this.#draw();
     } catch {
@@ -966,6 +973,301 @@ function valueNoise(x, y) {
 function hash(a, b) {
   const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return n - Math.floor(n);
+}
+
+// ---------------------------------------------------------------------------
+// GIF frames for browsers without ImageDecoder (e.g. Safari on iPhone)
+// ---------------------------------------------------------------------------
+
+/**
+ * A small animated-GIF reader with the parts of the ImageDecoder API the halftone uses:
+ * `decode({ frameIndex })` resolves to `{ image, duration }` (image = a canvas with that
+ * frame, duration in microseconds), plus `tracks.selectedTrack.frameCount` and
+ * `completed`. Frames are built one at a time on a single canvas (GIF frames are layers
+ * painted over the previous ones), so memory stays at one frame however long the GIF is.
+ */
+class GifFrames {
+  /** @param {Uint8Array} bytes - the whole GIF file */
+  constructor(bytes) {
+    this.bytes = bytes;
+    /** @type {Array<{ x: number, y: number, w: number, h: number, palette: Uint8Array | null, interlaced: boolean, minCode: number, dataStart: number, disposal: number, transparent: number, delay: number }>} */
+    this.frames = [];
+    this.width = 0;
+    this.height = 0;
+    this.#parse();
+    if (!this.frames.length || !this.width || !this.height) throw new Error('Not a readable GIF');
+
+    this.canvas = document.createElement('canvas');
+    this.canvas.width = this.width;
+    this.canvas.height = this.height;
+    this.ctx = this.canvas.getContext('2d');
+    this.pixels = new ImageData(this.width, this.height);
+    this.tracks = { selectedTrack: { frameCount: this.frames.length } };
+    this.completed = Promise.resolve();
+  }
+
+  /** Index of the next frame to paint (frames are painted in order). */
+  #next = 0;
+
+  /** How to clean up after the last painted frame, before the next one. */
+  #dispose = { type: 0, x: 0, y: 0, w: 0, h: 0 };
+
+  /** @type {Uint8ClampedArray | null} copy to restore for disposal type 3 */
+  #saved = null;
+
+  /**
+   * @param {{ frameIndex: number }} options
+   * @returns {Promise<{ image: HTMLCanvasElement, duration: number }>}
+   */
+  async decode({ frameIndex }) {
+    const index = Math.min(Math.max(0, frameIndex), this.frames.length - 1);
+    // Going back (the GIF looped): start again from the first frame.
+    if (index < this.#next - 1 || this.#next === 0) this.#reset();
+    while (this.#next <= index) this.#paint(this.#next++);
+    this.ctx?.putImageData(this.pixels, 0, 0);
+    const frame = this.frames[index];
+    return { image: this.canvas, duration: (frame?.delay || 10) * 10000 };
+  }
+
+  #reset() {
+    this.pixels.data.fill(0);
+    this.#next = 0;
+    this.#dispose = { type: 0, x: 0, y: 0, w: 0, h: 0 };
+    this.#saved = null;
+  }
+
+  /** Reads the file's layout: screen size, colour tables and where each frame's data is. */
+  #parse() {
+    const b = this.bytes;
+    if (b[0] !== 0x47 || b[1] !== 0x49 || b[2] !== 0x46) return; // "GIF"
+    this.width = b[6] | (b[7] << 8);
+    this.height = b[8] | (b[9] << 8);
+    const flags = b[10];
+    let p = 13;
+    /** @type {Uint8Array | null} */
+    let globalPalette = null;
+    if (flags & 0x80) {
+      const size = 3 * (1 << ((flags & 7) + 1));
+      globalPalette = b.subarray(p, p + size);
+      p += size;
+    }
+
+    let control = { disposal: 0, transparent: -1, delay: 0 };
+    while (p < b.length) {
+      const id = b[p++];
+      if (id === 0x3b) break; // end of file
+      if (id === 0x21) {
+        // Extension; the only one that matters is the graphic control (timing, transparency).
+        const label = b[p++];
+        if (label === 0xf9 && b[p] === 4) {
+          const packed = b[p + 1];
+          control = {
+            disposal: (packed >> 2) & 7,
+            transparent: packed & 1 ? b[p + 4] : -1,
+            delay: b[p + 2] | (b[p + 3] << 8),
+          };
+        }
+        p = skipSubBlocks(b, p);
+        continue;
+      }
+      if (id === 0x2c) {
+        // A frame: position, size, its own colour table (optional), then compressed pixels.
+        const x = b[p] | (b[p + 1] << 8);
+        const y = b[p + 2] | (b[p + 3] << 8);
+        const w = b[p + 4] | (b[p + 5] << 8);
+        const h = b[p + 6] | (b[p + 7] << 8);
+        const packed = b[p + 8];
+        p += 9;
+        let palette = globalPalette;
+        if (packed & 0x80) {
+          const size = 3 * (1 << ((packed & 7) + 1));
+          palette = b.subarray(p, p + size);
+          p += size;
+        }
+        const minCode = b[p++];
+        const dataStart = p;
+        p = skipSubBlocks(b, p);
+        this.frames.push({ x, y, w, h, palette, interlaced: Boolean(packed & 0x40), minCode, dataStart, ...control });
+        control = { disposal: 0, transparent: -1, delay: 0 };
+        continue;
+      }
+      break; // unknown block: stop here and play what we have
+    }
+  }
+
+  /** Paints frame `i` over the current picture, after cleaning up the previous frame. */
+  #paint(i) {
+    const frame = this.frames[i];
+    if (!frame) return;
+    const data = this.pixels.data;
+    const screenW = this.width;
+
+    // Clean up after the previous frame, as it asked.
+    const dispose = this.#dispose;
+    if (dispose.type === 2) {
+      for (let row = dispose.y; row < Math.min(dispose.y + dispose.h, this.height); row++) {
+        data.fill(0, (row * screenW + dispose.x) * 4, (row * screenW + Math.min(dispose.x + dispose.w, screenW)) * 4);
+      }
+    } else if (dispose.type === 3 && this.#saved) {
+      data.set(this.#saved);
+    }
+    this.#saved = frame.disposal === 3 ? data.slice() : null;
+
+    const palette = frame.palette;
+    if (palette) {
+      const indices = lzwDecode(gatherSubBlocks(this.bytes, frame.dataStart), frame.minCode, frame.w * frame.h);
+      const rows = frame.interlaced ? interlacedRows(frame.h) : null;
+      for (let r = 0; r < frame.h; r++) {
+        const y = frame.y + (rows ? rows[r] : r);
+        if (y >= this.height) continue;
+        for (let c = 0; c < frame.w; c++) {
+          const x = frame.x + c;
+          if (x >= screenW) continue;
+          const index = indices[r * frame.w + c];
+          if (index === frame.transparent) continue;
+          const colour = index * 3;
+          if (colour + 2 >= palette.length) continue;
+          const o = (y * screenW + x) * 4;
+          data[o] = palette[colour];
+          data[o + 1] = palette[colour + 1];
+          data[o + 2] = palette[colour + 2];
+          data[o + 3] = 255;
+        }
+      }
+    }
+    this.#dispose = { type: frame.disposal, x: frame.x, y: frame.y, w: frame.w, h: frame.h };
+  }
+}
+
+/**
+ * Skips a chain of GIF data sub-blocks (each: length byte + data, ending with 0).
+ *
+ * @param {Uint8Array} b
+ * @param {number} p
+ */
+function skipSubBlocks(b, p) {
+  while (p < b.length) {
+    const length = b[p++];
+    if (!length) break;
+    p += length;
+  }
+  return p;
+}
+
+/**
+ * Joins a chain of sub-blocks into one byte array (a frame's compressed pixels).
+ *
+ * @param {Uint8Array} b
+ * @param {number} p
+ */
+function gatherSubBlocks(b, p) {
+  let total = 0;
+  for (let q = p; q < b.length && b[q]; q += b[q] + 1) total += b[q];
+  const out = new Uint8Array(total);
+  let o = 0;
+  while (p < b.length && b[p]) {
+    const length = b[p];
+    out.set(b.subarray(p + 1, p + 1 + length), o);
+    o += length;
+    p += length + 1;
+  }
+  return out;
+}
+
+/**
+ * Interlaced GIFs store rows in four passes (every 8th from 0, every 8th from 4, every 4th
+ * from 2, every 2nd from 1); this maps stored row → real row.
+ *
+ * @param {number} height
+ */
+function interlacedRows(height) {
+  const rows = new Uint32Array(height);
+  let i = 0;
+  for (const [start, step] of [[0, 8], [4, 8], [2, 4], [1, 2]]) {
+    for (let r = start; r < height; r += step) rows[i++] = r;
+  }
+  return rows;
+}
+
+/**
+ * GIF's LZW decompression: turns a frame's compressed bytes into one colour index per pixel.
+ *
+ * @param {Uint8Array} data
+ * @param {number} minCode - the frame's minimum code size
+ * @param {number} pixelCount
+ */
+function lzwDecode(data, minCode, pixelCount) {
+  const out = new Uint8Array(pixelCount);
+  const clear = 1 << minCode;
+  const end = clear + 1;
+  const prefix = new Uint16Array(4096);
+  const suffix = new Uint8Array(4096);
+  const stack = new Uint8Array(4097);
+  for (let code = 0; code < clear; code++) suffix[code] = code;
+
+  let codeSize = minCode + 1;
+  let codeMask = (1 << codeSize) - 1;
+  let available = clear + 2;
+  let old = -1;
+  let first = 0;
+  let datum = 0;
+  let bits = 0;
+  let input = 0;
+  let top = 0;
+  let o = 0;
+
+  while (o < pixelCount) {
+    if (top === 0) {
+      while (bits < codeSize) {
+        if (input >= data.length) return out; // ran out of data: keep what we have
+        datum |= data[input++] << bits;
+        bits += 8;
+      }
+      let code = datum & codeMask;
+      datum >>= codeSize;
+      bits -= codeSize;
+
+      if (code === clear) {
+        codeSize = minCode + 1;
+        codeMask = (1 << codeSize) - 1;
+        available = clear + 2;
+        old = -1;
+        continue;
+      }
+      if (code === end) break;
+      if (old === -1) {
+        stack[top++] = suffix[code];
+        old = code;
+        first = code;
+        continue;
+      }
+
+      const current = code;
+      if (code >= available) {
+        stack[top++] = first;
+        code = old;
+      }
+      while (code > clear) {
+        stack[top++] = suffix[code];
+        code = prefix[code];
+      }
+      first = suffix[code];
+      stack[top++] = first;
+
+      if (available < 4096) {
+        prefix[available] = old;
+        suffix[available] = first;
+        available++;
+        if ((available & codeMask) === 0 && available < 4096) {
+          codeSize++;
+          codeMask += available;
+        }
+      }
+      old = current;
+    }
+    out[o++] = stack[--top];
+  }
+  return out;
 }
 
 if (!customElements.get('halftone-image')) {
