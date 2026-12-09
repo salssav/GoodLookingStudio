@@ -3,7 +3,7 @@
  *
  * Wraps a normal <img> (which always stays in the HTML for SEO, accessibility
  * and as the no-JS fallback) and adds a <canvas> on top. Around the pointer, a
- * square "screen" shows the same picture, same size and place, printed out of
+ * rectangular "screen" (LOOK.windowWidth × windowHeight) shows the same picture, same size and place, printed out of
  * halftone dots the way it could be screen-printed:
  *
  * - Max 4 inks per image: its 4 main colours are separated out (k-means), like
@@ -44,7 +44,9 @@ const LOOK = {
   inks: 4, // max ink colours per image, like a 4-colour screen-print job
   cell: 4.5, // px between dot centres (tight, like a real printed photo)
   angle: 45, // screen angle in degrees
-  size: 150, // px, side of the square screen around the pointer (small = more precise)
+  // The hover window around the pointer (mouse/pen), in px. Same values = a square.
+  windowWidth: 200, // px wide
+  windowHeight: 130, // px tall
   paper: '#ffffff', // paper = the image's white
   paperThreshold: 232, // pixels lighter than this on every channel count as paper (no ink)
   dotGain: 1.3, // >1 lets dark dots touch and merge, like ink spreading on paper
@@ -689,20 +691,23 @@ class HalftoneImage extends HTMLElement {
 
     if (this.#lens.open <= 0) return;
 
-    // Hover: a crisp square of paper around the pointer, dots clipped to it.
+    // Hover: a crisp rectangle of paper around the pointer (LOOK.windowWidth × windowHeight),
+    // dots clipped to it. It grows in slightly as it opens.
     const { x: cx, y: cy, open } = this.#lens;
-    const half = (LOOK.size / 2) * (0.7 + 0.3 * open);
-    const left = cx - half;
-    const top = cy - half;
+    const grow = 0.7 + 0.3 * open;
+    const halfW = (LOOK.windowWidth / 2) * grow;
+    const halfH = (LOOK.windowHeight / 2) * grow;
+    const left = cx - halfW;
+    const top = cy - halfH;
 
     ctx.globalAlpha = Math.min(1, open * 1.6);
     ctx.save();
     ctx.beginPath();
-    ctx.rect(left, top, half * 2, half * 2);
+    ctx.rect(left, top, halfW * 2, halfH * 2);
     ctx.clip();
     ctx.fillStyle = LOOK.paper;
-    ctx.fillRect(left, top, half * 2, half * 2);
-    this.#printDots(left, top, half * 2, half * 2, LOOK.cell);
+    ctx.fillRect(left, top, halfW * 2, halfH * 2);
+    this.#printDots(left, top, halfW * 2, halfH * 2, LOOK.cell);
     ctx.restore();
     ctx.globalAlpha = 1;
   }
