@@ -46,7 +46,7 @@ const LOOK = {
   angle: 45, // screen angle in degrees
   // The hover window around the pointer (mouse/pen), in px. Same values = a square.
   windowWidth: 180, // px wide
-  windowHeight: 200, // px tall
+  windowHeight: 190, // px tall
   paper: '#ffffff', // paper = the image's white
   paperThreshold: 232, // pixels lighter than this on every channel count as paper (no ink)
   dotGain: 1.3, // >1 lets dark dots touch and merge, like ink spreading on paper
