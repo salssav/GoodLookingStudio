@@ -55,6 +55,9 @@ const LOOK = {
   revealCoarseUntil: [0.25, 0.5], // phone reveal: every 3rd dot until 25% of the way, every 2nd until 50%
   revealSteps: 14, // the scroll reveal redraws in this many steps (cheaper, slightly print-like)
   revealExtraLast: 2, // extra in-between layers inside the very last step, so the print doesn't jump to the photo
+  revealDoneAt: 0.6, // phone reveal: the photo is fully clear once the image's centre is 60% down the screen (before the middle)
+  revealDoneAtEnd: 0.7, // ...or 70% down for media the page can't scroll that far (the last ones): they clear sooner
+
 };
 
 /** Touch screens (no hover) get the scroll reveal instead of the hover square. */
@@ -196,15 +199,36 @@ class HalftoneImage extends HTMLElement {
 
   /**
    * 0 while the image's centre is at the bottom edge of the screen, 1 once it reaches the
-   * middle (and above). Stepped, and only redrawn when the step changes.
+   * "done" line (LOOK.revealDoneAt, a bit below the middle, so an image sitting in the
+   * middle of the screen is always clear). Media near the end of the page, whose centre
+   * can't scroll up that far, use a lower line (LOOK.revealDoneAtEnd) and always clear
+   * just before the page bottoms out. Stepped, and only redrawn when the step changes.
    *
    * @param {boolean} [force] - redraw even if the step didn't change (e.g. pixels just arrived)
    */
   #updateLevel(force = false) {
     const rect = this.getBoundingClientRect();
-    const viewport = window.innerHeight || 1;
+    // The visible height right now (phones: changes as the address bar shows/hides).
+    const viewport = window.visualViewport?.height || window.innerHeight || 1;
     const centre = rect.top + rect.height / 2;
-    const raw = Math.min(1, Math.max(0, (viewport - centre) / (viewport / 2)));
+
+    // Where the centre must get to (px from the top of the screen) for the photo to be clear.
+    let doneY = viewport * LOOK.revealDoneAt;
+    // How high the centre can still go: the page may end first (the last images).
+    const root = document.documentElement;
+    const scrollLeft = Math.max(0, root.scrollHeight - window.innerHeight - window.scrollY);
+    const highestCentre = centre - scrollLeft;
+    if (highestCentre > doneY - viewport * 0.02) {
+      // Can't reach the normal line: clear at the lower one, and always a little before the
+      // page bottoms out.
+      doneY = Math.max(viewport * LOOK.revealDoneAtEnd, highestCentre + viewport * 0.05);
+      // Never below the screen (that would keep the print on for good).
+      doneY = Math.min(doneY, viewport * 0.9);
+    }
+    const travel = Math.max(1, viewport - doneY);
+    // Media whose centre can never come up past the cap: just show the plain photo.
+    const unreachable = highestCentre >= viewport * 0.9;
+    const raw = unreachable ? 1 : Math.min(1, Math.max(0, (viewport - centre) / travel));
     const steps = LOOK.revealSteps;
     let level = Math.round(raw * steps) / steps;
     // The last step (faint print → photo) is split into finer layers, so the print
