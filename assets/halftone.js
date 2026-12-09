@@ -67,6 +67,12 @@ const LOOK = {
 /** Touch screens (no hover) get the scroll reveal instead of the hover square. */
 const canHover = matchMedia('(hover: hover) and (pointer: fine)');
 
+/**
+ * The phone layout (same breakpoint as the theme's CSS). Phone-sized screens get the
+ * scroll reveal even with a mouse, e.g. the theme editor's phone preview on a computer.
+ */
+const phoneLayout = matchMedia('(max-width: 749px)');
+
 // Every imperfection below is derived from the dot's position on the image, never from
 // time, so the print is still: moving the pointer only reveals more of the same print.
 
@@ -157,9 +163,11 @@ class HalftoneImage extends HTMLElement {
     this.#resize = new ResizeObserver(() => this.#measure());
     this.#resize.observe(this);
 
-    // Touch screens get the scroll reveal, except the home gallery's FIRST image: it shows
-    // the plain photo straight away (decided Dec 9, 2026). Mouse/pen hover still works on it.
-    if (!canHover.matches && !this.#isFirstGalleryImage) this.#setUpReveal();
+    // The MOBILE version (scroll reveal) for touch screens AND phone-sized screens, except
+    // the home gallery's FIRST image: it shows the plain photo straight away (decided
+    // Dec 9, 2026). With a mouse, the hover window works too once an image is revealed.
+    const mobile = !canHover.matches || phoneLayout.matches;
+    if (mobile && !this.#isFirstGalleryImage) this.#setUpReveal();
   }
 
   /** The first image (or video) of the home gallery (sections/work-collage). */
