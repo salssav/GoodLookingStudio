@@ -1,11 +1,13 @@
 {%- doc -%}
-  The site's typeface, self-hosted from assets/. Both are free (SIL Open Font
-  License 1.1):
-  - Inter (variable: one file for every weight, 100 to 900), rsms.me/inter
-  - Ronzino by Collletttivo (Regular 400, Medium 500, Bold 700 + obliques)
+  The site's typeface. Options:
+  - 'helvetica': the device's own Helvetica (Helvetica Neue / Helvetica on
+    Mac and iPhone; Arial, its close look-alike, on Windows and Android).
+    Nothing to download. Helvetica itself has no free web licence.
+  - 'inter': self-hosted variable font (every weight 100 to 900), SIL OFL 1.1
+  - 'ronzino': self-hosted, by Collletttivo (400, 500, 700 + obliques), SIL OFL 1.1
 
-  TO SWITCH FONTS: change `site_font` below ('inter' or 'ronzino'). Only that
-  font is preloaded and used; the other one is never downloaded.
+  TO SWITCH FONTS: change `site_font` below. Only the chosen font is preloaded
+  and used; the others are never downloaded.
 
   Rendered in both layouts right after theme-styles-variables, so these values
   replace the fonts picked in Theme settings. Every font on the site
@@ -17,15 +19,16 @@
 {%- enddoc -%}
 
 {%- liquid
-  # 'inter' or 'ronzino'.
-  assign site_font = 'inter'
+  # 'helvetica', 'inter' or 'ronzino'.
+  assign site_font = 'helvetica'
 -%}
 
-{%- if site_font == 'ronzino' -%}
-  {{ 'ronzino-regular.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
-{%- else -%}
-  {{ 'inter-variable.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
-{%- endif -%}
+{%- case site_font -%}
+  {%- when 'ronzino' -%}
+    {{ 'ronzino-regular.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+  {%- when 'inter' -%}
+    {{ 'inter-variable.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{%- endcase -%}
 
 <style>
   /* Inter: one variable file covers every weight. */
@@ -94,11 +97,14 @@
   }
 
   :root {
-    {%- if site_font == 'ronzino' %}
+    {%- case site_font %}
+      {%- when 'ronzino' %}
       --font-studio--family: 'Ronzino', Arial, Helvetica, sans-serif;
-    {%- else %}
+      {%- when 'inter' %}
       --font-studio--family: 'Inter Studio', Arial, Helvetica, sans-serif;
-    {%- endif %}
+      {%- else %}
+      --font-studio--family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    {%- endcase %}
     --font-body--family: var(--font-studio--family);
     --font-subheading--family: var(--font-studio--family);
     --font-heading--family: var(--font-studio--family);
