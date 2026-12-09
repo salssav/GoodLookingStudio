@@ -1248,6 +1248,10 @@
     "cta": {
       "name": "Appel à l'action"
     },
+    "studio_text": {
+      "name": "Texte",
+      "text_info": "Sélectionne des mots et clique sur B pour les mettre en gras. Entrée pour un nouveau paragraphe."
+    },
     "studio_header": {
       "name": "En-tête",
       "logo": "Logo",

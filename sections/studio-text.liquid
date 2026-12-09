@@ -1,0 +1,110 @@
+{% comment %}
+  Section contract.
+  A text section: one big, bold heading and normal-size text under it, e.g.
+  the studio introduction on the home page. Content only in the editor; the
+  type (big bold heading, readable text, line length) lives here.
+  When it opens the home page it also carries the page's visually hidden h1
+  (the shop name), so the page keeps exactly one h1.
+  @example
+  <!-- Home page, above the gallery (can be added to any page) -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+
+  assign heading_id = 'StudioTextHeading-' | append: section.id
+-%}
+
+<section
+  class="section section--full-width studio-section studio-text"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="{{ heading_id }}"
+  {% endif %}
+>
+  {%- if section.index == 1 and template.name == 'index' -%}
+    <h1 class="visually-hidden">{{ shop.name | escape }}</h1>
+  {%- endif -%}
+
+  <div class="studio-text__inner">
+    {%- if section.settings.heading != blank -%}
+      <h2 id="{{ heading_id }}" class="studio-text__heading">{{ section.settings.heading | escape }}</h2>
+    {%- endif -%}
+    {%- if section.settings.text != blank -%}
+      <div class="studio-text__body">{{ section.settings.text }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  /* Lined up with the header and the gallery: the same page margin on the left. */
+  .studio-text__inner {
+    padding-inline: var(--page-margin, 1rem);
+  }
+
+  /* Big and bold: type as a graphic element. */
+  .studio-text__heading {
+    margin: 0 0 clamp(1.25rem, 3vw, 2.25rem);
+    font-family: var(--font-h1--family);
+    font-weight: 700;
+    font-size: clamp(3rem, 10vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  /* Normal reading size, kept to a comfortable line length. */
+  .studio-text__body {
+    max-inline-size: 40rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .studio-text__body > * {
+    margin: 0;
+  }
+
+  .studio-text__body > * + * {
+    margin-block-start: 1em;
+  }
+
+  .studio-text__body strong {
+    font-weight: 700;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.studio_text.name",
+  "tag": "div",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:gls.common.text",
+      "info": "t:gls.studio_text.text_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.studio_text.name",
+      "category": "t:gls.common.category",
+      "settings": {
+        "heading": "Heading",
+        "text": "<p>Write a few lines here.</p>"
+      }
+    }
+  ]
+}
+{% endschema %}

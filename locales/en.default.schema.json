@@ -1346,6 +1346,10 @@
     "cta": {
       "name": "Call to action"
     },
+    "studio_text": {
+      "name": "Text",
+      "text_info": "Select words and click B to make them bold. Press Enter for a new paragraph."
+    },
     "studio_header": {
       "name": "Header",
       "logo": "Logo",

@@ -9,6 +9,13 @@
  */
 {
   "sections": {
+    "studio_intro": {
+      "type": "studio-text",
+      "settings": {
+        "heading": "THE STUDIO",
+        "text": "<p><strong>GOOD LOOKING STUDIO</strong> is an independent creative and textile printing studio based in Lisbon, Portugal. The studio brings together graphic design, merch development and textile production, working across visual creation and hands-on printing techniques.</p><p>From developing an original graphic to producing the final garment, the studio supports projects from concept to production, with a focus on small runs and micro-production.</p>"
+      }
+    },
     "collage": {
       "type": "work-collage",
       "blocks": {
@@ -78,6 +85,7 @@
     }
   },
   "order": [
+    "studio_intro",
     "collage"
   ]
 }
