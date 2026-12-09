@@ -585,6 +585,8 @@ class HalftoneImage extends HTMLElement {
     if (!response.ok || !response.body) throw new Error('GIF download failed');
     // The browser's own decoder (Chrome, Edge, Firefox), else our small one (GifFrames,
     // bottom of this file) for browsers without it, e.g. Safari on iPhone.
+    // (Typed as `any`: GifFrames mirrors only the parts of ImageDecoder used here.)
+    /** @type {any} */
     const decoder =
       'ImageDecoder' in window
         ? // @ts-ignore ImageDecoder (WebCodecs) is newer than the DOM types bundled here.

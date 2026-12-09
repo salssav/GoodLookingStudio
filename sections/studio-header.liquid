@@ -198,16 +198,38 @@
     list-style: none;
   }
 
+  /*
+    HOVER: the link's box lights up in digital red, the text stays black.
+    --nav-hover-color is the red. (In the see-through header the menu is flipped twice,
+    by its invert filter and by the "difference" blend, and the two cancel out, so on the
+    white page this shows as this exact red with black text. Over a photo the header
+    blends, so the box takes on the photo's colours there, like the rest of the menu.)
+    --nav-hover-pad is the room around the text; the negative margin keeps the menu
+    from moving when the box appears.
+  */
+  .studio-nav {
+    --nav-hover-color: #ff0000;
+    --nav-hover-pad-y: 0.2em;
+    --nav-hover-pad-x: 0.4em;
+  }
+
   .studio-nav__link {
     color: inherit;
     font: inherit;
     text-decoration: none;
     text-underline-offset: 0.2em;
+    padding: var(--nav-hover-pad-y) var(--nav-hover-pad-x);
+    margin: calc(var(--nav-hover-pad-y) * -1) calc(var(--nav-hover-pad-x) * -1);
   }
 
   .studio-nav__link:hover {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
+    background-color: var(--nav-hover-color);
+    color: #000;
+  }
+
+  /* The phone panel isn't flipped, so its text is set to black directly too. */
+  .studio-nav__panel .studio-nav__link:hover {
+    color: #000;
   }
 
   /* Current section (and its sub-pages): underlined. */
