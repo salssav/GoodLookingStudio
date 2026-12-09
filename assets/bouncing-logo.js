@@ -22,7 +22,7 @@ const SPEED_DESKTOP = 150;
 const SPEED_PHONE = 95;
 
 /** Side of a square with the area every logo version gets, in px. */
-const LOGO_AREA_SIDE_DESKTOP = 500;
+const LOGO_AREA_SIDE_DESKTOP = 450;
 const LOGO_AREA_SIDE_PHONE = 111;
 
 /** How close (px) to a corner counts as "hitting the corner". */
