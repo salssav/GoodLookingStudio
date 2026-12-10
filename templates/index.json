@@ -37,6 +37,15 @@
           },
           "blocks": {}
         },
+        "collage_image_P4tRgC": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "video": "shopify://files/videos/IMG_0454.MOV",
+            "link": ""
+          },
+          "blocks": {}
+        },
         "collage_image_k36TcK": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
@@ -76,6 +85,7 @@
       "block_order": [
         "collage_image_TKPj4M",
         "collage_image_aeFtP7",
+        "collage_image_P4tRgC",
         "collage_image_k36TcK",
         "image_1",
         "collage_image_7VxXgD",
