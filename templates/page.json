@@ -18,10 +18,35 @@
             "text_color": ""
           },
           "blocks": {}
+        },
+        "image_wGTVrC": {
+          "type": "image",
+          "name": "t:names.image",
+          "settings": {
+            "image": "shopify://shop_images/IMG_0091.heic",
+            "link": "",
+            "image_ratio": "adapt",
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_color": "",
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
         }
       },
       "block_order": [
-        "page-content"
+        "page-content",
+        "image_wGTVrC"
       ],
       "settings": {
         "content_direction": "column",
@@ -36,12 +61,30 @@
       "name": "t:gls.studio_text.name",
       "settings": {
         "heading": "",
-        "text": "<p><strong>Screen Printing</strong></p><p><strong><br/></strong>Printed by hand, one colour at a time. From bold graphics and solid inks to halftones, bitmap patterns and textured effects, screen printing offers different ways to translate artwork onto fabric. Currently available for designs using a maximum of two colours.</p><p><strong><br/>Embroidery</strong></p><p>Stitched directly into the fabric, adding texture and dimension to garments. From lettering and simple logos to custom graphic details, embroidery brings a different character to each piece. Ideal for apparel, caps and accessories.</p><p><strong><br/>DTF</strong></p><p>Printed digitally and transferred onto fabric using heat and pressure. DTF allows for full-colour graphics, fine details, gradients and complex artwork. A versatile solution for bringing detailed visuals onto garments, with formats up to 40 × 50 cm.</p>"
+        "text": "<p><strong>Screen Printing</strong></p><p><strong><br/></strong>Printed by hand, one colour at a time. From bold graphics and solid inks to halftones, bitmap patterns and textured effects, screen printing offers different ways to translate artwork onto fabric. Currently available for designs using a maximum of two colours.</p>"
+      }
+    },
+    "studio_text_bBE3RF": {
+      "type": "studio-text",
+      "name": "t:gls.studio_text.name",
+      "settings": {
+        "heading": "",
+        "text": "<p></p><p><strong><br/>Embroidery</strong></p><p>Stitched directly into the fabric, adding texture and dimension to garments. From lettering and simple logos to custom graphic details, embroidery brings a different character to each piece. Ideal for apparel, caps and accessories.</p>"
+      }
+    },
+    "studio_text_w3QqgC": {
+      "type": "studio-text",
+      "name": "t:gls.studio_text.name",
+      "settings": {
+        "heading": "",
+        "text": "<p></p><p><strong><br/>DTF</strong></p><p>Printed digitally and transferred onto fabric using heat and pressure. DTF allows for full-colour graphics, fine details, gradients and complex artwork. A versatile solution for bringing detailed visuals onto garments, with formats up to 40 × 50 cm.</p>"
       }
     }
   },
   "order": [
     "main",
-    "studio_text_mUACkp"
+    "studio_text_mUACkp",
+    "studio_text_bBE3RF",
+    "studio_text_w3QqgC"
   ]
 }
