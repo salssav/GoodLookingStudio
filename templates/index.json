@@ -12,8 +12,8 @@
     "studio_intro": {
       "type": "studio-text",
       "settings": {
-        "heading": "",
-        "text": "<h2>Independent Creative & Textile Printing Studio. Graphic Design, Merch Development, Screen Printing, DTF & Embroidery. Enquiries: hello@goodlooking-studio.com<br/>Based in Lisbon, Portugal</h2>"
+        "heading": "Independent Creative & Textile Printing Studio. ",
+        "text": "<h4>Graphic Design, Merch Development, Screen Printing, DTF & Embroidery.&nbsp;<br/>Enquiries: hello@goodlooking-studio.com<br/>Based in Lisbon, Portugal</h4>"
       }
     },
     "collage": {
