@@ -46,11 +46,20 @@
           },
           "blocks": {}
         },
-        "collage_image_dcJJKr": {
+        "collage_image_7VxXgD": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
-            "video": "shopify://files/videos/Mon film 2_46a1ed18-4333-4019-9191-8190ad3a6dcc.mov",
+            "video": "shopify://files/videos/Mon film.mov",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_CJWmL3": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/IMG_1293_4c14eb87-12d9-4e6e-8c76-c66bea130bde.png",
             "link": ""
           },
           "blocks": {}
@@ -64,11 +73,11 @@
           },
           "blocks": {}
         },
-        "collage_image_CJWmL3": {
+        "collage_image_dcJJKr": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
-            "image": "shopify://shop_images/IMG_1293_4c14eb87-12d9-4e6e-8c76-c66bea130bde.png",
+            "video": "shopify://files/videos/Mon film 2_46a1ed18-4333-4019-9191-8190ad3a6dcc.mov",
             "link": ""
           },
           "blocks": {}
@@ -87,6 +96,15 @@
           "name": "t:gls.collage_image.name",
           "settings": {
             "image": "shopify://shop_images/IMG_0054_2.jpg",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_z8kDkT": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "video": "shopify://files/videos/6782b514aabe4c96a31d455292fed379.mov",
             "link": ""
           },
           "blocks": {}
@@ -112,6 +130,7 @@
         "collage_image_k36TcK": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
+          "disabled": true,
           "settings": {
             "video": "shopify://files/videos/9e7de46a6649487ab36da7d073073786.mov",
             "link": ""
@@ -125,41 +144,23 @@
             "link": ""
           },
           "blocks": {}
-        },
-        "collage_image_7VxXgD": {
-          "type": "_collage-image",
-          "name": "t:gls.collage_image.name",
-          "settings": {
-            "video": "shopify://files/videos/Mon film.mov",
-            "link": ""
-          },
-          "blocks": {}
-        },
-        "collage_image_z8kDkT": {
-          "type": "_collage-image",
-          "name": "t:gls.collage_image.name",
-          "settings": {
-            "video": "shopify://files/videos/6782b514aabe4c96a31d455292fed379.mov",
-            "link": ""
-          },
-          "blocks": {}
         }
       },
       "block_order": [
         "collage_image_TKPj4M",
         "collage_image_xaqygE",
         "collage_image_P4tRgC",
-        "collage_image_dcJJKr",
-        "collage_image_ajwwEj",
+        "collage_image_7VxXgD",
         "collage_image_CJWmL3",
+        "collage_image_ajwwEj",
+        "collage_image_dcJJKr",
         "collage_image_ccJVcg",
         "collage_image_J48Kcb",
+        "collage_image_z8kDkT",
         "collage_image_n9REjL",
         "collage_image_Nz4z9W",
         "collage_image_k36TcK",
-        "image_1",
-        "collage_image_7VxXgD",
-        "collage_image_z8kDkT"
+        "image_1"
       ],
       "settings": {}
     }
