@@ -3,8 +3,8 @@
   Clicking a link to another page of the site: a squeegee pulls across the
   screen and leaves the frog print behind it (assets/squeegee-print.png). The
   next page then opens under the print and the squeegee pulls across again,
-  wiping the print off to show it. Stepped at 12 fps, with a little wobble, so
-  it feels hand-pulled. Logic in assets/squeegee-transition.js.
+  wiping the print off to show it. Left to right on computers, top to bottom on
+  phones; smooth (transforms only). Logic in assets/squeegee-transition.js.
 
   Rendered twice from layout/theme.liquid:
   - part: 'head' — a tiny inline script that, when we arrive from a squeegee
@@ -43,21 +43,30 @@
       aria-hidden="true"
       style="--squeegee-print: url('{{ 'squeegee-print.png' | asset_url }}');"
     >
-      <div class="squeegee__print"></div>
-      <img
-        class="squeegee__blade"
-        src="{{ 'squeegee-blade.svg' | asset_url }}"
-        alt=""
-        width="352"
-        height="1256"
-        decoding="async"
-      >
+      {%- comment -%}
+        The print sits inside a sliding window (__window moves one way, __print the other
+        way by the same amount, so the print stays still on screen while its visible part
+        grows or shrinks). Only transforms move, so it stays smooth while pages load.
+      {%- endcomment -%}
+      <div class="squeegee__window">
+        <div class="squeegee__print"></div>
+      </div>
+      <div class="squeegee__pull">
+        <img
+          class="squeegee__blade"
+          src="{{ 'squeegee-blade.svg' | asset_url }}"
+          alt=""
+          width="352"
+          height="1256"
+          decoding="async"
+        >
+      </div>
     </div>
   {%- endif -%}
 {%- endunless -%}
 
 {% stylesheet %}
-  /* The overlay: hidden and click-through until a pass runs. Above everything. */
+  /* The overlay: hidden and click-through until a pull runs. Above everything. */
   .squeegee {
     position: fixed;
     inset: 0;
@@ -74,15 +83,26 @@
   }
 
   /*
+    The window onto the print, parked off screen at rest. While a pull runs, the script
+    slides it (and the print the opposite way) so the print appears behind the squeegee,
+    or is wiped off by it.
+  */
+  .squeegee__window {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  /*
     The print. Its image only loads once the page has loaded (.is-armed, set by the
     script) so it never slows the page down; arriving pages already have it cached.
-    clip-path shows the part the squeegee has passed over.
   */
   .squeegee__print {
     position: absolute;
     inset: 0;
     background: #000 center / cover no-repeat;
-    clip-path: inset(0 100% 0 0);
+    transform: translate3d(100%, 0, 0);
   }
 
   .squeegee.is-armed .squeegee__print,
@@ -91,21 +111,41 @@
   }
 
   /* Arriving: fully covered until the wipe starts. */
+  html.squeegee-incoming .squeegee__window,
   html.squeegee-incoming .squeegee__print {
-    clip-path: none;
+    transform: none;
   }
 
-  /* The squeegee, a bit taller than the screen, parked off screen on the left. */
-  .squeegee__blade {
+  /* The squeegee: upright, a bit taller than the screen, parked off screen on the left. */
+  .squeegee__pull {
     position: absolute;
-    left: 0; /* stylelint-disable-line csstools/use-logical -- physical screen coordinates for the pull */
     inset-block-start: -3vh;
+    left: 0; /* stylelint-disable-line csstools/use-logical -- physical screen coordinates for the pull */
+    transform: translate3d(-110%, 0, 0);
+    will-change: transform;
+  }
+
+  .squeegee__blade {
     display: block;
     block-size: 106vh;
     inline-size: auto;
     max-inline-size: none;
-    transform: translate3d(-110%, 0, 0);
-    will-change: transform;
+  }
+
+  /*
+    Phones: the squeegee lies flat across the screen (turned a quarter, rubber edge down)
+    and pulls from top to bottom.
+  */
+  .squeegee--vertical .squeegee__pull {
+    inset-block-start: 0;
+    left: -3vw; /* stylelint-disable-line csstools/use-logical -- physical screen coordinates for the pull */
+    transform: translate3d(0, -110%, 0);
+  }
+
+  .squeegee--vertical .squeegee__blade {
+    block-size: 106vw;
+    transform-origin: 0 0;
+    transform: translateX(106vw) rotate(90deg);
   }
 
   @media (prefers-reduced-motion: reduce) {

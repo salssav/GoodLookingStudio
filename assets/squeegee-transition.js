@@ -6,29 +6,40 @@
  * screen, printing the frog behind it ("cover"), then goes to the new page.
  * Arriving: the new page opens covered by the print (see the head script in the
  * snippet) and the squeegee pulls across again, wiping it off ("reveal").
+ * Left to right on computers, top to bottom on phones.
  *
- * Stepped at FPS frames a second with a small random wobble, so it looks hand-pulled.
+ * SMOOTH: everything moves with transforms through the Web Animations API, which the
+ * browser runs on its compositor, so the pull stays fluid even while the new page is
+ * still loading (the stepped requestAnimationFrame version stuttered on arrival).
+ * The print edge stays exactly on the squeegee's rubber: the three moving layers share
+ * one timing, and their positions are linked by straight-line formulas.
+ *
  * Skipped for prefers-reduced-motion, modified clicks (new tab...), downloads, other
  * sites, same-page anchors, links other scripts already handle, and checkout.
  */
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 749px)');
 
-/** The look and timing (from the demo). */
-const DURATION = 700; // ms per pull
-const FPS = 12; // stepped like stop-motion
-const RUBBER = 0.78; // where along the squeegee the print edge sits (0 = back, 1 = front)
-const PAUSE = 120; // ms the print stays fully on before it's wiped off
+/** The look and timing. */
+const DURATION = 750; // ms per pull
+const EASING = 'cubic-bezier(0.65, 0, 0.35, 1)'; // smooth ease in and out
+const RUBBER = 0.78; // where across the squeegee the print edge sits (0 = back, 1 = front)
+const PAUSE = 100; // ms the print stays fully on before it's wiped off
 const FLAG = 'gls-squeegee'; // sessionStorage key: "the next page should wipe in"
 
 const overlay = /** @type {HTMLElement | null} */ (document.querySelector('.squeegee'));
+const win = /** @type {HTMLElement | null} */ (overlay?.querySelector('.squeegee__window') ?? null);
 const print = /** @type {HTMLElement | null} */ (overlay?.querySelector('.squeegee__print') ?? null);
+const pullEl = /** @type {HTMLElement | null} */ (overlay?.querySelector('.squeegee__pull') ?? null);
 const blade = /** @type {HTMLElement | null} */ (overlay?.querySelector('.squeegee__blade') ?? null);
 const root = document.documentElement;
 
+/** @type {Animation[]} */
+let running = [];
 let busy = false;
 
-if (overlay && print && blade) {
+if (overlay && win && print && pullEl && blade) {
   // Load the print once the page is done, so the first pull has it ready.
   const arm = () => overlay.classList.add('is-armed');
   if (document.readyState === 'complete') arm();
@@ -44,47 +55,74 @@ if (overlay && print && blade) {
   });
 }
 
-/** @param {number} p */
-function easeInOut(p) {
-  return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-}
-
 /**
  * One pull of the squeegee across the screen.
  *
- * @param {'cover' | 'reveal'} mode - cover: the print appears behind it; reveal: it's wiped off
+ * Positions along the pull axis (x on computers, y on phones), in px:
+ * - squeegee: from -T (just off screen) to S (just past the far edge); T = its thickness
+ * - print edge = squeegee + T × RUBBER
+ * - cover: the window's far edge follows the print edge (it ends exactly at 0 = covered)
+ * - reveal: the window's near edge follows the print edge (it starts exactly at 0)
+ * The print moves opposite to the window, so it stays still on screen.
+ *
+ * @param {'cover' | 'reveal'} mode
  * @returns {Promise<void>}
  */
 function pull(mode) {
-  return new Promise((resolve) => {
-    if (!overlay || !print || !blade) return resolve();
-    overlay.classList.add('is-active');
-    const bladeWidth = blade.offsetWidth || window.innerHeight * 0.3;
-    const screenWidth = window.innerWidth;
-    const frameMs = 1000 / FPS;
-    const start = performance.now();
-    let lastFrame = -1;
+  if (!overlay || !win || !print || !pullEl || !blade || typeof pullEl.animate !== 'function') {
+    return Promise.resolve();
+  }
+  const vertical = phone.matches;
+  overlay.classList.toggle('squeegee--vertical', vertical);
+  overlay.classList.add('is-active');
 
-    /** @param {number} now */
-    const tick = (now) => {
-      const t = Math.min(1, (now - start) / DURATION);
-      const frame = Math.floor((t * DURATION) / frameMs);
-      if (frame !== lastFrame || t === 1) {
-        lastFrame = frame;
-        const p = t === 1 ? 1 : (frame * frameMs) / DURATION;
-        const x = -bladeWidth + (screenWidth + bladeWidth) * easeInOut(p);
-        const edge = Math.max(0, Math.min(screenWidth, x + bladeWidth * RUBBER));
-        const wobble = t === 1 ? 0 : (Math.random() - 0.5) * 0.8;
-        const jitter = t === 1 ? 0 : (Math.random() - 0.5) * 6;
-        blade.style.transform = `translate3d(${x}px, ${jitter}px, 0) rotate(${wobble}deg)`;
-        print.style.clipPath =
-          mode === 'cover' ? `inset(0 ${screenWidth - edge}px 0 0)` : `inset(0 0 0 ${edge}px)`;
-      }
-      if (t < 1) requestAnimationFrame(tick);
-      else resolve();
-    };
-    requestAnimationFrame(tick);
-  });
+  const screen = vertical ? window.innerHeight : window.innerWidth;
+  const box = blade.getBoundingClientRect();
+  const thick = (vertical ? box.height : box.width) || screen * 0.25;
+  const edgeOffset = thick * RUBBER;
+  /** @param {number} value */
+  const move = (value) => (vertical ? `translate3d(0, ${value}px, 0)` : `translate3d(${value}px, 0, 0)`);
+
+  // Fraction of the pull at which the print edge reaches the screen's far / near edge.
+  const travel = screen + thick;
+  const reachFar = (screen - edgeOffset + thick) / travel;
+  const reachNear = (thick - edgeOffset) / travel;
+
+  // The window's position at three moments: start, when the edge hits the screen edge, end.
+  const steps =
+    mode === 'cover'
+      ? [
+          { at: 0, value: -thick + edgeOffset - screen },
+          { at: Math.min(1, reachFar), value: 0 },
+          { at: 1, value: 0 },
+        ]
+      : [
+          { at: 0, value: 0 },
+          { at: Math.max(0, reachNear), value: 0 },
+          { at: 1, value: screen + edgeOffset },
+        ];
+  /** @type {Keyframe[]} */
+  const windowFrames = steps.map((step) => ({ transform: move(step.value), offset: step.at }));
+  /** @type {Keyframe[]} */
+  const printFrames = steps.map((step) => ({ transform: move(-step.value), offset: step.at }));
+
+  /** @type {KeyframeAnimationOptions} */
+  const options = { duration: DURATION, easing: EASING, fill: 'forwards' };
+  cancelRunning();
+  running = [
+    pullEl.animate([{ transform: move(-thick) }, { transform: move(screen) }], options),
+    win.animate(windowFrames, options),
+    print.animate(printFrames, options),
+  ];
+  return Promise.all(running.map((animation) => animation.finished)).then(
+    () => {},
+    () => {}
+  );
+}
+
+function cancelRunning() {
+  running.forEach((animation) => animation.cancel());
+  running = [];
 }
 
 /** Arriving page: the print is on; wipe it off after a short beat. */
@@ -94,20 +132,20 @@ function wipeIn() {
   } catch {}
   busy = true;
   overlay?.classList.add('is-active');
-  root.classList.remove('squeegee-incoming');
-  if (print) print.style.clipPath = 'none';
-  window.setTimeout(() => {
-    pull('reveal').then(reset);
-  }, PAUSE);
+  // Start once the page has painted under the print, then hand over to the animation.
+  requestAnimationFrame(() => {
+    // (The "incoming" class stays until the end: the animation holds the print in place,
+    // and reset() removes the class once it's done, so nothing can flash in between.)
+    window.setTimeout(() => pull('reveal').then(reset), PAUSE);
+  });
 }
 
 /** Overlay away, everything back to rest. */
 function reset() {
   busy = false;
+  cancelRunning();
   root.classList.remove('squeegee-incoming');
   overlay?.classList.remove('is-active');
-  if (print) print.style.clipPath = '';
-  if (blade) blade.style.transform = '';
 }
 
 /**
