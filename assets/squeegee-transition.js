@@ -8,11 +8,11 @@
  * snippet) and the squeegee pulls across again, wiping it off ("reveal").
  * Left to right on computers, top to bottom on phones.
  *
- * SMOOTH: everything moves with transforms through the Web Animations API, which the
- * browser runs on its compositor, so the pull stays fluid even while the new page is
- * still loading (the stepped requestAnimationFrame version stuttered on arrival).
- * The print edge stays exactly on the squeegee's rubber: the three moving layers share
- * one timing, and their positions are linked by straight-line formulas.
+ * HAND-PULLED but steady: it moves like the demo (12 positions a second along an ease in
+ * and out, with a little random tilt and shake), but the frames are worked out up front
+ * and played with the Web Animations API on the browser's compositor, so the hand-over
+ * from the old page to the new one can't stutter (the requestAnimationFrame version
+ * hitched while the new page loaded). The print edge stays on the squeegee's rubber.
  *
  * Skipped for prefers-reduced-motion, modified clicks (new tab...), downloads, other
  * sites, same-page anchors, links other scripts already handle, and checkout.
@@ -21,11 +21,16 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 749px)');
 
-/** The look and timing. */
-const DURATION = 750; // ms per pull
-const EASING = 'cubic-bezier(0.65, 0, 0.35, 1)'; // smooth ease in and out
+/** The look and timing (as in Valentina's demo). */
+const DURATION = 700; // ms per pull
+const FPS = 12; // stepped like stop-motion: the squeegee jumps between positions
+const WOBBLE = 0.8; // degrees of random tilt per frame
+const JITTER = 6; // px of random sideways shake per frame
 const RUBBER = 0.78; // where across the squeegee the print edge sits (0 = back, 1 = front)
-const PAUSE = 100; // ms the print stays fully on before it's wiped off
+const PAUSE = 120; // ms the print stays fully on before it's wiped off
+
+/** Ease in and out (slow start, fast middle, slow end). @param {number} p */
+const easeInOut = (p) => (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
 const FLAG = 'gls-squeegee'; // sessionStorage key: "the next page should wipe in"
 
 const overlay = /** @type {HTMLElement | null} */ (document.querySelector('.squeegee'));
@@ -83,34 +88,40 @@ function pull(mode) {
   /** @param {number} value */
   const move = (value) => (vertical ? `translate3d(0, ${value}px, 0)` : `translate3d(${value}px, 0, 0)`);
 
-  // Fraction of the pull at which the print edge reaches the screen's far / near edge.
-  const travel = screen + thick;
-  const reachFar = (screen - edgeOffset + thick) / travel;
-  const reachNear = (thick - edgeOffset) / travel;
-
-  // The window's position at three moments: start, when the edge hits the screen edge, end.
-  const steps =
-    mode === 'cover'
-      ? [
-          { at: 0, value: -thick + edgeOffset - screen },
-          { at: Math.min(1, reachFar), value: 0 },
-          { at: 1, value: 0 },
-        ]
-      : [
-          { at: 0, value: 0 },
-          { at: Math.max(0, reachNear), value: 0 },
-          { at: 1, value: screen + edgeOffset },
-        ];
+  // The frames, worked out up front: FPS positions a second along an ease in and out,
+  // each with a small random tilt and sideways shake (none on the first and last frame).
+  // Every keyframe holds until the next one (steps), so it moves like stop-motion, but
+  // the browser plays it on its compositor, so page loading can't make it stutter.
+  const count = Math.max(2, Math.round((DURATION / 1000) * FPS));
   /** @type {Keyframe[]} */
-  const windowFrames = steps.map((step) => ({ transform: move(step.value), offset: step.at }));
+  const bladeFrames = [];
   /** @type {Keyframe[]} */
-  const printFrames = steps.map((step) => ({ transform: move(-step.value), offset: step.at }));
+  const windowFrames = [];
+  /** @type {Keyframe[]} */
+  const printFrames = [];
+  for (let i = 0; i <= count; i++) {
+    const offset = i / count;
+    const still = i === 0 || i === count;
+    const bladeAt = -thick + (screen + thick) * easeInOut(offset);
+    const shake = still ? 0 : (Math.random() - 0.5) * JITTER;
+    const tilt = still ? 0 : (Math.random() - 0.5) * WOBBLE;
+    const printEdge = bladeAt + edgeOffset;
+    // cover: the window's far edge sits on the print edge (never past "fully covered");
+    // reveal: its near edge does (never before "fully covered").
+    const windowAt = mode === 'cover' ? Math.min(0, printEdge - screen) : Math.max(0, printEdge);
+    const bladeMove = vertical
+      ? `translate3d(${shake}px, ${bladeAt}px, 0)`
+      : `translate3d(${bladeAt}px, ${shake}px, 0)`;
+    bladeFrames.push({ offset, easing: 'steps(1, end)', transform: `${bladeMove} rotate(${tilt}deg)` });
+    windowFrames.push({ offset, easing: 'steps(1, end)', transform: move(windowAt) });
+    printFrames.push({ offset, easing: 'steps(1, end)', transform: move(-windowAt) });
+  }
 
   /** @type {KeyframeAnimationOptions} */
-  const options = { duration: DURATION, easing: EASING, fill: 'forwards' };
+  const options = { duration: DURATION, fill: 'forwards' };
   cancelRunning();
   running = [
-    pullEl.animate([{ transform: move(-thick) }, { transform: move(screen) }], options),
+    pullEl.animate(bladeFrames, options),
     win.animate(windowFrames, options),
     print.animate(printFrames, options),
   ];

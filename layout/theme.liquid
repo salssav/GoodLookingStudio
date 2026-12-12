@@ -171,7 +171,12 @@
       {% render 'quick-add-modal' %}
     {% endif %}
 
-    {%- comment -%} GoodLooking: the bouncing logo, on every page. {%- endcomment -%}
-    {% render 'bouncing-logo' %}
+    {%- comment -%}
+      GoodLooking: the bouncing logo, on every page except Recent Work for now (the
+      draggable playground is being worked on there; Dec 12, 2026).
+    {%- endcomment -%}
+    {%- unless template.suffix == 'recent-work' -%}
+      {% render 'bouncing-logo' %}
+    {%- endunless -%}
   </body>
 </html>
