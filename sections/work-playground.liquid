@@ -1,0 +1,324 @@
+{% comment %}
+  Section contract.
+  The Recent Work page as a PLAYGROUND (inspired by quentinchambry.com): the
+  studio's work photos lie scattered across the screen at different sizes and
+  slight tilts, and visitors drag them around like prints on a table.
+  Clicking (or Enter on) a photo slides a panel in from the right, over about
+  half the page, with the project's story and the techniques used, linking to
+  the Services page. X, Escape or clicking the table closes it.
+
+  One block per project (_playground-project); Tibo adds, removes and reorders
+  them. Behaviour in assets/work-playground.js. Without JS the photos sit in a
+  simple wrapping row.
+
+  Visually hidden h1 (the page title) when it opens a page.
+  @example
+  <!-- Recent Work page (page.recent-work.json) -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+  assign panel_id = 'PlaygroundPanel-' | append: section.id
+-%}
+
+<script type="module" src="{{ 'work-playground.js' | asset_url }}"></script>
+
+<section class="playground section section--full-width">
+  {%- if section.index == 1 and page != blank -%}
+    <h1 class="visually-hidden">{{ page.title | escape }}</h1>
+  {%- endif -%}
+
+  <work-playground class="playground__table" data-panel="{{ panel_id }}">
+    {%- if section.settings.hint != blank -%}
+      <p class="playground__hint">{{ section.settings.hint | escape }}</p>
+    {%- endif -%}
+    <ul class="playground__list" role="list">
+      {% content_for 'blocks' %}
+    </ul>
+  </work-playground>
+
+  {%- comment -%} The info panel; work-playground.js fills it with the clicked project. {%- endcomment -%}
+  <aside
+    id="{{ panel_id }}"
+    class="playground-panel"
+    role="dialog"
+    aria-modal="false"
+    aria-label="{{ 'gls.work.project' | t }}"
+    hidden
+  >
+    <button type="button" class="playground-panel__close" aria-label="{{ 'gls.work.close' | t }}">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="1.5" fill="none" />
+      </svg>
+    </button>
+    <div class="playground-panel__content" data-panel-content></div>
+  </aside>
+</section>
+
+{% stylesheet %}
+  /* ---- The table: the screen under the header; photos are placed by the script ---- */
+  .playground {
+    padding: 0;
+  }
+
+  .playground__table {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: var(--padding-lg) var(--page-margin, 1rem);
+  }
+
+  .playground__hint {
+    margin: 0 0 var(--gap-lg, 1rem);
+    font-size: 0.75rem;
+    opacity: 0.6;
+  }
+
+  /* Without JS (or before it runs): a simple wrapping row of photos. */
+  .playground__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-lg, 1rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* With JS: one screen tall; every photo is placed and moved by the script. */
+  .playground__table[data-ready] {
+    block-size: max(32rem, calc(100svh - var(--header-group-height, 0px)));
+    padding: 0;
+  }
+
+  .playground__table[data-ready] .playground__hint {
+    position: absolute;
+    inset-block-end: var(--padding-lg);
+    inset-inline-start: var(--page-margin, 1rem);
+    z-index: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .playground__table[data-ready] .playground__list {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  .playground__table[data-ready] .playground-item {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0; /* stylelint-disable-line csstools/use-logical -- physical coordinates for dragging */
+    inline-size: var(--item-width, 12rem);
+    transform: translate3d(var(--x, 0), var(--y, 0), 0) rotate(var(--rot, 0deg)) scale(var(--scale, 1));
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+  }
+
+  /* While dragged: follows the pointer directly, lifted a little. */
+  .playground__table[data-ready] .playground-item.is-dragging {
+    transition: none;
+    filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0 / 0.15));
+  }
+
+  /* Before they pop in. */
+  .playground__table[data-ready] .playground-item.is-waiting {
+    --scale: 0;
+  }
+
+  .playground-item__button {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .playground-item.is-dragging .playground-item__button {
+    cursor: grabbing;
+  }
+
+  .playground-item__button:focus-visible {
+    outline: var(--focus-outline-width) solid currentcolor;
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  .playground-item__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: var(--ratio, 1);
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  /* Without JS the photos keep a fixed, small width. */
+  .playground__table:not([data-ready]) .playground-item {
+    inline-size: 12rem;
+  }
+
+  /* ---- The info panel: slides in from the right over half the page ---- */
+  .playground-panel {
+    position: fixed;
+    inset-block: var(--header-group-height, 0px) 0;
+    inset-inline-end: 0;
+    z-index: var(--layer-overlay, 100);
+    inline-size: min(50vw, 48rem);
+    overflow-y: auto;
+    padding: calc(var(--padding-lg) * 2) var(--page-margin, 1rem) var(--padding-xl);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    border-inline-start: 1px solid currentcolor;
+    transform: translate3d(100%, 0, 0);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .playground-panel.is-open {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .playground-panel__close {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .playground-panel__close:focus-visible {
+    outline: var(--focus-outline-width) solid currentcolor;
+    outline-offset: calc(var(--focus-outline-width) * -1);
+  }
+
+  .playground-project {
+    display: grid;
+    gap: var(--gap-lg, 1rem);
+  }
+
+  .playground-project__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 60svh;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .playground-project__title {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .playground-project__meta {
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .playground-project__text > :first-child {
+    margin-block-start: 0;
+  }
+
+  .playground-project__text > :last-child {
+    margin-block-end: 0;
+  }
+
+  .playground-project__label {
+    margin: 0 0 0.25rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .playground-project__techniques {
+    margin: 0;
+  }
+
+  .playground-project__link {
+    justify-self: start;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  @media screen and (max-width: 749px) {
+    .playground-panel {
+      inline-size: 100vw;
+      border-inline-start: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .playground__table[data-ready] .playground-item,
+    .playground-panel {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.work_playground.name",
+  "tag": "div",
+  "blocks": [
+    {
+      "type": "_playground-project"
+    }
+  ],
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "hint",
+      "label": "t:gls.work_playground.hint",
+      "info": "t:gls.work_playground.hint_info",
+      "default": "Drag the photos around. Click one to see the project."
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.work_playground.name",
+      "category": "t:gls.common.category",
+      "blocks": {
+        "project_1": { "type": "_playground-project" },
+        "project_2": { "type": "_playground-project" },
+        "project_3": { "type": "_playground-project" },
+        "project_4": { "type": "_playground-project" },
+        "project_5": { "type": "_playground-project" },
+        "project_6": { "type": "_playground-project" },
+        "project_7": { "type": "_playground-project" },
+        "project_8": { "type": "_playground-project" }
+      },
+      "block_order": [
+        "project_1",
+        "project_2",
+        "project_3",
+        "project_4",
+        "project_5",
+        "project_6",
+        "project_7",
+        "project_8"
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -16,6 +16,8 @@
     {%- endif -%}
 
     {%- render 'view-transition-opt-in' -%}
+    {%- comment -%} GoodLooking: start covered when arriving from a squeegee page change. {%- endcomment -%}
+    {%- render 'squeegee-transition', part: 'head' -%}
 
     {%- render 'meta-tags' -%}
     {%- render 'stylesheets' -%}
@@ -39,6 +41,8 @@
   </head>
 
   <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+    {%- comment -%} GoodLooking: the squeegee page transition (first, so it can cover the page from the start). {%- endcomment -%}
+    {%- render 'squeegee-transition', part: 'body' -%}
     {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
 
     {% render 'chat-drawer' %}

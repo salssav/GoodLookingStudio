@@ -423,9 +423,15 @@
     "collage": {
       "view_project": "View project"
     },
+    "work": {
+      "project": "Project",
+      "close": "Close",
+      "techniques": "Techniques"
+    },
     "nav": {
       "main": "Main",
-      "menu": "Menu"
+      "menu": "Menu",
+      "close": "Close"
     }
   }
 }

@@ -1,0 +1,116 @@
+{% doc %}
+  The SQUEEGEE page transition (adapted from Valentina's squeegee-demo.html).
+  Clicking a link to another page of the site: a squeegee pulls across the
+  screen and leaves the frog print behind it (assets/squeegee-print.png). The
+  next page then opens under the print and the squeegee pulls across again,
+  wiping the print off to show it. Stepped at 12 fps, with a little wobble, so
+  it feels hand-pulled. Logic in assets/squeegee-transition.js.
+
+  Rendered twice from layout/theme.liquid:
+  - part: 'head' — a tiny inline script that, when we arrive from a squeegee
+    pass, marks <html> so the new page is covered by the print from its very
+    first paint (no flash of the page before the wipe).
+  - part: 'body' — the overlay (print + squeegee), first thing in <body>.
+
+  Off in the theme editor and for prefers-reduced-motion (plain page changes).
+
+  @param {string} part - 'head' or 'body'
+
+  @example
+  {% render 'squeegee-transition', part: 'head' %}
+{% enddoc %}
+
+{%- unless request.design_mode -%}
+  {%- if part == 'head' -%}
+    <script>
+      // Arriving from a squeegee pass (flag set just before leaving the last page, within
+      // the last 10 s): start covered by the print. squeegee-transition.js wipes it off.
+      try {
+        var squeegeeAt = Number(sessionStorage.getItem('gls-squeegee'));
+        if (
+          squeegeeAt &&
+          Date.now() - squeegeeAt < 10000 &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          document.documentElement.classList.add('squeegee-incoming');
+        }
+      } catch (error) {}
+    </script>
+  {%- else -%}
+    <script type="module" src="{{ 'squeegee-transition.js' | asset_url }}"></script>
+    <div
+      class="squeegee"
+      aria-hidden="true"
+      style="--squeegee-print: url('{{ 'squeegee-print.png' | asset_url }}');"
+    >
+      <div class="squeegee__print"></div>
+      <img
+        class="squeegee__blade"
+        src="{{ 'squeegee-blade.svg' | asset_url }}"
+        alt=""
+        width="352"
+        height="1256"
+        decoding="async"
+      >
+    </div>
+  {%- endif -%}
+{%- endunless -%}
+
+{% stylesheet %}
+  /* The overlay: hidden and click-through until a pass runs. Above everything. */
+  .squeegee {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .squeegee.is-active,
+  html.squeegee-incoming .squeegee {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /*
+    The print. Its image only loads once the page has loaded (.is-armed, set by the
+    script) so it never slows the page down; arriving pages already have it cached.
+    clip-path shows the part the squeegee has passed over.
+  */
+  .squeegee__print {
+    position: absolute;
+    inset: 0;
+    background: #000 center / cover no-repeat;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .squeegee.is-armed .squeegee__print,
+  html.squeegee-incoming .squeegee__print {
+    background-image: var(--squeegee-print);
+  }
+
+  /* Arriving: fully covered until the wipe starts. */
+  html.squeegee-incoming .squeegee__print {
+    clip-path: none;
+  }
+
+  /* The squeegee, a bit taller than the screen, parked off screen on the left. */
+  .squeegee__blade {
+    position: absolute;
+    left: 0; /* stylelint-disable-line csstools/use-logical -- physical screen coordinates for the pull */
+    inset-block-start: -3vh;
+    display: block;
+    block-size: 106vh;
+    inline-size: auto;
+    max-inline-size: none;
+    transform: translate3d(-110%, 0, 0);
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .squeegee {
+      display: none;
+    }
+  }
+{% endstylesheet %}

@@ -9,6 +9,54 @@
  */
 {
   "sections": {
+    "playground": {
+      "type": "work-playground",
+      "blocks": {
+        "project_1": {
+          "type": "_playground-project",
+          "settings": {}
+        },
+        "project_2": {
+          "type": "_playground-project",
+          "settings": {}
+        },
+        "project_3": {
+          "type": "_playground-project",
+          "settings": {}
+        },
+        "project_4": {
+          "type": "_playground-project",
+          "settings": {}
+        },
+        "project_5": {
+          "type": "_playground-project",
+          "settings": {}
+        },
+        "project_6": {
+          "type": "_playground-project",
+          "settings": {}
+        },
+        "project_7": {
+          "type": "_playground-project",
+          "settings": {}
+        },
+        "project_8": {
+          "type": "_playground-project",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "project_1",
+        "project_2",
+        "project_3",
+        "project_4",
+        "project_5",
+        "project_6",
+        "project_7",
+        "project_8"
+      ],
+      "settings": {}
+    },
     "main": {
       "type": "recent-work",
       "blocks": {
@@ -61,10 +109,12 @@
         "project_1",
         "project_2"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     }
   },
   "order": [
+    "playground",
     "main"
   ]
 }

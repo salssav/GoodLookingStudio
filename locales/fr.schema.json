@@ -1248,6 +1248,19 @@
     "cta": {
       "name": "Appel à l'action"
     },
+    "work_playground": {
+      "name": "Galerie interactive des projets",
+      "hint": "Petit texte d'aide",
+      "hint_info": "Affiché dans un coin de la page. Laisse vide pour le masquer."
+    },
+    "playground_project": {
+      "name": "Projet",
+      "techniques": "Techniques",
+      "techniques_info": "Par ex. « Sérigraphie, 3 couleurs sur coton bio ».",
+      "link": "Lien",
+      "link_info": "Laisse vide pour renvoyer vers la page Services.",
+      "link_label_info": "Vide-le pour masquer le lien."
+    },
     "studio_text": {
       "name": "Texte",
       "text_info": "Sélectionne des mots et clique sur B pour les mettre en gras. Entrée pour un nouveau paragraphe."

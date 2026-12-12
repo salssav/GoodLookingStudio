@@ -402,9 +402,15 @@
     "collage": {
       "view_project": "Voir le projet"
     },
+    "work": {
+      "project": "Projet",
+      "close": "Fermer",
+      "techniques": "Techniques"
+    },
     "nav": {
       "main": "Principal",
-      "menu": "Menu"
+      "menu": "Menu",
+      "close": "Fermer"
     }
   }
 }

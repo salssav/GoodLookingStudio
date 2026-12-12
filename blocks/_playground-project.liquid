@@ -1,0 +1,163 @@
+{% doc %}
+  One project on the Recent Work playground (sections/work-playground): a
+  photo on the table that can be dragged around, and the project's info for
+  the side panel (title, client, year, story, techniques, link to the service).
+  The panel content waits in a <template>; work-playground.js moves a copy
+  into the panel when the photo is clicked.
+
+  Reads its own `block.settings`; takes no render parameters.
+
+  @example
+  {% content_for 'blocks' %}
+{% enddoc %}
+
+{%- liquid
+  assign image = block.settings.image
+  assign title = block.settings.title | default: block.settings.client
+  assign service_link = block.settings.link | default: '/pages/services'
+  assign view_label = 'gls.collage.view_project' | t
+
+  # TEMP demo photos: give empty slots varied shapes (portrait / square / landscape).
+  assign demo_shape = block.id | slice: -1 | plus: 0 | modulo: 3
+  if image != blank
+    assign ratio = image.aspect_ratio
+  else
+    case demo_shape
+      when 1
+        assign ratio = 1
+      when 2
+        assign ratio = 1.5
+      else
+        assign ratio = 0.8
+    endcase
+  endif
+
+  capture meta
+    if block.settings.client != blank and block.settings.client != title
+      echo block.settings.client | escape
+    endif
+    if block.settings.client != blank and block.settings.client != title and block.settings.year != blank
+      echo ' · '
+    endif
+    if block.settings.year != blank
+      echo block.settings.year | escape
+    endif
+  endcapture
+-%}
+
+<li class="playground-item" style="--ratio: {{ ratio }};" {{ block.shopify_attributes }}>
+  <button
+    type="button"
+    class="playground-item__button"
+    {% if title != blank %}
+      aria-label="{{ view_label | escape }}: {{ title | escape }}"
+    {% else %}
+      aria-label="{{ view_label | escape }}"
+    {% endif %}
+  >
+    {%- render 'studio-image',
+      image: image,
+      sizes: '(min-width: 750px) 22rem, 45vw',
+      class: 'playground-item__image',
+      halftone: false,
+      demo_seed: block.id,
+      demo_shape: demo_shape
+    -%}
+  </button>
+
+  <template data-project>
+    <article class="playground-project">
+      {%- render 'studio-image',
+        image: image,
+        sizes: '(min-width: 750px) 50vw, 100vw',
+        class: 'playground-project__image',
+        halftone: false,
+        demo_seed: block.id,
+        demo_shape: demo_shape
+      -%}
+
+      {%- if title != blank -%}
+        <h2 class="playground-project__title">{{ title | escape }}</h2>
+      {%- endif -%}
+
+      {%- if meta != blank -%}
+        <p class="playground-project__meta">{{ meta }}</p>
+      {%- endif -%}
+
+      {%- if block.settings.description != blank -%}
+        <div class="playground-project__text">{{ block.settings.description }}</div>
+      {%- endif -%}
+
+      {%- if block.settings.techniques != blank -%}
+        <div>
+          <p class="playground-project__label">{{ 'gls.work.techniques' | t }}</p>
+          <p class="playground-project__techniques">{{ block.settings.techniques | escape }}</p>
+        </div>
+      {%- endif -%}
+
+      {%- if block.settings.link_label != blank -%}
+        <a class="playground-project__link" href="{{ service_link }}">{{ block.settings.link_label | escape }}</a>
+      {%- endif -%}
+    </article>
+  </template>
+</li>
+
+{% schema %}
+{
+  "name": "t:gls.playground_project.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:gls.common.image"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:gls.common.title",
+      "default": "Project title"
+    },
+    {
+      "type": "text",
+      "id": "client",
+      "label": "t:gls.project.client"
+    },
+    {
+      "type": "text",
+      "id": "year",
+      "label": "t:gls.project.year"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:gls.common.description",
+      "default": "<p>A few lines about the project: who it was for and how it was made.</p>"
+    },
+    {
+      "type": "text",
+      "id": "techniques",
+      "label": "t:gls.playground_project.techniques",
+      "info": "t:gls.playground_project.techniques_info",
+      "default": "Technique used"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:gls.playground_project.link",
+      "info": "t:gls.playground_project.link_info"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "t:gls.common.button_label",
+      "info": "t:gls.playground_project.link_label_info",
+      "default": "See the service"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.playground_project.name"
+    }
+  ]
+}
+{% endschema %}

@@ -1248,6 +1248,19 @@
     "cta": {
       "name": "Call to action"
     },
+    "work_playground": {
+      "name": "Recent work playground",
+      "hint": "Small hint text",
+      "hint_info": "Shown in a corner of the page. Leave empty to hide."
+    },
+    "playground_project": {
+      "name": "Project",
+      "techniques": "Techniques",
+      "techniques_info": "E.g. \"Screen printing, 3 colours on organic cotton\".",
+      "link": "Link",
+      "link_info": "Leave empty to link to the Services page.",
+      "link_label_info": "Clear it to hide the link."
+    },
     "studio_text": {
       "name": "Text",
       "text_info": "Select words and click B to make them bold. Press Enter for a new paragraph."
