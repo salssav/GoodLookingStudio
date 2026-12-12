@@ -154,6 +154,22 @@
         data-template="{{ template }}"
       >
         {{ content_for_layout }}
+
+        {%- comment -%}
+          GoodLooking: page content picked by the page's address, for pages left on the
+          default page template in Shopify admin (Pages > Theme template). Each is a
+          section group (sections/<name>.json), edited in the theme editor on that page.
+          If a page is set to its own template (e.g. "services"), that template is used
+          instead and the group isn't shown.
+        {%- endcomment -%}
+        {%- if template.name == 'page' and template.suffix == blank -%}
+          {%- case page.handle -%}
+            {%- when 'services' -%}
+              {% sections 'services-page' %}
+            {%- when 'recent-work' -%}
+              {% sections 'recent-work-page' %}
+          {%- endcase -%}
+        {%- endif -%}
       </main>
 
       <footer>
