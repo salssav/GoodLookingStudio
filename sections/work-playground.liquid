@@ -84,9 +84,14 @@
     list-style: none;
   }
 
-  /* With JS: one screen tall; every photo is placed and moved by the script. */
+  /*
+    With JS: FULL SCREEN. The table is one screen tall and slides up under the
+    see-through menu (which stays on top and clickable); every photo is placed and
+    moved by the script.
+  */
   .playground__table[data-ready] {
-    block-size: max(32rem, calc(100svh - var(--header-group-height, 0px)));
+    block-size: max(32rem, 100svh);
+    margin-block-start: calc(var(--header-group-height, 0px) * -1);
     padding: 0;
   }
 
@@ -162,12 +167,16 @@
     inline-size: 12rem;
   }
 
-  /* ---- The info panel: slides in from the right over half the page ---- */
+  /*
+    ---- The info panel: slides in from the right over half the page, full height, ON
+    TOP of everything (menu included; only the squeegee transition goes above it). The
+    script moves it to the end of <body> so no other layer can trap it underneath. ----
+  */
   .playground-panel {
     position: fixed;
-    inset-block: var(--header-group-height, 0px) 0;
+    inset-block: 0;
     inset-inline-end: 0;
-    z-index: var(--layer-overlay, 100);
+    z-index: 2147482000;
     inline-size: min(50vw, 48rem);
     overflow-y: auto;
     padding: calc(var(--padding-lg) * 2) var(--page-margin, 1rem) var(--padding-xl);

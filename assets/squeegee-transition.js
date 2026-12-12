@@ -42,13 +42,48 @@ const root = document.documentElement;
 
 /** @type {Animation[]} */
 let running = [];
-let busy = false;
+let busy = false; // a pull is running
+let leaving = false; // the cover pull for a page change has started
+
+/** @type {Promise<void> | null} resolves once the print image is downloaded and decoded */
+let printReady = null;
+
+/**
+ * Downloads and decodes the print (once), then lets the overlay use it. Started shortly
+ * after the page appears, not at "load": pages with videos and GIFs can take long to
+ * finish loading, and a quick click then pulled the squeegee over a blank print.
+ */
+function loadPrint() {
+  if (printReady) return printReady;
+  const match = overlay?.style.getPropertyValue('--squeegee-print').match(/url\(['"]?([^'")]+)/);
+  const image = new Image();
+  image.decoding = 'async';
+  printReady = new Promise((resolve) => {
+    image.addEventListener('load', () => resolve(), { once: true });
+    image.addEventListener('error', () => resolve(), { once: true });
+  })
+    .then(() => image.decode?.().catch(() => {}))
+    .then(() => {
+      overlay?.classList.add('is-armed');
+    });
+  if (match?.[1]) image.src = match[1];
+  else overlay?.classList.add('is-armed');
+  return printReady;
+}
+
+/**
+ * Waits for the print, but never longer than `limit` ms (a slow network must not block
+ * the page change).
+ *
+ * @param {number} limit
+ */
+function printWithin(limit) {
+  return Promise.race([loadPrint(), new Promise((resolve) => window.setTimeout(resolve, limit))]);
+}
 
 if (overlay && win && print && pullEl && blade) {
-  // Load the print once the page is done, so the first pull has it ready.
-  const arm = () => overlay.classList.add('is-armed');
-  if (document.readyState === 'complete') arm();
-  else window.addEventListener('load', arm, { once: true });
+  // Fetch the print a moment after the page appears (it's small: 109 KB, cached after).
+  window.setTimeout(loadPrint, 600);
 
   if (root.classList.contains('squeegee-incoming')) wipeIn();
 
@@ -154,6 +189,7 @@ function wipeIn() {
 /** Overlay away, everything back to rest. */
 function reset() {
   busy = false;
+  leaving = false;
   cancelRunning();
   root.classList.remove('squeegee-incoming');
   overlay?.classList.remove('is-active');
@@ -189,13 +225,20 @@ function onClick(event) {
   const url = navigationTarget(event);
   if (!url) return;
   event.preventDefault();
-  if (busy) return;
+  // Already leaving: ignore extra clicks. Still wiping in: stop that and leave now
+  // (the click used to be swallowed, which felt like the transition was skipped).
+  if (leaving) return;
+  if (busy) reset();
   busy = true;
+  leaving = true;
 
-  pull('cover').then(() => {
-    try {
-      sessionStorage.setItem(FLAG, String(Date.now()));
-    } catch {}
-    location.assign(url.href);
-  });
+  // Make sure the print is there before the squeegee lays it down.
+  printWithin(400)
+    .then(() => pull('cover'))
+    .then(() => {
+      try {
+        sessionStorage.setItem(FLAG, String(Date.now()));
+      } catch {}
+      location.assign(url.href);
+    });
 }

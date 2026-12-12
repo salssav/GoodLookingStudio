@@ -22,6 +22,16 @@
 
 {%- unless request.design_mode -%}
   {%- if part == 'head' -%}
+    {%- comment -%}
+      The "arriving covered" rules, inline so they apply from the very first paint even
+      if the theme's stylesheet is slow (the full styles are in the stylesheet below).
+    {%- endcomment -%}
+    <style>
+      html.squeegee-incoming .squeegee { visibility: visible; pointer-events: auto; }
+      html.squeegee-incoming .squeegee__window,
+      html.squeegee-incoming .squeegee__print { transform: none; }
+      html.squeegee-incoming .squeegee__print { background-image: url('{{ 'squeegee-print.png' | asset_url }}'); }
+    </style>
     <script>
       // Arriving from a squeegee pass (flag set just before leaving the last page, within
       // the last 10 s): start covered by the print. squeegee-transition.js wipes it off.

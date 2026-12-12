@@ -169,6 +169,14 @@
             {%- when 'recent-work' -%}
               {% sections 'recent-work-page' %}
           {%- endcase -%}
+          {%- if page.handle == 'services' or page.handle == 'recent-work' -%}
+            {%- comment -%} The default template's own (empty) page area would only add a gap above. {%- endcomment -%}
+            {% style %}
+              #MainContent > [id^='shopify-section-template--'] {
+                display: none;
+              }
+            {% endstyle %}
+          {%- endif -%}
         {%- endif -%}
       </main>
 

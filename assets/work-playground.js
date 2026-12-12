@@ -60,6 +60,9 @@ class WorkPlayground extends HTMLElement {
   connectedCallback() {
     this.#panel = document.getElementById(this.dataset.panel ?? '');
     this.#panelContent = this.#panel?.querySelector('[data-panel-content]') ?? null;
+    // The panel goes over everything, menu included: as a direct child of <body> no
+    // parent layer can keep it underneath.
+    if (this.#panel && this.#panel.parentElement !== document.body) document.body.append(this.#panel);
 
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
@@ -108,6 +111,10 @@ class WorkPlayground extends HTMLElement {
     this.#resize?.disconnect();
     this.#resize = null;
     clearTimeout(this.#closeTimer);
+    // The panel was moved to <body>: take it with us (e.g. the theme editor re-rendering
+    // the section brings its own new panel).
+    this.#panel?.remove();
+    this.#panel = null;
   }
 
   #measure() {
@@ -119,6 +126,8 @@ class WorkPlayground extends HTMLElement {
   #scatter() {
     const widths = phone.matches ? WIDTHS_PHONE : WIDTHS_DESKTOP;
     const margin = phone.matches ? 12 : 24;
+    // The table runs up under the menu: start the photos below it, so it stays readable.
+    const top = (parseFloat(getComputedStyle(document.body).getPropertyValue('--header-group-height')) || 0) + margin;
     /** @type {{ x: number, y: number, w: number, h: number }[]} */
     const placed = [];
 
@@ -129,10 +138,10 @@ class WorkPlayground extends HTMLElement {
       item.rot = pick(ROTATIONS);
 
       // Try a few random spots and keep the one that overlaps the others the least.
-      let best = { x: margin, y: margin, overlap: Infinity };
+      let best = { x: margin, y: top, overlap: Infinity };
       for (let attempt = 0; attempt < 14; attempt++) {
         const x = margin + Math.random() * Math.max(0, this.#width - item.w - margin * 2);
-        const y = margin + Math.random() * Math.max(0, this.#height - item.h - margin * 2);
+        const y = top + Math.random() * Math.max(0, this.#height - item.h - top - margin);
         const overlap = placed.reduce((sum, p) => {
           const ox = Math.max(0, Math.min(x + item.w, p.x + p.w) - Math.max(x, p.x));
           const oy = Math.max(0, Math.min(y + item.h, p.y + p.h) - Math.max(y, p.y));
