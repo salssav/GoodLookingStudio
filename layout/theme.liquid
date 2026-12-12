@@ -175,8 +175,14 @@
       GoodLooking: the bouncing logo, on every page except Recent Work for now (the
       draggable playground is being worked on there; Dec 12, 2026).
     {%- endcomment -%}
-    {%- unless template.suffix == 'recent-work' -%}
-      {% render 'bouncing-logo' %}
-    {%- endunless -%}
+    {%- liquid
+      assign on_recent_work = false
+      if template.suffix == 'recent-work' or page.handle == 'recent-work'
+        assign on_recent_work = true
+      endif
+      unless on_recent_work
+        render 'bouncing-logo'
+      endunless
+    -%}
   </body>
 </html>

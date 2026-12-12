@@ -17,19 +17,17 @@
   assign service_link = block.settings.link | default: '/pages/services'
   assign view_label = 'gls.collage.view_project' | t
 
-  # TEMP demo photos: give empty slots varied shapes (portrait / square / landscape).
-  assign demo_shape = block.id | slice: -1 | plus: 0 | modulo: 3
+  # TEMP test media (until the real project photos are added): an empty project shows one
+  # of the bouncing-logo versions from assets/ (file:width:height), picked by its number.
+  assign test_logos = 'bounce-logo-1-gls.png:900:408,bounce-logo-2-screen-printer.png:900:875,bounce-logo-3-peel.png:900:376,bounce-logo-4-looking-colour.png:900:484,bounce-logo-5-looking-purple.png:900:484,bounce-logo-6-gl-oval.png:900:413,bounce-logo-7-good-looking-dots.png:732:900,bounce-logo-8-good-looking-script.png:900:189,bounce-logo-9-lines.png:900:416' | split: ','
+  assign test_index = block.id | slice: -1 | plus: 0 | modulo: 9
+  assign test_logo = test_logos[test_index] | split: ':'
+  assign test_src = test_logo[0] | asset_url
+
   if image != blank
     assign ratio = image.aspect_ratio
   else
-    case demo_shape
-      when 1
-        assign ratio = 1
-      when 2
-        assign ratio = 1.5
-      else
-        assign ratio = 0.8
-    endcase
+    assign ratio = test_logo[1] | times: 1.0 | divided_by: test_logo[2]
   endif
 
   capture meta
@@ -55,26 +53,43 @@
       aria-label="{{ view_label | escape }}"
     {% endif %}
   >
-    {%- render 'studio-image',
-      image: image,
-      sizes: '(min-width: 750px) 22rem, 45vw',
-      class: 'playground-item__image',
-      halftone: false,
-      demo_seed: block.id,
-      demo_shape: demo_shape
-    -%}
+    {%- if image != blank -%}
+      {%- render 'studio-image',
+        image: image,
+        sizes: '(min-width: 750px) 22rem, 45vw',
+        class: 'playground-item__image',
+        halftone: false
+      -%}
+    {%- else -%}
+      <img
+        class="studio-image playground-item__image playground-item__image--test"
+        src="{{ test_src }}"
+        width="{{ test_logo[1] }}"
+        height="{{ test_logo[2] }}"
+        alt=""
+        loading="lazy"
+      >
+    {%- endif -%}
   </button>
 
   <template data-project>
     <article class="playground-project">
-      {%- render 'studio-image',
-        image: image,
-        sizes: '(min-width: 750px) 50vw, 100vw',
-        class: 'playground-project__image',
-        halftone: false,
-        demo_seed: block.id,
-        demo_shape: demo_shape
-      -%}
+      {%- if image != blank -%}
+        {%- render 'studio-image',
+          image: image,
+          sizes: '(min-width: 750px) 50vw, 100vw',
+          class: 'playground-project__image',
+          halftone: false
+        -%}
+      {%- else -%}
+        <img
+          class="studio-image playground-project__image"
+          src="{{ test_src }}"
+          width="{{ test_logo[1] }}"
+          height="{{ test_logo[2] }}"
+          alt=""
+        >
+      {%- endif -%}
 
       {%- if title != blank -%}
         <h2 class="playground-project__title">{{ title | escape }}</h2>
