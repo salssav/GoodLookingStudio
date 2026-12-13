@@ -102,9 +102,17 @@
     (Phones keep the table under the menu, which opens as a full-screen panel there.)
   */
   @media screen and (min-width: 750px) {
+    /*
+      Pinned to the screen itself, edge to edge: exactly the visible area, whatever else
+      is on the page (menu height, spacing...), and it adds no height to the page, so
+      there's nothing to scroll. Everything is visible at once.
+    */
     .playground__table[data-ready] {
-      position: relative;
+      position: fixed;
+      inset: 0;
       z-index: calc(var(--layer-sticky, 8) + 1);
+      block-size: auto;
+      margin: 0;
       pointer-events: none;
     }
 
