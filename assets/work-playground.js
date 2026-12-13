@@ -83,11 +83,15 @@ class WorkPlayground extends HTMLElement {
 
     this.#panel?.querySelector('.playground-panel__close')?.addEventListener('click', () => this.#close(true), { signal });
     document.addEventListener('keydown', this.#onKeydown, { signal });
-    // A press on the table itself (not on a photo) closes the panel.
-    this.addEventListener(
+    // A press anywhere outside the panel and the photos closes the panel. (Listened for on
+    // the whole page: on computers the table lets clicks through to the menu below.)
+    document.addEventListener(
       'pointerdown',
       (event) => {
-        if (event.target instanceof Element && !event.target.closest('.playground-item')) this.#close(false);
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest('.playground-item') || (this.#panel && this.#panel.contains(target))) return;
+        this.#close(false);
       },
       { signal }
     );
