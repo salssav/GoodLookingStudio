@@ -44,6 +44,12 @@ const root = document.documentElement;
 let running = [];
 let busy = false; // a pull is running
 let leaving = false; // the cover pull for a page change has started
+/**
+ * Bumped whenever a new sequence starts. An older pull that ends (or gets stopped) only
+ * tidies up if it's still the current one: a stopped wipe-in used to "finish" a moment
+ * after a click and cancel the new cover pull, so only the second half was seen.
+ */
+let generation = 0;
 
 /** @type {Promise<void> | null} resolves once the print image is downloaded and decoded */
 let printReady = null;
@@ -91,7 +97,10 @@ if (overlay && win && print && pullEl && blade) {
 
   // Back/forward can bring this page back from memory mid-pull: put the overlay away.
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) reset();
+    if (event.persisted) {
+      generation++;
+      reset();
+    }
   });
 }
 
@@ -177,12 +186,18 @@ function wipeIn() {
     sessionStorage.removeItem(FLAG);
   } catch {}
   busy = true;
+  const mine = ++generation;
   overlay?.classList.add('is-active');
   // Start once the page has painted under the print, then hand over to the animation.
   requestAnimationFrame(() => {
     // (The "incoming" class stays until the end: the animation holds the print in place,
     // and reset() removes the class once it's done, so nothing can flash in between.)
-    window.setTimeout(() => pull('reveal').then(reset), PAUSE);
+    window.setTimeout(() => {
+      if (mine !== generation) return; // a click already took over
+      pull('reveal').then(() => {
+        if (mine === generation) reset();
+      });
+    }, PAUSE);
   });
 }
 
@@ -228,7 +243,12 @@ function onClick(event) {
   // Already leaving: ignore extra clicks. Still wiping in: stop that and leave now
   // (the click used to be swallowed, which felt like the transition was skipped).
   if (leaving) return;
-  if (busy) reset();
+  generation++; // any wipe-in still running or about to start is now outdated
+  if (busy) {
+    // Stop the wipe-in where it is (it won't tidy up afterwards, see `generation`).
+    cancelRunning();
+    root.classList.remove('squeegee-incoming');
+  }
   busy = true;
   leaving = true;
 
