@@ -17,6 +17,7 @@
         "project_1": {
           "type": "_playground-project",
           "settings": {
+            "image": "shopify://shop_images/PRODUCTS_TOPETTE.png",
             "title": "Project title",
             "client": "",
             "year": "",
@@ -96,6 +97,7 @@
         "project_7": {
           "type": "_playground-project",
           "settings": {
+            "image": "shopify://shop_images/IMAGE_TO_USED_FOR_THE_RECENT_WORK_PAGE_1.png",
             "title": "Project title",
             "client": "",
             "year": "",
