@@ -14,6 +14,21 @@
     "playground": {
       "type": "work-playground",
       "blocks": {
+        "playground_project_WtrtfT": {
+          "type": "_playground-project",
+          "name": "t:gls.playground_project.name",
+          "settings": {
+            "image": "shopify://shop_images/FUSSYFRIENDS.png",
+            "title": "Project title",
+            "client": "",
+            "year": "",
+            "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
+            "techniques": "Technique used",
+            "link": "",
+            "link_label": "See the service"
+          },
+          "blocks": {}
+        },
         "project_1": {
           "type": "_playground-project",
           "settings": {
@@ -58,6 +73,7 @@
         }
       },
       "block_order": [
+        "playground_project_WtrtfT",
         "project_1",
         "project_6",
         "project_7"
