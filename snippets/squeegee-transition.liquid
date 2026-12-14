@@ -158,6 +158,19 @@
     transform: translateX(106vw) rotate(90deg);
   }
 
+  /*
+    Wiping (left to right, top to bottom on phones), the squeegee is mirrored so its green
+    rubber edge faces the page being revealed, not the print.
+  */
+  .squeegee--reverse .squeegee__blade {
+    transform: scaleX(-1);
+  }
+
+  /* Phones: mirror the flat squeegee too (rubber edge up). 352 / 1256 = its shape. */
+  .squeegee--vertical.squeegee--reverse .squeegee__blade {
+    transform: translate(106vw, calc(106vw * 352 / 1256)) rotate(90deg) scaleX(-1);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .squeegee {
       display: none;

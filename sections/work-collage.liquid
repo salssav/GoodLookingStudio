@@ -42,14 +42,14 @@
   }
 
   /*
-    Desktop (Dec 14, 2026, like the home page of jetserviceworldwide.com): two equal columns
+    Desktop (Dec 14, 2026, like the home page of jetserviceworldwide.com, but 3 per row): equal columns
     almost edge to edge, every image filling its column at its own proportions, rows lined
     up at the top, small even gaps. Tight, little white space; the work fills the page.
     --gallery-columns: images per row. --gallery-gap: the space between them.
   */
   @media screen and (min-width: 750px) {
     .off-gallery__list {
-      --gallery-columns: 2;
+      --gallery-columns: 3;
       --gallery-gap: clamp(0.5rem, 0.75vw, 0.75rem);
       display: grid;
       grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));

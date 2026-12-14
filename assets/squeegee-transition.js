@@ -109,13 +109,14 @@ if (overlay && win && print && pullEl && blade) {
  *
  * DIRECTIONS: the cover pull (printing) goes BACKWARD, right to left (bottom to top on
  * phones); the reveal pull (wiping off) goes FORWARD, left to right (top to bottom).
- * The squeegee is never mirrored: its green rubber edge always sits against the frog
- * print (it trails when printing right to left, leads when wiping left to right).
+ * The green rubber edge trails both ways: printing, it faces the frog print it leaves
+ * behind; wiping, the squeegee is mirrored (.squeegee--reverse) so it faces the page
+ * being revealed (decided Dec 14).
  *
  * Positions along the pull axis (x on computers, y on phones), in px; T = squeegee
  * thickness, S = screen size:
- * - forward: the squeegee goes from -T to S, print edge = squeegee + T × RUBBER
- * - backward: it goes from S to -T, print edge = squeegee + T × RUBBER too (same side)
+ * - backward (printing): from S to -T, print edge = squeegee + T × RUBBER
+ * - forward (wiping, mirrored): from -T to S, print edge = squeegee + T × (1 − RUBBER)
  * - the window shows the print on the side the squeegee has passed: its edge sits on the
  *   print edge, clamped so it is never past "fully covered" (0)
  * The print moves opposite to the window, so it stays still on screen.
@@ -130,13 +131,15 @@ function pull(mode) {
   const vertical = phone.matches;
   const backward = mode === 'cover';
   overlay.classList.toggle('squeegee--vertical', vertical);
+  overlay.classList.toggle('squeegee--reverse', !backward);
   overlay.classList.add('is-active');
 
   const screen = vertical ? window.innerHeight : window.innerWidth;
   const box = blade.getBoundingClientRect();
   const thick = (vertical ? box.height : box.width) || screen * 0.25;
-  // Where the print edge sits on the squeegee: on its green rubber edge (both directions).
-  const edgeOffset = thick * RUBBER;
+  // Where the print edge sits on the squeegee: on its green rubber edge, which is on the
+  // other side when the squeegee is mirrored for wiping.
+  const edgeOffset = backward ? thick * RUBBER : thick * (1 - RUBBER);
   /** @param {number} value */
   const move = (value) => (vertical ? `translate3d(0, ${value}px, 0)` : `translate3d(${value}px, 0, 0)`);
 
