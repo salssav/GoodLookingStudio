@@ -43,9 +43,10 @@
           "type": "_playground-project",
           "settings": {
             "image": "shopify://shop_images/IMAGE_TO_USED_FOR_THE_RECENT_WORK_PAGE.png",
-            "photo_1": "shopify://shop_images/IMG_0583_copie_1.heic",
-            "photo_2": "shopify://shop_images/estar-merch-31.avif",
+            "photo_1": "shopify://shop_images/estar-merch-31.avif",
+            "photo_2": "shopify://shop_images/IMG_0583_copie_1.heic",
             "photo_3": "shopify://shop_images/IMG_0718_1.heic",
+            "photo_4": "shopify://shop_images/IMG_0858_1.heic",
             "title": "",
             "client": "ESTAR MAGAZINE",
             "year": "December 2026",
