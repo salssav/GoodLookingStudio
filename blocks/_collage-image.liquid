@@ -124,62 +124,64 @@
   }
 
   /*
-    Desktop: two images per row (see work-collage). Each one takes a different share of its
-    column (--w), leans towards the middle (left column: end/centre, right column: start/
-    centre, so the pairs sit close together) and drops a different amount, in a repeating
-    8-step pattern (4 rows), so it looks laid out by hand. Never taller than ~70% of the
-    screen. Tightened Dec 14 (smaller images, half the gaps and drops).
+    Desktop: two images per row (see work-collage), big and spread evenly: each one is
+    centred in its column and fills most of it (--w, 84-100%), with a small sideways nudge
+    (--nudge, a few % left or right) and a small drop in a repeating 8-step pattern (4 rows),
+    so it looks laid out by hand without leaving big gaps. Never taller than ~80% of the
+    screen. (Dec 14: leaning towards the middle with smaller images looked lopsided.)
   */
   @media screen and (min-width: 750px) {
     .gallery-item {
-      --w: 70%;
-      inline-size: min(var(--w), calc(70svh * var(--ratio)));
+      --w: 92%;
+      justify-self: center;
+      inline-size: min(var(--w), calc(80svh * var(--ratio)));
+      translate: var(--nudge, 0%) 0;
     }
 
     .gallery-item:nth-child(8n + 1) {
-      --w: 82%;
-      justify-self: end;
+      --w: 96%;
+      --nudge: -3%;
     }
 
     .gallery-item:nth-child(8n + 2) {
-      --w: 62%;
-      justify-self: start;
-      margin-block-start: clamp(2rem, 7vw, 7rem);
+      --w: 86%;
+      --nudge: 4%;
+      margin-block-start: clamp(1rem, 3vw, 3rem);
     }
 
     .gallery-item:nth-child(8n + 3) {
-      --w: 58%;
-      justify-self: center;
+      --w: 92%;
+      --nudge: 0%;
       margin-block-start: clamp(0.25rem, 1vw, 1rem);
     }
 
     .gallery-item:nth-child(8n + 4) {
-      --w: 76%;
-      justify-self: start;
+      --w: 100%;
+      --nudge: -2%;
     }
 
     .gallery-item:nth-child(8n + 5) {
-      --w: 68%;
-      justify-self: end;
-      margin-block-start: clamp(1rem, 4vw, 4rem);
-    }
-
-    .gallery-item:nth-child(8n + 6) {
-      --w: 56%;
-      justify-self: center;
-      margin-block-start: clamp(0.5rem, 1.5vw, 1.5rem);
-    }
-
-    .gallery-item:nth-child(8n + 7) {
-      --w: 64%;
-      justify-self: end;
+      --w: 88%;
+      --nudge: 3%;
       margin-block-start: clamp(0.5rem, 2vw, 2rem);
     }
 
+    .gallery-item:nth-child(8n + 6) {
+      --w: 94%;
+      --nudge: -4%;
+      margin-block-start: clamp(0.25rem, 1vw, 1rem);
+    }
+
+    .gallery-item:nth-child(8n + 7) {
+      --w: 90%;
+      --nudge: 2%;
+      margin-block-start: clamp(0.5rem, 1.5vw, 1.5rem);
+    }
+
     .gallery-item:nth-child(8n + 8) {
-      --w: 80%;
-      justify-self: start;
-      margin-block-start: clamp(1.5rem, 5vw, 5rem);
+      --w: 98%;
+      --nudge: -2%;
+      margin-block-start: clamp(0.75rem, 2.5vw, 2.5rem);
     }
   }
 {% endstylesheet %}
