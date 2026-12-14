@@ -42,18 +42,20 @@
   }
 
   /*
-    Desktop: --gallery-columns images per row (2: two big images per row; 3 was tried and dropped). Each image keeps its own proportions;
-    its width, side and drop come from a repeating pattern in _collage-image, so the rows
-    never line up like a tidy grid (like the World page on jetserviceworldwide.com).
+    Desktop (Dec 14, 2026, like the home page of jetserviceworldwide.com): two equal columns
+    almost edge to edge, every image filling its column at its own proportions, rows lined
+    up at the top, small even gaps. Tight, little white space; the work fills the page.
+    --gallery-columns: images per row. --gallery-gap: the space between them.
   */
   @media screen and (min-width: 750px) {
     .off-gallery__list {
       --gallery-columns: 2;
+      --gallery-gap: clamp(0.5rem, 0.75vw, 0.75rem);
       display: grid;
       grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
       align-items: start;
-      gap: clamp(1.25rem, 3vw, 3rem) clamp(1rem, 2.5vw, 2.5rem); /* rows, columns (tighter since Dec 14) */
-      padding: clamp(1rem, 3vw, 2.5rem) var(--page-margin, 1rem) 0;
+      gap: var(--gallery-gap);
+      padding: var(--gallery-gap) var(--gallery-gap) 0;
     }
   }
 {% endstylesheet %}

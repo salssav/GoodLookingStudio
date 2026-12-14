@@ -158,19 +158,6 @@
     transform: translateX(106vw) rotate(90deg);
   }
 
-  /*
-    Travelling backward (the printing pull: right to left, bottom to top on phones), the
-    squeegee is mirrored so its rubber edge leads.
-  */
-  .squeegee--reverse .squeegee__blade {
-    transform: scaleX(-1);
-  }
-
-  /* Phones, backward: mirror the flat squeegee too (rubber edge up). 352 / 1256 = its shape. */
-  .squeegee--vertical.squeegee--reverse .squeegee__blade {
-    transform: translate(106vw, calc(106vw * 352 / 1256)) rotate(90deg) scaleX(-1);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .squeegee {
       display: none;
