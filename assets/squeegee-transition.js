@@ -22,7 +22,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 749px)');
 
 /** The look and timing (as in Valentina's demo). */
-const DURATION = 700; // ms per pull
+const DURATION = 950; // ms per pull (700 in the demo; made a bit slower, Dec 14)
 const FPS = 12; // stepped like stop-motion: the squeegee jumps between positions
 const WOBBLE = 0.8; // degrees of random tilt per frame
 const JITTER = 6; // px of random sideways shake per frame
@@ -107,11 +107,16 @@ if (overlay && win && print && pullEl && blade) {
 /**
  * One pull of the squeegee across the screen.
  *
- * Positions along the pull axis (x on computers, y on phones), in px:
- * - squeegee: from -T (just off screen) to S (just past the far edge); T = its thickness
- * - print edge = squeegee + T × RUBBER
- * - cover: the window's far edge follows the print edge (it ends exactly at 0 = covered)
- * - reveal: the window's near edge follows the print edge (it starts exactly at 0)
+ * DIRECTIONS: the cover pull (printing) goes BACKWARD, right to left (bottom to top on
+ * phones); the reveal pull (wiping off) goes FORWARD, left to right (top to bottom).
+ * Going backward the squeegee is mirrored (.squeegee--reverse) so its rubber leads.
+ *
+ * Positions along the pull axis (x on computers, y on phones), in px; T = squeegee
+ * thickness, S = screen size:
+ * - forward: the squeegee goes from -T to S, print edge = squeegee + T × RUBBER
+ * - backward: it goes from S to -T, print edge = squeegee + T × (1 − RUBBER)
+ * - the window shows the print on the side the squeegee has passed: its edge sits on the
+ *   print edge, clamped so it is never past "fully covered" (0)
  * The print moves opposite to the window, so it stays still on screen.
  *
  * @param {'cover' | 'reveal'} mode
@@ -122,13 +127,17 @@ function pull(mode) {
     return Promise.resolve();
   }
   const vertical = phone.matches;
+  const backward = mode === 'cover';
   overlay.classList.toggle('squeegee--vertical', vertical);
+  overlay.classList.toggle('squeegee--reverse', backward);
   overlay.classList.add('is-active');
 
   const screen = vertical ? window.innerHeight : window.innerWidth;
   const box = blade.getBoundingClientRect();
   const thick = (vertical ? box.height : box.width) || screen * 0.25;
-  const edgeOffset = thick * RUBBER;
+  // Where the print edge sits on the squeegee: just behind the rubber, which faces the way
+  // it travels.
+  const edgeOffset = backward ? thick * (1 - RUBBER) : thick * RUBBER;
   /** @param {number} value */
   const move = (value) => (vertical ? `translate3d(0, ${value}px, 0)` : `translate3d(${value}px, 0, 0)`);
 
@@ -146,13 +155,15 @@ function pull(mode) {
   for (let i = 0; i <= count; i++) {
     const offset = i / count;
     const still = i === 0 || i === count;
-    const bladeAt = -thick + (screen + thick) * easeInOut(offset);
+    const travelled = (screen + thick) * easeInOut(offset);
+    const bladeAt = backward ? screen - travelled : -thick + travelled;
     const shake = still ? 0 : (Math.random() - 0.5) * JITTER;
     const tilt = still ? 0 : (Math.random() - 0.5) * WOBBLE;
     const printEdge = bladeAt + edgeOffset;
-    // cover: the window's far edge sits on the print edge (never past "fully covered");
-    // reveal: its near edge does (never before "fully covered").
-    const windowAt = mode === 'cover' ? Math.min(0, printEdge - screen) : Math.max(0, printEdge);
+    // The print is on the far side of the edge when covering backward or wiping forward
+    // (window's near edge on the print edge), on the near side otherwise (far edge on it).
+    const printAfterEdge = backward === (mode === 'cover');
+    const windowAt = printAfterEdge ? Math.max(0, printEdge) : Math.min(0, printEdge - screen);
     const bladeMove = vertical
       ? `translate3d(${shake}px, ${bladeAt}px, 0)`
       : `translate3d(${bladeAt}px, ${shake}px, 0)`;
