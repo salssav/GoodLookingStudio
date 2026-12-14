@@ -46,11 +46,11 @@
           "type": "_playground-project",
           "settings": {
             "image": "shopify://shop_images/IMAGE_TO_USED_FOR_THE_RECENT_WORK_PAGE_1.png",
-            "title": "Project title",
-            "client": "",
-            "year": "",
-            "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
-            "techniques": "Technique used",
+            "title": "NEW AGE — MAAT",
+            "client": "João Pimenta Gomes",
+            "year": "September 2026",
+            "description": "<p>Merchandise produced for <em>New Age</em>, an exhibition by João Pimenta Gomes at MAAT in Lisbon. The collection was printed in-house using traditional screen printing techniques.</p>",
+            "techniques": "SCREENPRINTING",
             "link": "",
             "link_label": "See the service"
           },
