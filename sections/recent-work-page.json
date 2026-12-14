@@ -23,9 +23,7 @@
             "client": "",
             "year": "",
             "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
-            "techniques": "Technique used",
-            "link": "",
-            "link_label": "See the service"
+            "techniques": "Technique used"
           },
           "blocks": {}
         },
@@ -37,9 +35,7 @@
             "client": "",
             "year": "SEPTEMBER 2026",
             "description": "<p>A custom graphic developed for Tôpette Skateshop, designed for use across skateboard decks and clothing. The artwork was created specifically for the shop and adapted to different formats.</p>",
-            "techniques": "GRAPHIC DESIGN",
-            "link": "",
-            "link_label": "See the service"
+            "techniques": "GRAPHIC DESIGN"
           },
           "blocks": {}
         },
@@ -51,9 +47,7 @@
             "client": "ESTAR MAGAZINE",
             "year": "December 2026",
             "description": "<p>A full collection produced for Estar Magazine, featuring custom graphics printed in-house using traditional screen printing techniques.</p>",
-            "techniques": "SCREENPRINTING",
-            "link": "https://estarmagazine.com/collections/all",
-            "link_label": "See the service"
+            "techniques": "SCREENPRINTING"
           },
           "blocks": {}
         },
@@ -65,9 +59,7 @@
             "client": "João Pimenta Gomes",
             "year": "September 2026",
             "description": "<p>Merchandise produced for <em>New Age</em>, an exhibition by João Pimenta Gomes at MAAT in Lisbon. The collection was printed in-house using traditional screen printing techniques.</p>",
-            "techniques": "SCREENPRINTING",
-            "link": "",
-            "link_label": "See the service"
+            "techniques": "SCREENPRINTING"
           },
           "blocks": {}
         }
@@ -79,7 +71,7 @@
         "project_7"
       ],
       "settings": {
-        "hint": "Drag the photos around. Click one to see the project."
+        "hint": "Drag the photos around, scroll to zoom. Click one to see the project."
       }
     }
   },

@@ -1262,6 +1262,17 @@
     },
     "service": {
       "name": "Service",
+      "title_info": "Projects on Recent Work link here when their technique has the same name (e.g. \"Screenprinting\").",
+      "icon": "Icon",
+      "icon_auto": "Automatic (from the title)",
+      "icon_screenprinting": "Screen printing",
+      "icon_embroidery": "Embroidery",
+      "icon_dtf": "DTF / transfer",
+      "icon_design": "Graphic design",
+      "icon_star": "Star",
+      "icon_none": "No icon",
+      "icon_image": "Your own icon",
+      "icon_image_info": "Optional. Replaces the icon above. A simple black drawing on a transparent background (PNG or SVG) works best.",
       "details": "Details",
       "included_heading": "\"What's included\" title",
       "included": "What's included",
@@ -1357,10 +1368,7 @@
       "photos_info": "Shown with the main photo in the project panel. Visitors switch between them with the arrows or by swiping.",
       "photo": "Photo",
       "techniques": "Techniques",
-      "techniques_info": "E.g. \"Screen printing, 3 colours on organic cotton\".",
-      "link": "Link",
-      "link_info": "Leave empty to link to the Services page.",
-      "link_label_info": "Clear it to hide the link."
+      "techniques_info": "Separate with commas, e.g. \"Screenprinting, Embroidery\". Each one becomes a link to the service with the same name on the Services page."
     },
     "studio_text": {
       "name": "Text",

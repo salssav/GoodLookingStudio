@@ -1,10 +1,12 @@
 {% comment %}
   Section contract.
-  Lists the studio's services as numbered rows (image + details), one
-  `_service` block per service. Tibo adds, removes and reorders services in
+  Lists the studio's services as numbered CARDS on a flat grid with shared
+  lines (title top left, icon top right, info below; inspired by the
+  structure of thirdandgrove.com/services, without its overlapping cards and
+  without photos), one `_service` block per service. Tibo adds, removes and reorders services in
   the theme editor; numbering (01, 02...) is automatic via a CSS counter.
   Each service gets an anchor id from its title, so other pages can link to
-  e.g. /pages/services#screen-printing.
+  e.g. /pages/services#screenprinting (title, lowercase, no spaces/dashes).
   @example
   <!-- Services page template (page.services.json), or added on any page as "Services" -->
 {% endcomment %}
@@ -27,9 +29,16 @@
 </section>
 
 {% stylesheet %}
+  /*
+    The cards sit side by side (three across on computers, one under the other on
+    phones) and share their lines like a printed grid: the list draws the top and
+    left lines, every card its right and bottom ones. Equal height per row.
+  */
   .services__list {
     display: grid;
-    gap: clamp(3rem, 8vw, 6rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    border-block-start: 1px solid currentcolor;
+    border-inline-start: 1px solid currentcolor;
     counter-reset: service;
   }
 {% endstylesheet %}

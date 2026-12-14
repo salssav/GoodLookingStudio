@@ -1164,6 +1164,17 @@
     },
     "service": {
       "name": "Service",
+      "title_info": "Les projets de Recent Work renvoient ici quand leur technique porte le même nom (par ex. « Screenprinting »).",
+      "icon": "Icône",
+      "icon_auto": "Automatique (selon le titre)",
+      "icon_screenprinting": "Sérigraphie",
+      "icon_embroidery": "Broderie",
+      "icon_dtf": "DTF / transfert",
+      "icon_design": "Design graphique",
+      "icon_star": "Étoile",
+      "icon_none": "Aucune icône",
+      "icon_image": "Ton icône",
+      "icon_image_info": "Optionnel. Remplace l'icône ci-dessus. Un dessin noir simple sur fond transparent (PNG ou SVG) marche le mieux.",
       "details": "Détails",
       "included_heading": "Titre « Ce qui est inclus »",
       "included": "Ce qui est inclus",
@@ -1259,10 +1270,7 @@
       "photos_info": "Affichées avec la photo principale dans le panneau du projet. Les visiteurs passent de l'une à l'autre avec les flèches ou en glissant.",
       "photo": "Photo",
       "techniques": "Techniques",
-      "techniques_info": "Par ex. « Sérigraphie, 3 couleurs sur coton bio ».",
-      "link": "Lien",
-      "link_info": "Laisse vide pour renvoyer vers la page Services.",
-      "link_label_info": "Vide-le pour masquer le lien."
+      "techniques_info": "Sépare par des virgules, par ex. « Screenprinting, Embroidery ». Chacune devient un lien vers le service du même nom sur la page Services."
     },
     "studio_text": {
       "name": "Texte",

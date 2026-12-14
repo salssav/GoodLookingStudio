@@ -13,7 +13,7 @@
 {%- liquid
   assign service_link = block.settings.link
   if service_link == blank
-    assign service_anchor = block.settings.title | handleize
+    assign service_anchor = block.settings.title | handleize | remove: '-'
     assign service_link = '/pages/services#' | append: service_anchor
   endif
 -%}

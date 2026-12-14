@@ -157,7 +157,8 @@
         "border_radius": 0,
         "padding-block-start": 40,
         "padding-block-end": 40
-      }
+      },
+      "disabled": true
     },
     "section_3gKttE": {
       "type": "section",
@@ -314,7 +315,8 @@
         "border_radius": 0,
         "padding-block-start": 40,
         "padding-block-end": 40
-      }
+      },
+      "disabled": true
     },
     "section_gU6EYM": {
       "type": "section",
@@ -471,10 +473,64 @@
         "border_radius": 0,
         "padding-block-start": 40,
         "padding-block-end": 40
+      },
+      "disabled": true
+    },
+    "services_cards": {
+      "type": "services",
+      "blocks": {
+        "service_screenprinting": {
+          "type": "_service",
+          "settings": {
+            "title": "SCREENPRINTING",
+            "icon": "auto",
+            "description": "<p>Printed by hand, one colour at a time. From bold graphics and solid inks to halftones, bitmap patterns and textured effects, screen printing offers different ways to translate artwork onto fabric. Currently available for designs using a maximum of two colours.</p>",
+            "included_heading": "What's included",
+            "included": "",
+            "minimums": "",
+            "button_label": "Start a project",
+            "button_link": ""
+          }
+        },
+        "service_embroidery": {
+          "type": "_service",
+          "settings": {
+            "title": "EMBROIDERY",
+            "icon": "auto",
+            "description": "<p>Stitched directly into the fabric, adding texture and dimension to garments. From lettering and simple logos to custom graphic details, embroidery brings a different character to each piece. Ideal for apparel, caps and accessories.</p>",
+            "included_heading": "What's included",
+            "included": "",
+            "minimums": "",
+            "button_label": "Start a project",
+            "button_link": ""
+          }
+        },
+        "service_dtf": {
+          "type": "_service",
+          "settings": {
+            "title": "DTF",
+            "icon": "auto",
+            "description": "<p>Printed digitally and transferred onto fabric using heat and pressure. DTF allows for full-colour graphics, fine details, gradients and complex artwork. A versatile solution for bringing detailed visuals onto garments, with formats up to 40 × 50 cm.</p>",
+            "included_heading": "What's included",
+            "included": "",
+            "minimums": "",
+            "button_label": "Start a project",
+            "button_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "service_screenprinting",
+        "service_embroidery",
+        "service_dtf"
+      ],
+      "settings": {
+        "intro": ""
       }
     }
   },
   "order": [
+    "services_cards",
     "section_TjT7Rp",
     "section_3gKttE",
     "section_gU6EYM"

@@ -6,6 +6,8 @@
  *   tilts (spread out so they don't all pile up), popping in one after another.
  * - Drag a photo (mouse, pen or finger): it comes to the front, follows the pointer and
  *   tilts a little with the movement, then settles where it's dropped.
+ * - Scroll (mouse wheel / trackpad) over a photo: it zooms in or out around the pointer,
+ *   like quentinchambry.com's "scroll → resize".
  * - Click it (or Enter / Space on it): a panel slides in from the right with the
  *   project's info (copied from the photo's <template>): a photo gallery (swipe, the
  *   arrows or the keyboard's left / right keys), then the text. The tall bar on the
@@ -25,6 +27,11 @@ const WIDTHS_PHONE = [110, 130, 150, 170];
 const ROTATIONS = [-10, -6, -3, 0, 0, 3, 6, 10];
 /** Pixels the pointer must move before a press becomes a drag (else it's a click). */
 const DRAG_THRESHOLD = 5;
+/** Zoom: size change per wheel pixel, and the smallest / biggest photo width. */
+const ZOOM_SPEED = 0.0015;
+const ZOOM_MIN_WIDTH = 90;
+/** Biggest photo: this share of the table's width or height (whichever is hit first). */
+const ZOOM_MAX_SHARE = 0.75;
 /** Delay between photos popping in, ms. */
 const POP_STAGGER = 60;
 
@@ -35,7 +42,7 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, 
 
 /**
  * @typedef {{ el: HTMLElement, button: HTMLButtonElement, x: number, y: number, w: number,
- *   h: number, rot: number }} Item
+ *   h: number, rot: number, ratio: number }} Item
  */
 
 class WorkPlayground extends HTMLElement {
@@ -77,8 +84,9 @@ class WorkPlayground extends HTMLElement {
       if (!(el instanceof HTMLElement) || !(button instanceof HTMLButtonElement)) return [];
       el.querySelectorAll('img').forEach((img) => (img.draggable = false));
       /** @type {Item} */
-      const item = { el, button, x: 0, y: 0, w: 0, h: 0, rot: 0 };
+      const item = { el, button, x: 0, y: 0, w: 0, h: 0, rot: 0, ratio: 1 };
       this.#bindDrag(item, signal);
+      this.#bindZoom(item, signal);
       return [item];
     });
 
@@ -141,6 +149,7 @@ class WorkPlayground extends HTMLElement {
 
     this.#items.forEach((item, index) => {
       const ratio = parseFloat(getComputedStyle(item.el).getPropertyValue('--ratio')) || 1;
+      item.ratio = ratio;
       item.w = Math.min(pick(widths), this.#width - margin * 2);
       item.h = item.w / ratio;
       item.rot = pick(ROTATIONS);
@@ -277,6 +286,47 @@ class WorkPlayground extends HTMLElement {
         this.#open(item);
       },
       { signal }
+    );
+  }
+
+  /**
+   * Wheel / trackpad scroll over a photo zooms it in (scroll up) or out (scroll down),
+   * keeping the spot under the pointer in place. The page itself never scrolls from it.
+   *
+   * @param {Item} item
+   * @param {AbortSignal} signal
+   */
+  #bindZoom(item, signal) {
+    item.button.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY; // lines → px
+        const maxWidth = Math.max(
+          ZOOM_MIN_WIDTH,
+          Math.min(this.#width * ZOOM_MAX_SHARE, this.#height * ZOOM_MAX_SHARE * item.ratio)
+        );
+        const width = clamp(item.w * Math.exp(-delta * ZOOM_SPEED), ZOOM_MIN_WIDTH, maxWidth);
+        if (width === item.w) return;
+
+        // The point under the pointer, as a share of the photo, stays under the pointer.
+        const box = this.getBoundingClientRect();
+        const px = event.clientX - box.left;
+        const py = event.clientY - box.top;
+        const fx = (px - item.x) / item.w;
+        const fy = (py - item.y) / item.h;
+        item.w = width;
+        item.h = width / item.ratio;
+        item.x = px - fx * item.w;
+        item.y = py - fy * item.h;
+        item.el.style.setProperty('--item-width', `${item.w}px`);
+        item.el.style.zIndex = String(++this.#topZ);
+        item.el.classList.add('is-zooming');
+        clearTimeout(Number(item.el.dataset.zoomTimer));
+        item.el.dataset.zoomTimer = String(window.setTimeout(() => item.el.classList.remove('is-zooming'), 150));
+        this.#place(item);
+      },
+      { signal, passive: false }
     );
   }
 

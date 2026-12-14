@@ -2,7 +2,9 @@
   One project on the Recent Work playground (sections/work-playground): a
   photo on the table that can be dragged around, and the project's info for
   the side panel: a photo gallery (the main photo + up to 5 more), title,
-  client, year, story, techniques and a link to the service.
+  client, year, story and techniques. Each technique (comma-separated) links to
+  its service on the Services page: "Screenprinting" → /pages/services#screenprinting
+  (the same anchor the _service block gives itself, see there).
   The panel content waits in a <template>; work-playground.js moves a copy
   into the panel when the photo is clicked.
 
@@ -15,7 +17,6 @@
 {%- liquid
   assign image = block.settings.image
   assign title = block.settings.title | default: block.settings.client
-  assign service_link = block.settings.link | default: '/pages/services'
   assign view_label = 'gls.collage.view_project' | t
 
   # TEMP test media (until the real project photos are added): an empty project shows one
@@ -57,7 +58,7 @@
     {%- if image != blank -%}
       {%- render 'studio-image',
         image: image,
-        sizes: '(min-width: 750px) 22rem, 45vw',
+        sizes: '(min-width: 750px) 33vw, 45vw',
         class: 'playground-item__image',
         halftone: false
       -%}
@@ -173,13 +174,22 @@
       {%- if block.settings.techniques != blank -%}
         <section class="playground-project__part">
           <h3 class="playground-project__heading">{{ 'gls.work.techniques' | t }}</h3>
-          <p class="playground-project__info">{{ block.settings.techniques | escape }}</p>
+          {%- comment -%} One link per technique, to that service on the Services page. {%- endcomment -%}
+          <p class="playground-project__info">
+            {%- assign techniques = block.settings.techniques | split: ',' -%}
+            {%- for technique in techniques -%}
+              {%- assign technique_name = technique | strip -%}
+              {%- if technique_name == blank -%}{%- continue -%}{%- endif -%}
+              {%- assign technique_anchor = technique_name | handleize | remove: '-' -%}
+              <a class="playground-project__service" href="{{ routes.root_url | append: '/pages/services' | replace: '//', '/' }}#{{ technique_anchor }}">
+                {{- technique_name | escape -}}
+              </a>
+              {%- unless forloop.last %}, {% endunless -%}
+            {%- endfor -%}
+          </p>
         </section>
       {%- endif -%}
 
-      {%- if block.settings.link_label != blank -%}
-        <a class="playground-project__link" href="{{ service_link }}">{{ block.settings.link_label | escape }}</a>
-      {%- endif -%}
     </article>
   </template>
 </li>
@@ -250,20 +260,7 @@
       "id": "techniques",
       "label": "t:gls.playground_project.techniques",
       "info": "t:gls.playground_project.techniques_info",
-      "default": "Technique used"
-    },
-    {
-      "type": "url",
-      "id": "link",
-      "label": "t:gls.playground_project.link",
-      "info": "t:gls.playground_project.link_info"
-    },
-    {
-      "type": "text",
-      "id": "link_label",
-      "label": "t:gls.common.button_label",
-      "info": "t:gls.playground_project.link_label_info",
-      "default": "See the service"
+      "default": "Screenprinting"
     }
   ],
   "presets": [

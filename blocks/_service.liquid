@@ -1,7 +1,17 @@
 {% doc %}
-  One service row inside the Services section: auto-number, title, image,
-  description, "what's included" list, minimums label and a call-to-action
-  button. Rows alternate image left/right on desktop.
+  One service CARD inside the Services section (sections/services.liquid):
+  auto-number + title at the top left, a small line icon at the top right, and
+  the info below: description, "what's included" list, minimums and a
+  call-to-action button (pushed to the bottom so the buttons line up).
+  No photos: the type, the icon and the grid carry the page.
+
+  Anchor: the title in lowercase without spaces or dashes, so
+  "Screenprinting" and "Screen printing" both become #screenprinting. The
+  Recent Work panel's technique links and the _service-link block use the
+  same rule (handleize | remove: '-').
+
+  Icon: Tibo's own upload wins; otherwise the built-in icon picked in "Icon"
+  ("Automatic" picks one from the title).
 
   Reads its own `block.settings`; takes no render parameters.
 
@@ -10,7 +20,7 @@
 {% enddoc %}
 
 {%- liquid
-  assign service_anchor = block.settings.title | handleize
+  assign service_anchor = block.settings.title | handleize | remove: '-'
   if service_anchor == blank
     assign service_anchor = 'service-' | append: block.id
   endif
@@ -18,6 +28,24 @@
 
   # No link set? Use the project request page.
   assign button_link = block.settings.button_link | default: '/pages/lets-get-to-work'
+
+  # Built-in icon: the one picked, or (Automatic) guessed from the title.
+  assign icon = block.settings.icon
+  if icon == 'auto'
+    assign icon = 'star'
+    if service_anchor contains 'screen' or service_anchor contains 'serigra' or service_anchor contains 'print'
+      assign icon = 'screenprinting'
+    endif
+    if service_anchor contains 'embroider' or service_anchor contains 'brod' or service_anchor contains 'bord'
+      assign icon = 'embroidery'
+    endif
+    if service_anchor contains 'dtf' or service_anchor contains 'transfer'
+      assign icon = 'dtf'
+    endif
+    if service_anchor contains 'design'
+      assign icon = 'design'
+    endif
+  endif
 -%}
 
 <article
@@ -26,121 +54,232 @@
   aria-labelledby="{{ title_id }}"
   {{ block.shopify_attributes }}
 >
-  <div class="service__media">
-    {%- render 'studio-image',
-      image: block.settings.image,
-      sizes: '(min-width: 750px) 50vw, 100vw',
-      class: 'service__image'
-    -%}
-  </div>
-
-  <div class="service__body">
-    <h2 id="{{ title_id }}" class="service__title h2">
+  <header class="service__top">
+    <h2 id="{{ title_id }}" class="service__title">
       <span class="service__number" aria-hidden="true"></span>
       {{- block.settings.title | escape -}}
     </h2>
 
+    {%- if block.settings.icon_image != blank -%}
+      <div class="service__icon">
+        {{ block.settings.icon_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', class: 'service__icon-image' }}
+      </div>
+    {%- elsif icon != 'none' -%}
+      <div class="service__icon">
+        {%- comment -%} Flat line icons, drawn in the text colour. {%- endcomment -%}
+        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2">
+          {%- case icon -%}
+            {%- when 'screenprinting' -%}
+              {%- comment -%} Screen frame + print area + squeegee. {%- endcomment -%}
+              <rect x="5" y="5" width="38" height="28" />
+              <rect x="11" y="11" width="26" height="16" stroke-dasharray="3 2" />
+              <rect x="12" y="36" width="24" height="5" />
+              <path d="M14 45h20" />
+            {%- when 'embroidery' -%}
+              {%- comment -%} Needle and thread + a row of stitches. {%- endcomment -%}
+              <path d="M12 34L40 6" />
+              <ellipse cx="37" cy="9" rx="1.5" ry="3" transform="rotate(45 37 9)" />
+              <path d="M37 9c-10 2-20 8-18 15s-12 6-13 12" />
+              <path d="M4 44h40" stroke-dasharray="5 3" />
+            {%- when 'dtf' -%}
+              {%- comment -%} Transfer sheet + heat. {%- endcomment -%}
+              <path d="M16 4c-3 3 3 5 0 8M24 4c-3 3 3 5 0 8M32 4c-3 3 3 5 0 8" />
+              <path d="M8 18h32v26H8z" />
+              <path d="M14 26h20M14 32h20M14 38h12" />
+            {%- when 'design' -%}
+              {%- comment -%} Pen nib. {%- endcomment -%}
+              <path d="M24 4l12 18-12 22-12-22z" />
+              <circle cx="24" cy="24" r="2.5" />
+              <path d="M24 4v17.5" />
+            {%- else -%}
+              {%- comment -%} Starburst, like a sticker. {%- endcomment -%}
+              <path d="M24 4l4 9 9-4-4 9 9 4-9 4 4 9-9-4-4 9-4-9-9 4 4-9-9-4 9-4-4-9 9 4z" />
+          {%- endcase -%}
+        </svg>
+      </div>
+    {%- endif -%}
+  </header>
+
+  <div class="service__body">
     {%- if block.settings.description != blank -%}
-      <div class="service__description rte">{{ block.settings.description }}</div>
+      <div class="service__description">{{ block.settings.description }}</div>
     {%- endif -%}
 
     {%- if block.settings.included != blank -%}
       <div class="service__included">
         {%- if block.settings.included_heading != blank -%}
-          <h3 class="service__included-heading studio-label">{{ block.settings.included_heading | escape }}</h3>
+          <h3 class="service__heading">{{ block.settings.included_heading | escape }}</h3>
         {%- endif -%}
-        <div class="rte">{{ block.settings.included }}</div>
+        <div class="service__list">{{ block.settings.included }}</div>
       </div>
     {%- endif -%}
 
     {%- if block.settings.minimums != blank -%}
       <p class="service__minimums">{{ block.settings.minimums | escape }}</p>
     {%- endif -%}
-
-    {%- if block.settings.button_label != blank -%}
-      <a class="button service__button" href="{{ button_link }}">
-        {{- block.settings.button_label | escape -}}
-      </a>
-    {%- endif -%}
   </div>
+
+  {%- if block.settings.button_label != blank -%}
+    <a class="service__button" href="{{ button_link }}">
+      {{- block.settings.button_label | escape -}}
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 12h17M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
+    </a>
+  {%- endif -%}
 </article>
 
 {% stylesheet %}
+  /*
+    A card on the services grid (the grid and its outer lines live in services.liquid):
+    title top left, icon top right, info below, button at the bottom.
+  */
   .service {
-    display: grid;
-    gap: var(--gap-xl);
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    min-inline-size: 0;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-inline-end: 1px solid currentcolor;
+    border-block-end: 1px solid currentcolor;
     counter-increment: service;
+    container-type: inline-size;
+    /* Arriving from a link (#screenprinting): land below the sticky menu. */
+    scroll-margin-block-start: calc(var(--header-group-height, 5rem) + 1rem);
+    transition: background-color 0.2s;
   }
 
-  .service__media {
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    min-width: 0;
+  /* The service a link pointed to gets a light paper tone, so you see where you landed. */
+  .service:target {
+    background-color: color-mix(in srgb, currentcolor 5%, transparent);
   }
 
-  .service__body {
-    display: grid;
-    gap: var(--gap-lg);
-    min-width: 0;
+  .service__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
   }
 
   .service__title {
     display: grid;
-    gap: var(--gap-2xs);
+    gap: 0.75rem;
     margin: 0;
+    /* As big as the card allows: a long one-word title (SCREENPRINTING) stays on one line. */
+    font-size: min(var(--font-size--h3), 8.5cqi);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
     overflow-wrap: break-word;
   }
 
-  /* Big auto number (01, 02...), styled like an ink stamp numeral. */
+  /* Auto number (01, 02...), small spaced label above the title. */
   .service__number::before {
     content: counter(service, decimal-leading-zero);
-    font-size: 0.5em;
-    letter-spacing: 0.05em;
-    color: rgb(var(--color-foreground-rgb) / var(--opacity-50, 0.5));
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
   }
 
-  .service__included {
+  .service__icon {
+    flex: none;
+    inline-size: clamp(2.5rem, 4vw, 3.25rem);
+  }
+
+  .service__icon svg,
+  .service__icon-image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .service__icon svg {
+    transition: transform 0.3s ease;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .service:hover .service__icon svg {
+      transform: rotate(-8deg);
+    }
+  }
+
+  .service__body {
     display: grid;
-    gap: var(--gap-sm);
-  }
-
-  .service__included-heading {
-    margin: 0;
+    gap: 1.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
   }
 
   .service__description > :first-child,
-  .service__included .rte > :first-child {
+  .service__list > :first-child {
     margin-block-start: 0;
   }
 
   .service__description > :last-child,
-  .service__included .rte > :last-child {
+  .service__list > :last-child {
     margin-block-end: 0;
+  }
+
+  .service__included {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  /* Section titles inside a card: bold, a step above the text. */
+  .service__heading {
+    margin: 0;
+    font-size: var(--font-size--h5, 1rem);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .service__list ul {
+    padding-inline-start: 1.1em;
   }
 
   /* Minimums read like a ticket stub: dashed tear line on top. */
   .service__minimums {
     margin: 0;
-    padding-block-start: var(--padding-md);
+    padding-block-start: 1rem;
     border-block-start: 1px dashed currentcolor;
-    font-weight: 600;
+    font-weight: 700;
   }
 
+  /* The button sits at the bottom of the card, so all cards' buttons line up. */
   .service__button {
-    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-start: auto;
+    padding: 0.875rem 1rem;
+    border: 1px solid currentcolor;
+    font-weight: 700;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
   }
 
-  @media screen and (min-width: 750px) {
-    .service {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(2rem, 5vw, 5rem);
-      align-items: center;
+  .service__button svg {
+    transition: transform 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .service__button:hover {
+      background-color: var(--color-foreground);
+      color: var(--color-background);
     }
 
-    /* Alternate sides for a looser, editorial rhythm. */
-    .service:nth-child(even) .service__media {
-      order: 2;
+    .service__button:hover svg {
+      transform: translateX(0.25rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service,
+    .service__button,
+    .service__button svg {
+      transition: none;
     }
   }
 {% endstylesheet %}
@@ -153,12 +292,50 @@
       "type": "text",
       "id": "title",
       "label": "t:gls.common.title",
+      "info": "t:gls.service.title_info",
       "default": "Service name"
     },
     {
+      "type": "select",
+      "id": "icon",
+      "label": "t:gls.service.icon",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:gls.service.icon_auto"
+        },
+        {
+          "value": "screenprinting",
+          "label": "t:gls.service.icon_screenprinting"
+        },
+        {
+          "value": "embroidery",
+          "label": "t:gls.service.icon_embroidery"
+        },
+        {
+          "value": "dtf",
+          "label": "t:gls.service.icon_dtf"
+        },
+        {
+          "value": "design",
+          "label": "t:gls.service.icon_design"
+        },
+        {
+          "value": "star",
+          "label": "t:gls.service.icon_star"
+        },
+        {
+          "value": "none",
+          "label": "t:gls.service.icon_none"
+        }
+      ],
+      "default": "auto"
+    },
+    {
       "type": "image_picker",
-      "id": "image",
-      "label": "t:gls.common.image"
+      "id": "icon_image",
+      "label": "t:gls.service.icon_image",
+      "info": "t:gls.service.icon_image_info"
     },
     {
       "type": "richtext",
