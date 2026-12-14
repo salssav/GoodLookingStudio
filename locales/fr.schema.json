@@ -1255,6 +1255,9 @@
     },
     "playground_project": {
       "name": "Projet",
+      "photos_header": "Plus de photos",
+      "photos_info": "Affichées avec la photo principale dans le panneau du projet. Les visiteurs passent de l'une à l'autre avec les flèches ou en glissant.",
+      "photo": "Photo",
       "techniques": "Techniques",
       "techniques_info": "Par ex. « Sérigraphie, 3 couleurs sur coton bio ».",
       "link": "Lien",

@@ -405,7 +405,9 @@
     "work": {
       "project": "Projeto",
       "close": "Fechar",
-      "techniques": "Técnicas"
+      "techniques": "Técnicas",
+      "previous": "Foto anterior",
+      "next": "Foto seguinte"
     },
     "nav": {
       "main": "Principal",

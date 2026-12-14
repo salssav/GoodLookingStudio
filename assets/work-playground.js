@@ -7,8 +7,10 @@
  * - Drag a photo (mouse, pen or finger): it comes to the front, follows the pointer and
  *   tilts a little with the movement, then settles where it's dropped.
  * - Click it (or Enter / Space on it): a panel slides in from the right with the
- *   project's info (copied from the photo's <template>). X, Escape or a click on the
- *   table closes it; clicking another photo swaps the project.
+ *   project's info (copied from the photo's <template>): a photo gallery (swipe, the
+ *   arrows or the keyboard's left / right keys), then the text. The tall bar on the
+ *   panel's left edge (arrow pointing right), Escape or a click on the table slides it
+ *   back out; clicking another photo swaps the project.
  * - prefers-reduced-motion: no pop-in, tilt or sliding.
  * Without JS the photos stay in a simple wrapping row.
  */
@@ -51,6 +53,8 @@ class WorkPlayground extends HTMLElement {
   #openFor = null;
   /** @type {number | undefined} */
   #closeTimer;
+  /** @type {AbortController | null} the open project's gallery listeners */
+  #gallery = null;
 
   /** @type {AbortController | null} */
   #listeners = null;
@@ -286,6 +290,7 @@ class WorkPlayground extends HTMLElement {
     clearTimeout(this.#closeTimer);
     content.replaceChildren(template.content.cloneNode(true));
     panel.scrollTop = 0;
+    this.#bindGallery(content);
     this.#openFor = item.button;
     if (panel.hidden) {
       panel.hidden = false;
@@ -305,6 +310,7 @@ class WorkPlayground extends HTMLElement {
     this.#closeTimer = window.setTimeout(
       () => {
         panel.hidden = true;
+        this.#gallery?.abort();
         this.#panelContent?.replaceChildren();
       },
       reducedMotion.matches ? 0 : 480
@@ -312,11 +318,51 @@ class WorkPlayground extends HTMLElement {
     if (returnFocus) opener?.focus({ preventScroll: true });
   }
 
+  /**
+   * The open project's photo gallery: a row of photos that snaps one at a time (swipe on
+   * touch screens), the arrows step through it and the counter follows.
+   *
+   * @param {HTMLElement} content
+   */
+  #bindGallery(content) {
+    this.#gallery?.abort();
+    this.#gallery = null;
+    this.#galleryStep = null;
+    const track = content.querySelector('[data-gallery-track]');
+    const count = content.querySelector('[data-gallery-count]');
+    if (!(track instanceof HTMLElement) || !count) return;
+
+    this.#gallery = new AbortController();
+    const { signal } = this.#gallery;
+    const total = track.children.length;
+    const current = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    /** @param {number} index */
+    const go = (index) => {
+      const target = (index + total) % total; // wraps around at both ends
+      track.scrollTo({ left: target * track.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    };
+
+    content.querySelector('[data-gallery-prev]')?.addEventListener('click', () => go(current() - 1), { signal });
+    content.querySelector('[data-gallery-next]')?.addEventListener('click', () => go(current() + 1), { signal });
+    track.addEventListener('scroll', () => (count.textContent = `${current() + 1} / ${total}`), {
+      signal,
+      passive: true,
+    });
+    this.#galleryStep = (step) => go(current() + step);
+  }
+
+  /** @type {((step: number) => void) | null} steps the open gallery (keyboard) */
+  #galleryStep = null;
+
   /** @param {KeyboardEvent} event */
   #onKeydown = (event) => {
-    if (event.key === 'Escape' && this.#panel && !this.#panel.hidden) {
+    if (!this.#panel || this.#panel.hidden) return;
+    if (event.key === 'Escape') {
       event.preventDefault();
       this.#close(true);
+    } else if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && this.#galleryStep) {
+      event.preventDefault();
+      this.#galleryStep(event.key === 'ArrowLeft' ? -1 : 1);
     }
   };
 }

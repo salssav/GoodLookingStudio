@@ -1,7 +1,8 @@
 {% doc %}
   One project on the Recent Work playground (sections/work-playground): a
   photo on the table that can be dragged around, and the project's info for
-  the side panel (title, client, year, story, techniques, link to the service).
+  the side panel: a photo gallery (the main photo + up to 5 more), title,
+  client, year, story, techniques and a link to the service.
   The panel content waits in a <template>; work-playground.js moves a copy
   into the panel when the photo is clicked.
 
@@ -72,42 +73,108 @@
     {%- endif -%}
   </button>
 
+  {%- liquid
+    # The panel's photos: the main photo (the one on the table) plus up to 5 more.
+    assign photo_count = 1
+    for i in (1..5)
+      assign extra_key = 'photo_' | append: i
+      if block.settings[extra_key] != blank
+        assign photo_count = photo_count | plus: 1
+      endif
+    endfor
+    # TEMP test media: an empty project's gallery shows 3 logo versions, so it can be tried.
+    if image == blank
+      assign photo_count = photo_count | plus: 2
+    endif
+  -%}
   <template data-project>
     <article class="playground-project">
-      {%- if image != blank -%}
-        {%- render 'studio-image',
-          image: image,
-          sizes: '(min-width: 750px) 50vw, 100vw',
-          class: 'playground-project__image',
-          halftone: false
-        -%}
-      {%- else -%}
-        <img
-          class="studio-image playground-project__image"
-          src="{{ test_src }}"
-          width="{{ test_logo[1] }}"
-          height="{{ test_logo[2] }}"
-          alt=""
-        >
-      {%- endif -%}
+      {%- comment -%} Photo gallery: swipe, arrows or the keyboard's arrow keys (work-playground.js). {%- endcomment -%}
+      <div class="playground-gallery" data-gallery>
+        <div class="playground-gallery__track" data-gallery-track>
+          <figure class="playground-gallery__slide">
+            {%- if image != blank -%}
+              {%- render 'studio-image',
+                image: image,
+                sizes: '(min-width: 750px) 40vw, 90vw',
+                class: 'playground-gallery__image',
+                halftone: false
+              -%}
+            {%- else -%}
+              <img
+                class="studio-image playground-gallery__image"
+                src="{{ test_src }}"
+                width="{{ test_logo[1] }}"
+                height="{{ test_logo[2] }}"
+                alt=""
+              >
+            {%- endif -%}
+          </figure>
+          {%- if image == blank -%}
+            {%- for step in (1..2) -%}
+              {%- assign extra_index = test_index | plus: step | modulo: 9 -%}
+              {%- assign extra_logo = test_logos[extra_index] | split: ':' -%}
+              <figure class="playground-gallery__slide">
+                <img
+                  class="studio-image playground-gallery__image"
+                  src="{{ extra_logo[0] | asset_url }}"
+                  width="{{ extra_logo[1] }}"
+                  height="{{ extra_logo[2] }}"
+                  alt=""
+                  loading="lazy"
+                >
+              </figure>
+            {%- endfor -%}
+          {%- endif -%}
+          {%- for i in (1..5) -%}
+            {%- assign extra_key = 'photo_' | append: i -%}
+            {%- assign extra = block.settings[extra_key] -%}
+            {%- if extra != blank -%}
+              <figure class="playground-gallery__slide">
+                {%- render 'studio-image',
+                  image: extra,
+                  sizes: '(min-width: 750px) 40vw, 90vw',
+                  class: 'playground-gallery__image',
+                  loading: 'lazy',
+                  halftone: false
+                -%}
+              </figure>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
 
-      {%- if title != blank -%}
-        <h2 class="playground-project__title">{{ title | escape }}</h2>
-      {%- endif -%}
+        {%- if photo_count > 1 -%}
+          <div class="playground-gallery__controls">
+            <button type="button" class="playground-gallery__arrow" data-gallery-prev aria-label="{{ 'gls.work.previous' | t }}">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M13 3L6 10l7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
+            </button>
+            <span class="playground-gallery__count" data-gallery-count aria-live="polite">1 / {{ photo_count }}</span>
+            <button type="button" class="playground-gallery__arrow" data-gallery-next aria-label="{{ 'gls.work.next' | t }}">
+              <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 3l7 7-7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
 
-      {%- if meta != blank -%}
-        <p class="playground-project__meta">{{ meta }}</p>
-      {%- endif -%}
+      {%- comment -%} Hierarchy: big bold title > small label > bold section titles > regular text. {%- endcomment -%}
+      <header class="playground-project__header">
+        {%- if title != blank -%}
+          <h2 class="playground-project__title">{{ title | escape }}</h2>
+        {%- endif -%}
+        {%- if meta != blank -%}
+          <p class="playground-project__meta">{{ meta }}</p>
+        {%- endif -%}
+      </header>
 
       {%- if block.settings.description != blank -%}
         <div class="playground-project__text">{{ block.settings.description }}</div>
       {%- endif -%}
 
       {%- if block.settings.techniques != blank -%}
-        <div>
-          <p class="playground-project__label">{{ 'gls.work.techniques' | t }}</p>
-          <p class="playground-project__techniques">{{ block.settings.techniques | escape }}</p>
-        </div>
+        <section class="playground-project__part">
+          <h3 class="playground-project__heading">{{ 'gls.work.techniques' | t }}</h3>
+          <p class="playground-project__info">{{ block.settings.techniques | escape }}</p>
+        </section>
       {%- endif -%}
 
       {%- if block.settings.link_label != blank -%}
@@ -125,6 +192,36 @@
       "type": "image_picker",
       "id": "image",
       "label": "t:gls.common.image"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.playground_project.photos_header",
+      "info": "t:gls.playground_project.photos_info"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_1",
+      "label": "t:gls.playground_project.photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_2",
+      "label": "t:gls.playground_project.photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_3",
+      "label": "t:gls.playground_project.photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_4",
+      "label": "t:gls.playground_project.photo"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_5",
+      "label": "t:gls.playground_project.photo"
     },
     {
       "type": "text",

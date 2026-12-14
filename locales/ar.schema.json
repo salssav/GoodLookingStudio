@@ -1255,6 +1255,9 @@
     },
     "playground_project": {
       "name": "Project",
+      "photos_header": "More photos",
+      "photos_info": "Shown with the main photo in the project panel. Visitors switch between them with the arrows or by swiping.",
+      "photo": "Photo",
       "techniques": "Techniques",
       "techniques_info": "E.g. \"Screen printing, 3 colours on organic cotton\".",
       "link": "Link",

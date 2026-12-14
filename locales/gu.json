@@ -398,7 +398,9 @@
     "work": {
       "project": "Project",
       "close": "Close",
-      "techniques": "Techniques"
+      "techniques": "Techniques",
+      "previous": "Previous photo",
+      "next": "Next photo"
     },
     "nav": {
       "main": "Main",
