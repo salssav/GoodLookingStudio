@@ -20,7 +20,7 @@
 
 {%- liquid
   # 'helvetica', 'inter' or 'ronzino'.
-  assign site_font = 'helvetica'
+  assign site_font = 'ronzino'
 -%}
 
 {%- case site_font -%}
@@ -114,5 +114,36 @@
     --font-subheading--style: normal;
     --font-heading--style: normal;
     --font-accent--style: normal;
+
+    /*
+      TYPE HIERARCHY (Dec 14, 2026): one scale for the whole site, replacing the sizes and
+      weights from Theme settings. Every Horizon heading and paragraph (and Tibo's own
+      text blocks) is built from these variables. Ronzino comes in 400 / 500 / 700.
+      Change a level here and it changes everywhere.
+    */
+    --font-heading--weight: 700; /* titles: bold */
+    --font-subheading--weight: 500; /* small headings and labels: medium */
+    --font-body--weight: 400; /* text: regular */
+
+    /* Sizes: big confident titles, a clear step between each level. */
+    --font-size--h1: clamp(3rem, 6vw, 5.5rem); /* page / display title */
+    --font-size--h2: clamp(2.25rem, 4.2vw, 3.5rem); /* section title */
+    --font-size--h3: clamp(1.625rem, 2.6vw, 2.25rem);
+    --font-size--h4: 1.375rem;
+    --font-size--h5: 1rem; /* small heading */
+    --font-size--h6: 0.75rem; /* label */
+    --font-size--paragraph: 1rem; /* body text */
+
+    /* Big titles sit tighter (lines and letters); small labels are spaced capitals. */
+    --font-h1--line-height: 0.95;
+    --font-h2--line-height: 1;
+    --font-h3--line-height: 1.05;
+    --font-h4--line-height: 1.15;
+    --font-h1--letter-spacing: -0.02em;
+    --font-h2--letter-spacing: -0.015em;
+    --font-h3--letter-spacing: -0.01em;
+    --font-h6--letter-spacing: 0.08em;
+    --font-h6--case: uppercase;
+    --font-paragraph--line-height: 1.5;
   }
 </style>

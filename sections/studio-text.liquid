@@ -47,16 +47,17 @@
   /* Lined up with the header and the gallery: the same page margin on the left. */
   .studio-text__inner {
     padding-inline: var(--page-margin, 1rem);
-    font-weight: 600;
   }
 
-  /* Big and bold: type as a graphic element. */
+  /* Big and bold: type as a graphic element. The H1 level of the site's type scale
+     (snippets/studio-fonts.liquid). */
   .studio-text__heading {
     margin: 0 0 clamp(1.25rem, 3vw, 2.25rem);
     font-family: var(--font-h1--family);
-    font-size: clamp(2.5rem, 6vw, 4rem);
-    line-height: 0.9;
-    letter-spacing: -0.02em;
+    font-weight: var(--font-heading--weight, 700);
+    font-size: var(--font-size--h1);
+    line-height: var(--font-h1--line-height, 0.95);
+    letter-spacing: var(--font-h1--letter-spacing, -0.02em);
     overflow-wrap: break-word;
     text-wrap: balance;
   }
@@ -64,9 +65,9 @@
   /* Normal reading size, kept to a comfortable line length. */
   .studio-text__body {
     max-inline-size: 40rem;
-    font-size: 1rem;
-    line-height: 1.5;
-     font-weight: 300;
+    font-size: var(--font-size--paragraph, 1rem);
+    line-height: var(--font-paragraph--line-height, 1.5);
+    font-weight: var(--font-body--weight, 400);
   }
 
   .studio-text__body > * {
