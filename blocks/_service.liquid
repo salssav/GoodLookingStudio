@@ -1,17 +1,16 @@
 {% doc %}
   One service CARD inside the Services section (sections/services.liquid):
-  auto-number + title at the top left, a small line icon at the top right, and
+  auto-number + title at the top left, an optional small icon (uploaded) at the top right, and
   the info below: description, "what's included" list, minimums and a
   call-to-action button (pushed to the bottom so the buttons line up).
-  No photos: the type, the icon and the grid carry the page.
+  No photos: the type and the grid carry the page.
 
   Anchor: the title in lowercase without spaces or dashes, so
   "Screenprinting" and "Screen printing" both become #screenprinting. The
   Recent Work panel's technique links and the _service-link block use the
   same rule (handleize | remove: '-').
 
-  Icon: Tibo's own upload wins; otherwise the built-in icon picked in "Icon"
-  ("Automatic" picks one from the title).
+  Icon: optional, uploaded in the block ("Icon"); none = no icon.
 
   Reads its own `block.settings`; takes no render parameters.
 
@@ -29,23 +28,6 @@
   # No link set? Use the project request page.
   assign button_link = block.settings.button_link | default: '/pages/lets-get-to-work'
 
-  # Built-in icon: the one picked, or (Automatic) guessed from the title.
-  assign icon = block.settings.icon
-  if icon == 'auto'
-    assign icon = 'star'
-    if service_anchor contains 'screen' or service_anchor contains 'serigra' or service_anchor contains 'print'
-      assign icon = 'screenprinting'
-    endif
-    if service_anchor contains 'embroider' or service_anchor contains 'brod' or service_anchor contains 'bord'
-      assign icon = 'embroidery'
-    endif
-    if service_anchor contains 'dtf' or service_anchor contains 'transfer'
-      assign icon = 'dtf'
-    endif
-    if service_anchor contains 'design'
-      assign icon = 'design'
-    endif
-  endif
 -%}
 
 <article
@@ -63,39 +45,6 @@
     {%- if block.settings.icon_image != blank -%}
       <div class="service__icon">
         {{ block.settings.icon_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', class: 'service__icon-image' }}
-      </div>
-    {%- elsif icon != 'none' -%}
-      <div class="service__icon">
-        {%- comment -%} Flat line icons, drawn in the text colour. {%- endcomment -%}
-        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2">
-          {%- case icon -%}
-            {%- when 'screenprinting' -%}
-              {%- comment -%} Screen frame + print area + squeegee. {%- endcomment -%}
-              <rect x="5" y="5" width="38" height="28" />
-              <rect x="11" y="11" width="26" height="16" stroke-dasharray="3 2" />
-              <rect x="12" y="36" width="24" height="5" />
-              <path d="M14 45h20" />
-            {%- when 'embroidery' -%}
-              {%- comment -%} Needle and thread + a row of stitches. {%- endcomment -%}
-              <path d="M12 34L40 6" />
-              <ellipse cx="37" cy="9" rx="1.5" ry="3" transform="rotate(45 37 9)" />
-              <path d="M37 9c-10 2-20 8-18 15s-12 6-13 12" />
-              <path d="M4 44h40" stroke-dasharray="5 3" />
-            {%- when 'dtf' -%}
-              {%- comment -%} Transfer sheet + heat. {%- endcomment -%}
-              <path d="M16 4c-3 3 3 5 0 8M24 4c-3 3 3 5 0 8M32 4c-3 3 3 5 0 8" />
-              <path d="M8 18h32v26H8z" />
-              <path d="M14 26h20M14 32h20M14 38h12" />
-            {%- when 'design' -%}
-              {%- comment -%} Pen nib. {%- endcomment -%}
-              <path d="M24 4l12 18-12 22-12-22z" />
-              <circle cx="24" cy="24" r="2.5" />
-              <path d="M24 4v17.5" />
-            {%- else -%}
-              {%- comment -%} Starburst, like a sticker. {%- endcomment -%}
-              <path d="M24 4l4 9 9-4-4 9 9 4-9 4 4 9-9-4-4 9-4-9-9 4 4-9-9-4 9-4-4-9 9 4z" />
-          {%- endcase -%}
-        </svg>
       </div>
     {%- endif -%}
   </header>
@@ -185,21 +134,10 @@
     inline-size: clamp(2.5rem, 4vw, 3.25rem);
   }
 
-  .service__icon svg,
   .service__icon-image {
     display: block;
     inline-size: 100%;
     block-size: auto;
-  }
-
-  .service__icon svg {
-    transition: transform 0.3s ease;
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .service:hover .service__icon svg {
-      transform: rotate(-8deg);
-    }
   }
 
   .service__body {
@@ -294,42 +232,6 @@
       "label": "t:gls.common.title",
       "info": "t:gls.service.title_info",
       "default": "Service name"
-    },
-    {
-      "type": "select",
-      "id": "icon",
-      "label": "t:gls.service.icon",
-      "options": [
-        {
-          "value": "auto",
-          "label": "t:gls.service.icon_auto"
-        },
-        {
-          "value": "screenprinting",
-          "label": "t:gls.service.icon_screenprinting"
-        },
-        {
-          "value": "embroidery",
-          "label": "t:gls.service.icon_embroidery"
-        },
-        {
-          "value": "dtf",
-          "label": "t:gls.service.icon_dtf"
-        },
-        {
-          "value": "design",
-          "label": "t:gls.service.icon_design"
-        },
-        {
-          "value": "star",
-          "label": "t:gls.service.icon_star"
-        },
-        {
-          "value": "none",
-          "label": "t:gls.service.icon_none"
-        }
-      ],
-      "default": "auto"
     },
     {
       "type": "image_picker",
