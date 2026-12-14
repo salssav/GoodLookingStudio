@@ -28,58 +28,6 @@
           },
           "blocks": {}
         },
-        "project_2": {
-          "type": "_playground-project",
-          "settings": {
-            "title": "Project title",
-            "client": "",
-            "year": "",
-            "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
-            "techniques": "Technique used",
-            "link": "",
-            "link_label": "See the service"
-          },
-          "blocks": {}
-        },
-        "project_3": {
-          "type": "_playground-project",
-          "settings": {
-            "title": "Project title",
-            "client": "",
-            "year": "",
-            "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
-            "techniques": "Technique used",
-            "link": "",
-            "link_label": "See the service"
-          },
-          "blocks": {}
-        },
-        "project_4": {
-          "type": "_playground-project",
-          "settings": {
-            "title": "Project title",
-            "client": "",
-            "year": "",
-            "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
-            "techniques": "Technique used",
-            "link": "",
-            "link_label": "See the service"
-          },
-          "blocks": {}
-        },
-        "project_5": {
-          "type": "_playground-project",
-          "settings": {
-            "title": "Project title",
-            "client": "",
-            "year": "",
-            "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
-            "techniques": "Technique used",
-            "link": "",
-            "link_label": "See the service"
-          },
-          "blocks": {}
-        },
         "project_6": {
           "type": "_playground-project",
           "settings": {
@@ -107,30 +55,12 @@
             "link_label": "See the service"
           },
           "blocks": {}
-        },
-        "project_8": {
-          "type": "_playground-project",
-          "settings": {
-            "title": "Project title",
-            "client": "",
-            "year": "",
-            "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
-            "techniques": "Technique used",
-            "link": "",
-            "link_label": "See the service"
-          },
-          "blocks": {}
         }
       },
       "block_order": [
         "project_1",
-        "project_2",
-        "project_3",
-        "project_4",
-        "project_5",
         "project_6",
-        "project_7",
-        "project_8"
+        "project_7"
       ],
       "settings": {
         "hint": "Drag the photos around. Click one to see the project."
