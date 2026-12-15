@@ -31,7 +31,10 @@
           "type": "_playground-project",
           "settings": {
             "image": "shopify://shop_images/PRODUCTS_TOPETTE.png",
-            "photo_3": "shopify://shop_images/SPIKE_TEE_BLACK_1_11b988fa-2c26-408c-bfcc-94aeeffbec26.png",
+            "photo_1": "shopify://shop_images/CAROUSSEL_TOPETTE_1.png",
+            "photo_2": "shopify://shop_images/CAROUSSEL_TOPETTE_2.png",
+            "photo_3": "shopify://shop_images/CAROUSSEL_TOPETTE_3.png",
+            "photo_4": "shopify://shop_images/CAROUSSEL_TOPETTE_4.png",
             "title": "TÔPETTE SKATESHOP",
             "client": "",
             "year": "SEPTEMBER 2026",
