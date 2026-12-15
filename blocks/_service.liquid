@@ -1,23 +1,21 @@
 {% doc %}
-  One service PANEL inside the Services section (sections/services.liquid),
-  laid out like a service card on thirdandgrove.com/services:
+  One service in the Services INDEX (sections/services.liquid), Dec 15, 2026.
+  Minimal and ordered, words only (like a Margiela / Nothing index): a row with
+  the number, Tibo's small icon, the service name (large, light) and a one-line
+  summary; clicking the row opens the details underneath (description, what's
+  included, minimum, "Start a project"). Built on <details>/<summary>, so it
+  works without JavaScript and with the keyboard.
 
-    [icon]
-    01                    TITLE                     (empty)
-    [ What's included ]   [ Overview ]
-    - item                Description...
-    - item                Minimums
-                          Start a project ->
+    01  [i]  Screen printing          Printed by hand, one colour at a time   +
+    -------------------------------------------------------------------------
+    02  [i]  Embroidery               Stitched into the fabric                -
+             Description...
+             WHAT'S INCLUDED     MINIMUM
+             Item                20 pieces          Start a project ->
 
-  Two columns starting at the LEFT page margin (Valentina picked this, Dec 15),
-  the right part of the page stays empty. Panels are white, divided by a dashed
-  line. Phones stack everything in one column. Labels are shown in [ brackets ], print-ticket style.
-  No photos: the type carries the page. Icon: optional, uploaded (Icon).
-
-  Anchor: the title in lowercase without spaces or dashes, so
-  "Screenprinting" and "Screen printing" both become #screenprinting. The
-  Recent Work panel's technique links and the _service-link block use the
-  same rule (handleize | remove: '-').
+  Anchor: the title in lowercase without spaces or dashes (#screenprinting);
+  the section's script opens the service a link points to. The Recent Work
+  technique links and the _service-link block use the same rule.
 
   Reads its own `block.settings`; takes no render parameters.
 
@@ -30,136 +28,207 @@
   if service_anchor == blank
     assign service_anchor = 'service-' | append: block.id
   endif
-  assign title_id = 'ServiceTitle-' | append: block.id
 
   # No link set? Use the project request page.
   assign button_link = block.settings.button_link | default: '/pages/lets-get-to-work'
 -%}
 
-<article
-  id="{{ service_anchor }}"
-  class="service"
-  aria-labelledby="{{ title_id }}"
-  {{ block.shopify_attributes }}
->
-  {%- comment -%} Row 1: icon (far left), number, title. {%- endcomment -%}
-  <div class="service__mark">
-    {%- if block.settings.icon_image != blank -%}
-      {{ block.settings.icon_image | image_url: width: 200 | image_tag: alt: '', loading: 'lazy', class: 'service__icon' }}
-    {%- endif -%}
-  </div>
-  <p class="service__number" aria-hidden="true"></p>
-  <h2 id="{{ title_id }}" class="service__title">{{ block.settings.title | escape }}</h2>
-
-  {%- comment -%} Row 2, left: what's included. {%- endcomment -%}
-  <div class="service__included">
-    {%- if block.settings.included != blank -%}
-      {%- if block.settings.included_heading != blank -%}
-        <h3 class="service__label">{{ block.settings.included_heading | escape }}</h3>
+<details id="{{ service_anchor }}" class="service" {{ block.shopify_attributes }}>
+  <summary class="service__row">
+    <span class="service__number" aria-hidden="true"></span>
+    <span class="service__mark" aria-hidden="true">
+      {%- if block.settings.icon_image != blank -%}
+        {{ block.settings.icon_image | image_url: width: 120 | image_tag: alt: '', loading: 'lazy', class: 'service__icon' }}
       {%- endif -%}
-      <div class="service__list">{{ block.settings.included }}</div>
+    </span>
+    <h2 class="service__title">{{ block.settings.title | escape }}</h2>
+    {%- if block.settings.summary != blank -%}
+      <span class="service__summary">{{ block.settings.summary | escape }}</span>
     {%- endif -%}
-  </div>
+    <span class="service__toggle" aria-hidden="true"></span>
+  </summary>
 
-  {%- comment -%} Row 2, right: overview, minimums, button. {%- endcomment -%}
-  <div class="service__overview">
+  <div class="service__details">
     {%- if block.settings.description != blank -%}
-      {%- if block.settings.description_heading != blank -%}
-        <h3 class="service__label">{{ block.settings.description_heading | escape }}</h3>
-      {%- endif -%}
       <div class="service__description">{{ block.settings.description }}</div>
     {%- endif -%}
 
-    {%- if block.settings.minimums != blank -%}
-      <p class="service__minimums">{{ block.settings.minimums | escape }}</p>
-    {%- endif -%}
+    <div class="service__facts">
+      {%- if block.settings.included != blank -%}
+        <div class="service__fact">
+          {%- if block.settings.included_heading != blank -%}
+            <h3 class="service__label">{{ block.settings.included_heading | escape }}</h3>
+          {%- endif -%}
+          <div class="service__list">{{ block.settings.included }}</div>
+        </div>
+      {%- endif -%}
 
-    {%- if block.settings.button_label != blank -%}
-      <a class="service__button" href="{{ button_link }}">
-        {{- block.settings.button_label | escape -}}
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 12h17M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
-      </a>
-    {%- endif -%}
+      {%- if block.settings.minimums != blank -%}
+        <div class="service__fact">
+          <p class="service__value">{{ block.settings.minimums | escape }}</p>
+        </div>
+      {%- endif -%}
+
+      {%- if block.settings.button_label != blank -%}
+        <a class="service__link" href="{{ button_link }}">
+          {{- block.settings.button_label | escape -}}
+          <span aria-hidden="true"> &rarr;</span>
+        </a>
+      {%- endif -%}
+    </div>
   </div>
-</article>
+</details>
 
 {% stylesheet %}
-  /* One full-width panel on the page white; a dashed line divides it from the next. */
-  .service {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: clamp(1.5rem, 4vw, 2.5rem);
-    padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 4vw, 3rem);
-    background-color: var(--color-background);
-    counter-increment: service;
-    container-type: inline-size;
-    /* Arriving from a link (#screenprinting): land below the sticky menu. */
-    scroll-margin-block-start: calc(var(--header-group-height, 5rem) + 0.5rem);
-  }
-
-  .service + .service {
-    border-block-start: 1px dashed currentcolor;
-  }
-
   /*
-    Number and title: the same big size; the title bold, the number regular. The
-    size follows the panel width (cqi), so the longest one-word title
-    (SCREENPRINTING) still fits its column on one line, and every service gets the
-    same size.
+    The row and the details share one grid, so everything lines up under the name:
+    number | icon | name | summary | +/-
   */
-  .service__number,
-  .service__title {
-    margin: 0;
-    font-size: min(var(--font-size--h1), 9.5cqi);
-    line-height: 0.95;
-    letter-spacing: -0.03em;
+  .service {
+    --service-columns: 2.5rem 2rem minmax(0, 1fr) minmax(0, 22rem) 1.25rem;
+    --service-line: color-mix(in srgb, currentcolor 22%, transparent);
+
+    border-block-end: 1px solid var(--service-line);
+    counter-increment: service;
+    /* Arriving from a link (#screenprinting): land below the sticky menu. */
+    scroll-margin-block-start: calc(var(--header-group-height, 5rem) + 1rem);
   }
 
-  .service__number {
-    font-weight: 400;
+  .service:first-child {
+    border-block-start: 1px solid var(--service-line);
   }
 
+  .service__row {
+    display: grid;
+    grid-template-columns: var(--service-columns);
+    column-gap: clamp(0.75rem, 2vw, 2rem);
+    align-items: center;
+    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .service__row::-webkit-details-marker {
+    display: none;
+  }
+
+  .service__row:focus-visible {
+    outline: 1px solid currentcolor;
+    outline-offset: 0.25rem;
+  }
+
+  /* Small numbers, like an index. */
   .service__number::before {
     content: counter(service, decimal-leading-zero);
-  }
-
-  .service__title {
-    min-inline-size: 0;
-    font-weight: 700;
-    overflow-wrap: break-word;
-  }
-
-  .service__mark:empty {
-    display: none;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
   }
 
   .service__icon {
     display: block;
-    inline-size: clamp(3rem, 5.5vw, 5rem);
+    inline-size: 1.5rem;
     block-size: auto;
   }
 
-  /* Small labels in [ brackets ], like on a print ticket. */
-  .service__label {
-    margin: 0 0 1rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
+  /* The name: large and LIGHT (Regular), the words do the work. */
+  .service__title {
+    margin: 0;
+    font-size: clamp(2rem, 4.6vw, 4.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.025em;
     text-transform: none;
+    overflow-wrap: break-word;
   }
 
-  .service__label::before {
-    content: '[ ';
+  .service__summary {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: color-mix(in srgb, currentcolor 60%, transparent);
   }
 
-  .service__label::after {
-    content: ' ]';
+  /* A thin + that becomes a - when the service is open. */
+  .service__toggle {
+    position: relative;
+    justify-self: end;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
   }
 
-  /* Included: a plain list, one item per line, a bit bigger than body text. */
-  .service__list {
-    font-size: 1.375rem;
-    line-height: 1.75;
+  .service__toggle::before,
+  .service__toggle::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline: 0;
+    block-size: 1px;
+    background-color: currentcolor;
+    transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .service__toggle::after {
+    transform: rotate(90deg);
+  }
+
+  .service[open] .service__toggle::after {
+    transform: rotate(0deg);
+  }
+
+  /* Hover: the other words step back a little, the name stays. */
+  @media (hover: hover) {
+    .service__row:hover .service__summary {
+      color: currentcolor;
+    }
+  }
+
+  /* ---- Details: everything starts under the name ---- */
+  .service__details {
+    display: grid;
+    grid-template-columns: var(--service-columns);
+    column-gap: clamp(0.75rem, 2vw, 2rem);
+    row-gap: clamp(1.75rem, 3vw, 2.5rem);
+    padding-block: 0 clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .service__details > * {
+    grid-column: 3 / -1;
+  }
+
+  .service__description {
+    max-inline-size: 38rem;
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+
+  .service__description > :first-child {
+    margin-block-start: 0;
+  }
+
+  .service__description > :last-child {
+    margin-block-end: 0;
+  }
+
+  .service__facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.5rem clamp(2rem, 6vw, 5rem);
+  }
+
+  .service__label {
+    margin: 0 0 0.625rem;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .service__list,
+  .service__value {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
   }
 
   .service__list ul,
@@ -169,99 +238,101 @@
     list-style: none;
   }
 
-  .service__list > :first-child,
-  .service__description > :first-child {
+  .service__list > :first-child {
     margin-block-start: 0;
   }
 
-  .service__list > :last-child,
-  .service__description > :last-child {
+  .service__list > :last-child {
     margin-block-end: 0;
   }
 
-  .service__overview {
-    display: grid;
-    align-content: start;
-    gap: 1.5rem;
+  /* The call to action: a quiet underlined link, pushed to the right. */
+  .service__link {
+    margin-inline-start: auto;
+    font-size: 0.9375rem;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
   }
 
-  .service__overview .service__label {
-    margin-block-end: -0.5rem;
-  }
-
-  .service__description {
-    max-inline-size: 38rem;
-    font-size: 1.375rem;
-    line-height: 1.3;
-  }
-
-  .service__minimums {
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .service__button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    justify-self: start;
-    padding: 0.875rem 1.25rem;
-    background-color: var(--color-foreground);
-    color: var(--color-background);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .service__button svg {
-    transition: transform 0.2s ease;
-  }
-
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .service__button:hover svg {
-      transform: translateX(0.3rem);
+  @media (hover: hover) {
+    .service__link:hover {
+      text-decoration-thickness: 2px;
     }
   }
 
   /*
-    Computers: two columns from the left margin, then empty space on the right.
-    Column 1 = (icon) / number / included, column 2 = title / overview; the items
-    fill the rows in order, so without an icon the number and title share row 1.
+    Opening and closing slide smoothly where the browser supports animating
+    <details> (Chrome / Edge); elsewhere it just opens.
   */
-  @media screen and (min-width: 990px) {
+  @supports (interpolate-size: allow-keywords) {
     .service {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr);
-      column-gap: clamp(1.5rem, 3vw, 3rem);
-      row-gap: clamp(3rem, 7vw, 6rem);
-      align-content: start;
-      padding-block: clamp(3rem, 5vw, 4.5rem) clamp(4rem, 7vw, 6rem);
+      interpolate-size: allow-keywords;
     }
 
-    .service__number,
-    .service__title {
-      font-size: min(var(--font-size--h1), 4.3cqi);
+    .service::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+        opacity 0.3s,
+        content-visibility 0.45s allow-discrete;
     }
 
-    .service__mark,
-    .service__number,
-    .service__included {
-      grid-column: 1;
-    }
-
-    .service__title,
-    .service__overview {
-      grid-column: 2;
+    .service[open]::details-content {
+      block-size: auto;
+      opacity: 1;
     }
   }
 
-  /* Phones and tablets: one column; an empty "included" takes no room. */
-  @media screen and (max-width: 989px) {
-    .service__included:empty {
+  /* Phones: number + name + toggle on one line, the summary under the name. */
+  @media screen and (max-width: 749px) {
+    .service {
+      --service-columns: 1.75rem minmax(0, 1fr) 1rem;
+    }
+
+    /* No icon column on phones: the name gets the room. */
+    .service__mark {
       display: none;
     }
 
     .service__number {
-      font-size: var(--font-size--h3);
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    .service__title {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .service__toggle {
+      grid-row: 1;
+      grid-column: 3;
+    }
+
+    .service__summary {
+      grid-row: 2;
+      grid-column: 2;
+      margin-block-start: 0.5rem;
+    }
+
+    .service__details > * {
+      grid-column: 2 / -1;
+    }
+
+    .service__link {
+      margin-inline-start: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service__toggle::before,
+    .service__toggle::after,
+    .service::details-content {
+      transition: none;
     }
   }
 {% endstylesheet %}
@@ -278,16 +349,17 @@
       "default": "Service name"
     },
     {
+      "type": "text",
+      "id": "summary",
+      "label": "t:gls.service.summary",
+      "info": "t:gls.service.summary_info",
+      "default": "One short line about this service"
+    },
+    {
       "type": "image_picker",
       "id": "icon_image",
       "label": "t:gls.service.icon_image",
       "info": "t:gls.service.icon_image_info"
-    },
-    {
-      "type": "text",
-      "id": "description_heading",
-      "label": "t:gls.service.description_heading",
-      "default": "Overview"
     },
     {
       "type": "richtext",

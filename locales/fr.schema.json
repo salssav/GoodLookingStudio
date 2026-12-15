@@ -1165,9 +1165,10 @@
     "service": {
       "name": "Service",
       "title_info": "Les projets de Recent Work renvoient ici quand leur technique porte le même nom (par ex. « Screenprinting »).",
-      "description_heading": "Titre de la description",
+      "summary": "Résumé en une ligne",
+      "summary_info": "Affiché à côté du nom dans la liste, par ex. « Imprimé à la main, une couleur à la fois ». Reste court.",
       "icon_image": "Icône",
-      "icon_image_info": "Optionnel. Affichée à côté du titre. Un dessin simple sur fond transparent (PNG ou SVG) marche le mieux.",
+      "icon_image_info": "Optionnel. Une petite icône affichée avant le nom (ordinateurs uniquement). Un dessin simple sur fond transparent (PNG ou SVG) marche le mieux.",
       "details": "Détails",
       "included_heading": "Titre « Ce qui est inclus »",
       "included": "Ce qui est inclus",

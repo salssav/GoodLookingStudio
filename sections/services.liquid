@@ -1,43 +1,61 @@
 {% comment %}
   Section contract.
-  Lists the studio's services as big full-width PANELS, one under the other,
-  laid out like the service cards of thirdandgrove.com/services (without their
-  overlapping/sticky stacking, rounded corners and photos): number and
-  "what's included" on the left, huge title and overview on the right.
-  One `_service` block per service. Tibo adds, removes and reorders services in
-  the theme editor; numbering (01, 02...) is automatic via a CSS counter.
-  Each service gets an anchor id from its title, so other pages can link to
-  e.g. /pages/services#screenprinting (title, lowercase, no spaces/dashes).
+  The Services page as a quiet INDEX (Dec 15, 2026; minimal, high-end, words
+  only, references: Margiela, Nothing, Codea, PPC): one row per service
+  (number, Tibo's small icon, the name large and light, a one-line summary);
+  a click opens the service's details underneath. One `_service` block per
+  service; Tibo adds, removes and reorders them. Numbering is automatic.
+
+  Links to /pages/services#screenprinting open that service and scroll to it
+  (the small script below; also on back/forward and in the theme editor when the
+  block is selected). Without JavaScript every row still opens on click.
+
+  Visually hidden h1 (the page title) when it opens a page.
   @example
-  <!-- Services page template (page.services.json), or added on any page as "Services" -->
+  <!-- Services page (sections/services-page.json group, or page.services.json) -->
 {% endcomment %}
 
 {%- liquid
   render 'studio-styles'
-
 -%}
 
-<section
-  class="section section--full-width studio-section studio-section--regular"
->
-  <div class="services">
-    {%- render 'studio-section-header', section: section -%}
+<section class="section section--page-width studio-section services-index">
+  {%- render 'studio-section-header', section: section -%}
 
-    <div class="services__list">
-      {% content_for 'blocks' %}
-    </div>
+  <div class="services__list" data-services>
+    {% content_for 'blocks' %}
   </div>
 </section>
 
+<script>
+  // Open the service a link points to (#screenprinting), on arrival and on later
+  // hash changes; in the theme editor, open the selected block.
+  (() => {
+    const openService = (el) => {
+      if (!(el instanceof HTMLDetailsElement) || !el.classList.contains('service')) return;
+      el.open = true;
+      el.scrollIntoView({ block: 'start' });
+    };
+    const fromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id) openService(document.getElementById(id));
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fromHash);
+    else fromHash();
+    window.addEventListener('hashchange', fromHash);
+    document.addEventListener('shopify:block:select', (event) => {
+      if (event.target instanceof HTMLDetailsElement) event.target.open = true;
+    });
+  })();
+</script>
+
 {% stylesheet %}
-  /*
-    One panel per service, stacked down the page, almost edge to
-    edge (like the home gallery), white, divided by dashed lines.
-  */
+  /* Lots of air above and below: the index is the whole page. */
+  .services-index {
+    padding-block: clamp(3rem, 9vw, 8rem) clamp(4rem, 10vw, 9rem);
+  }
+
   .services__list {
-    display: grid;
-    gap: 0;
-    padding-inline: clamp(0.5rem, 0.75vw, 0.75rem);
     counter-reset: service;
   }
 {% endstylesheet %}

@@ -482,25 +482,27 @@
         "service_screenprinting": {
           "type": "_service",
           "settings": {
-            "title": "SCREENPRINTING",
+            "title": "Screenprinting",
             "description": "<p>Printed by hand, one colour at a time. From bold graphics and solid inks to halftones, bitmap patterns and textured effects, screen printing offers different ways to translate artwork onto fabric. Currently available for designs using a maximum of two colours.</p>",
             "included_heading": "What's included",
             "included": "",
             "minimums": "",
             "button_label": "Start a project",
-            "button_link": ""
+            "button_link": "",
+            "summary": "Printed by hand, one colour at a time"
           }
         },
         "service_embroidery": {
           "type": "_service",
           "settings": {
-            "title": "EMBROIDERY",
+            "title": "Embroidery",
             "description": "<p>Stitched directly into the fabric, adding texture and dimension to garments. From lettering and simple logos to custom graphic details, embroidery brings a different character to each piece. Ideal for apparel, caps and accessories.</p>",
             "included_heading": "What's included",
             "included": "",
             "minimums": "",
             "button_label": "Start a project",
-            "button_link": ""
+            "button_link": "",
+            "summary": "Stitched directly into the fabric"
           }
         },
         "service_dtf": {
@@ -512,7 +514,8 @@
             "included": "",
             "minimums": "",
             "button_label": "Start a project",
-            "button_link": ""
+            "button_link": "",
+            "summary": "Full colour, printed and heat-transferred"
           }
         }
       },

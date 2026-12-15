@@ -1263,9 +1263,10 @@
     "service": {
       "name": "Service",
       "title_info": "Projects on Recent Work link here when their technique has the same name (e.g. \"Screenprinting\").",
-      "description_heading": "Description label",
+      "summary": "One-line summary",
+      "summary_info": "Shown next to the name in the list, e.g. \"Printed by hand, one colour at a time\". Keep it short.",
       "icon_image": "Icon",
-      "icon_image_info": "Optional. Shown next to the title. A simple drawing on a transparent background (PNG or SVG) works best.",
+      "icon_image_info": "Optional. A small icon shown before the name (computers only). A simple drawing on a transparent background (PNG or SVG) works best.",
       "details": "Details",
       "included_heading": "\"What's included\" title",
       "included": "What's included",
