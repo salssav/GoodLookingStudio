@@ -19,11 +19,11 @@
           "name": "t:gls.playground_project.name",
           "settings": {
             "image": "shopify://shop_images/FUSSYFRIENDS.png",
-            "title": "Project title",
+            "title": "FUSSY FRIENDS",
             "client": "",
-            "year": "",
-            "description": "<p>A few lines about the project: who it was for and how it was made.</p>",
-            "techniques": "Technique used"
+            "year": "NOVEMBRE 2026",
+            "description": "<p>A custom T-shirt printed in-house using DTF, featuring an archive graphic by Fussy Friends.</p>",
+            "techniques": "DTF"
           },
           "blocks": {}
         },
