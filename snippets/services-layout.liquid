@@ -1,0 +1,9 @@
+{%- comment -%}
+  Which layout the Services page uses (design choice, lives in code, not in the
+  editor). Change the word on the last line; the content stays the same:
+    index    - one row per service, details open on click (Dec 15, 2026)
+    sheet    - spec sheets: everything visible, facts in a neat table
+    chapters - one service per screen, small index on the left that follows the scroll
+  Read with: {% capture services_layout %}{% render 'services-layout' %}{% endcapture %}
+{%- endcomment -%}
+sheet

@@ -23,7 +23,6 @@
             "description": "<p>Merch development, custom artwork, posters and graphic design. Preparing and refining visuals to make them production-ready across different formats and printing techniques.</p>",
             "included_heading": "What's included",
             "included": "<ul><li>First thing included</li><li>Second thing included</li><li>Third thing included</li></ul>",
-            "minimums": "Minimum order: 00 pieces",
             "button_label": "Start a project",
             "button_link": ""
           },
@@ -37,7 +36,6 @@
             "description": "<p>Printed by hand, one colour at a time. From bold graphics and solid inks to halftones, bitmap patterns and textured effects, screen printing offers different ways to translate artwork onto fabric. Currently available for designs using a maximum of two colours.</p>",
             "included_heading": "What's included",
             "included": "",
-            "minimums": "",
             "button_label": "Start a project",
             "button_link": ""
           },
@@ -51,7 +49,6 @@
             "description": "<p>Stitched directly into the fabric, adding texture and dimension to garments. From lettering and simple logos to custom graphic details, embroidery brings a different character to each piece. Ideal for apparel, caps and accessories.</p>",
             "included_heading": "What's included",
             "included": "",
-            "minimums": "",
             "button_label": "Start a project",
             "button_link": ""
           },
@@ -65,7 +62,6 @@
             "description": "<p>Printed digitally and transferred onto fabric using heat and pressure. DTF allows for full-colour graphics, fine details, gradients and complex artwork. A versatile solution for bringing detailed visuals onto garments, with formats up to 40 × 50 cm.</p>",
             "included_heading": "What's included",
             "included": "",
-            "minimums": "",
             "button_label": "Start a project",
             "button_link": ""
           },

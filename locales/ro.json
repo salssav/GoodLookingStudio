@@ -413,6 +413,9 @@
       "main": "Main",
       "menu": "Menu",
       "close": "Close"
+    },
+    "services": {
+      "toc": "Services"
     }
   }
 }

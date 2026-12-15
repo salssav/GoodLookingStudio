@@ -1,17 +1,20 @@
 {% doc %}
-  One service in the Services INDEX (sections/services.liquid), Dec 15, 2026.
+  One service on the Services page (sections/services.liquid). Three layouts,
+  picked in snippets/services-layout.liquid (same content for all):
+  index (below), sheet (spec sheet, all visible) and chapters (one per screen).
+  INDEX, Dec 15, 2026:
   Minimal and ordered, words only (like a Margiela / Nothing index): a row with
   the number, Tibo's small icon, the service name (large, light) and a one-line
   summary; clicking the row opens the details underneath (description, what's
-  included, minimum, "Start a project"). Built on <details>/<summary>, so it
+  included, "Start a project"). Built on <details>/<summary>, so it
   works without JavaScript and with the keyboard.
 
     01  [i]  Screen printing          Printed by hand, one colour at a time   +
     -------------------------------------------------------------------------
     02  [i]  Embroidery               Stitched into the fabric                -
              Description...
-             WHAT'S INCLUDED     MINIMUM
-             Item                20 pieces
+             WHAT'S INCLUDED
+             Item
              Start a project
 
   Anchor: the title in lowercase without spaces or dashes (#screenprinting);
@@ -33,28 +36,40 @@
   # No link set? Use the project request page.
   assign button_link = block.settings.button_link | default: '/pages/lets-get-to-work'
 -%}
+{%- capture services_layout -%}{%- render 'services-layout' -%}{%- endcapture -%}
+{%- assign services_layout = services_layout | strip -%}
 
-<details id="{{ service_anchor }}" class="service" {{ block.shopify_attributes }}>
-  <summary class="service__row">
-    <span class="service__number" aria-hidden="true"></span>
-    <span class="service__mark" aria-hidden="true">
-      {%- if block.settings.icon_image != blank -%}
-        {{ block.settings.icon_image | image_url: width: 120 | image_tag: alt: '', loading: 'lazy', class: 'service__icon' }}
+{%- capture service_link -%}
+  {%- if block.settings.button_label != blank -%}
+    <a class="service__link" href="{{ button_link }}" data-label="{{ block.settings.button_label | escape }}">
+      {{- block.settings.button_label | escape -}}
+    </a>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- capture service_icon -%}
+  {%- if block.settings.icon_image != blank -%}
+    {{ block.settings.icon_image | image_url: width: 120 | image_tag: alt: '', loading: 'lazy', class: 'service__icon' }}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if services_layout == 'index' -%}
+  <details id="{{ service_anchor }}" class="service" {{ block.shopify_attributes }}>
+    <summary class="service__row">
+      <span class="service__number" aria-hidden="true"></span>
+      <span class="service__mark" aria-hidden="true">{{ service_icon }}</span>
+      <h2 class="service__title">{{ block.settings.title | escape }}</h2>
+      {%- if block.settings.summary != blank -%}
+        <span class="service__summary">{{ block.settings.summary | escape }}</span>
       {%- endif -%}
-    </span>
-    <h2 class="service__title">{{ block.settings.title | escape }}</h2>
-    {%- if block.settings.summary != blank -%}
-      <span class="service__summary">{{ block.settings.summary | escape }}</span>
-    {%- endif -%}
-    <span class="service__toggle" aria-hidden="true"></span>
-  </summary>
+      <span class="service__toggle" aria-hidden="true"></span>
+    </summary>
 
-  <div class="service__details">
-    {%- if block.settings.description != blank -%}
-      <div class="service__description">{{ block.settings.description }}</div>
-    {%- endif -%}
+    <div class="service__details">
+      {%- if block.settings.description != blank -%}
+        <div class="service__description">{{ block.settings.description }}</div>
+      {%- endif -%}
 
-    <div class="service__facts">
       {%- if block.settings.included != blank -%}
         <div class="service__fact">
           {%- if block.settings.included_heading != blank -%}
@@ -64,20 +79,68 @@
         </div>
       {%- endif -%}
 
-      {%- if block.settings.minimums != blank -%}
-        <div class="service__fact">
-          <p class="service__value">{{ block.settings.minimums | escape }}</p>
+      {{ service_link }}
+    </div>
+  </details>
+{%- else -%}
+  {%- comment -%}
+    Spec sheet / chapter: everything visible, no clicking. The "What's included"
+    lines become the rows of a small table: a line like "Colours: up to 6" is
+    shown as  Colours ........ up to 6 ; a line without ":" spans the row.
+  {%- endcomment -%}
+  <article id="{{ service_anchor }}" class="service-{{ services_layout }}" {{ block.shopify_attributes }}>
+    <header class="service-{{ services_layout }}__head">
+      <p class="service-{{ services_layout }}__number" aria-hidden="true">
+        <span class="service-{{ services_layout }}__count"></span>
+        {%- if services_layout == 'sheet' %} / {{ section.blocks.size | prepend: '0' | slice: -2, 2 }}{% endif -%}
+      </p>
+      {%- if service_icon != blank -%}
+        <span class="service-{{ services_layout }}__mark" aria-hidden="true">{{ service_icon }}</span>
+      {%- endif -%}
+      <h2 class="service-{{ services_layout }}__title">{{ block.settings.title | escape }}</h2>
+    </header>
+
+    <div class="service-{{ services_layout }}__body">
+      {%- if block.settings.summary != blank -%}
+        <p class="service-{{ services_layout }}__summary">{{ block.settings.summary | escape }}</p>
+      {%- endif -%}
+
+      {%- if block.settings.description != blank -%}
+        <div class="service__description service-{{ services_layout }}__description">{{ block.settings.description }}</div>
+      {%- endif -%}
+
+      {%- if block.settings.included != blank -%}
+        {%- assign rows = block.settings.included | replace: '</li>', '|~|' | replace: '</p>', '|~|' | replace: '<br>', '|~|' | strip_html | split: '|~|' -%}
+        <div class="service-facts">
+          {%- if block.settings.included_heading != blank -%}
+            <h3 class="service__label">{{ block.settings.included_heading | escape }}</h3>
+          {%- endif -%}
+          <dl class="service-facts__table">
+            {%- for row in rows -%}
+              {%- assign row = row | strip -%}
+              {%- if row == blank -%}{%- continue -%}{%- endif -%}
+              {%- if row contains ':' -%}
+                {%- assign parts = row | split: ':' -%}
+                {%- assign label = parts | first | strip -%}
+                {%- assign value = row | remove_first: parts.first | remove_first: ':' | strip -%}
+                <div class="service-facts__row">
+                  <dt>{{ label }}</dt>
+                  <dd>{{ value }}</dd>
+                </div>
+              {%- else -%}
+                <div class="service-facts__row service-facts__row--plain">
+                  <dd>{{ row }}</dd>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </dl>
         </div>
       {%- endif -%}
-    </div>
 
-    {%- if block.settings.button_label != blank -%}
-      <a class="service__link" href="{{ button_link }}" data-label="{{ block.settings.button_label | escape }}">
-        {{- block.settings.button_label | escape -}}
-      </a>
-    {%- endif -%}
-  </div>
-</details>
+      {{ service_link }}
+    </div>
+  </article>
+{%- endif -%}
 
 {% stylesheet %}
   /*
@@ -209,13 +272,6 @@
     margin-block-end: 0;
   }
 
-  .service__facts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 1.5rem clamp(2rem, 6vw, 5rem);
-  }
-
   .service__label {
     margin: 0 0 0.625rem;
     font-size: 0.6875rem;
@@ -224,8 +280,7 @@
     text-transform: uppercase;
   }
 
-  .service__list,
-  .service__value {
+  .service__list {
     margin: 0;
     font-size: 0.9375rem;
     line-height: 1.6;
@@ -350,6 +405,189 @@
 
   }
 
+
+  /* ======================================================================
+     SPEC SHEET (services-layout: sheet). Each service is a calm sheet, all
+     visible: number + icon + name on the left, the text and a small table
+     of facts on the right. Like a garment label: precise, ordered.
+     ====================================================================== */
+  .service-sheet,
+  .service-chapters {
+    --service-line: color-mix(in srgb, currentcolor 22%, transparent);
+
+    counter-increment: service;
+    scroll-margin-block-start: calc(var(--header-group-height, 5rem) + 1rem);
+  }
+
+  .service-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: clamp(2rem, 6vw, 6rem);
+    row-gap: 1.75rem;
+    padding-block: clamp(2rem, 4vw, 3.25rem) clamp(3rem, 7vw, 6rem);
+    border-block-start: 1px solid var(--service-line);
+  }
+
+  .service-sheet__head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    column-gap: 0.75rem;
+    row-gap: 1.25rem;
+  }
+
+  .service-sheet__number,
+  .service-chapters__number {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .service-sheet__count::before,
+  .service-chapters__count::before {
+    content: counter(service, decimal-leading-zero);
+  }
+
+  .service-sheet__mark,
+  .service-chapters__mark {
+    align-self: center;
+  }
+
+  .service-sheet__title,
+  .service-chapters__title {
+    margin: 0;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-transform: none;
+    overflow-wrap: break-word;
+  }
+
+  .service-sheet__title {
+    font-size: clamp(2rem, 4.6vw, 4.25rem);
+  }
+
+  .service-sheet__body,
+  .service-chapters__body {
+    display: grid;
+    justify-items: start;
+    row-gap: clamp(1.25rem, 2.5vw, 2rem);
+    align-content: start;
+  }
+
+  /* The one-line summary: the statement at the top of the sheet. */
+  .service-sheet__summary {
+    margin: 0;
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    line-height: 1.35;
+  }
+
+  .service-sheet__description,
+  .service-chapters__description {
+    max-inline-size: 36rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* The facts table: label .......... value, fine lines between rows. */
+  .service-facts {
+    inline-size: 100%;
+    max-inline-size: 36rem;
+  }
+
+  .service-facts__table {
+    margin: 0;
+    border-block-start: 1px solid var(--service-line);
+  }
+
+  .service-facts__row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.6rem;
+    border-block-end: 1px solid var(--service-line);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .service-facts__row dt,
+  .service-facts__row dd {
+    margin: 0;
+  }
+
+  /* The dotted leader between the label and the value. */
+  .service-facts__row dt::after {
+    content: '';
+  }
+
+  .service-facts__row:not(.service-facts__row--plain) dt {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .service-facts__row:not(.service-facts__row--plain) dt::after {
+    flex: 1;
+    border-block-end: 1px dotted color-mix(in srgb, currentcolor 45%, transparent);
+  }
+
+  .service-facts__row dd {
+    text-align: end;
+  }
+
+  .service-facts__row--plain dd {
+    text-align: start;
+  }
+
+  /* ======================================================================
+     QUIET CHAPTERS (services-layout: chapters). One service per screen, a
+     narrow column, small precise type; the small index on the left (in the
+     section) follows the scroll.
+     ====================================================================== */
+  .service-chapters {
+    display: grid;
+    align-content: center;
+    row-gap: 2rem;
+    min-block-size: calc(100svh - var(--header-group-height, 5rem));
+    padding-block: clamp(3rem, 8vw, 6rem);
+    max-inline-size: 32rem;
+  }
+
+  .service-chapters__head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.75rem;
+    row-gap: 1rem;
+  }
+
+  .service-chapters__title {
+    grid-column: 1 / -1;
+    font-size: clamp(2rem, 3.4vw, 3rem);
+  }
+
+  .service-chapters__mark + .service-chapters__title {
+    grid-column: auto;
+  }
+
+  .service-chapters__summary {
+    margin: 0;
+    font-size: 0.875rem;
+    color: color-mix(in srgb, currentcolor 60%, transparent);
+  }
+
+  @media screen and (max-width: 749px) {
+    .service-sheet {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-chapters {
+      min-block-size: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .service__toggle::before,
     .service__toggle::after,
@@ -409,13 +647,6 @@
       "label": "t:gls.service.included",
       "info": "t:gls.service.included_info",
       "default": "<ul><li>First thing included</li><li>Second thing included</li><li>Third thing included</li></ul>"
-    },
-    {
-      "type": "text",
-      "id": "minimums",
-      "label": "t:gls.service.minimums",
-      "info": "t:gls.service.minimums_info",
-      "default": "Minimum order: 00 pieces"
     },
     {
       "type": "header",
