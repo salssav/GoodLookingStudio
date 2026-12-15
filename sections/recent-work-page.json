@@ -14,6 +14,19 @@
     "playground": {
       "type": "work-playground",
       "blocks": {
+        "playground_project_9a7iXM": {
+          "type": "_playground-project",
+          "name": "t:gls.playground_project.name",
+          "settings": {
+            "image": "shopify://shop_images/Capture_d_ecran_2026-12-13_a_19.36.11.png",
+            "title": "FUSSY FRIENDS",
+            "client": "",
+            "year": "Août 2026",
+            "description": "<p>Merchandise printed for the release of <em>Blind Faith</em>, a video by Fussy Friends, released in August 2026.</p>",
+            "techniques": "Screenprinting"
+          },
+          "blocks": {}
+        },
         "playground_project_WtrtfT": {
           "type": "_playground-project",
           "name": "t:gls.playground_project.name",
@@ -72,6 +85,7 @@
         }
       },
       "block_order": [
+        "playground_project_9a7iXM",
         "playground_project_WtrtfT",
         "project_1",
         "project_6",
