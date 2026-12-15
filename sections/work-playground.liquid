@@ -222,7 +222,7 @@
     inline-size: min(40vw, 40rem);
     background-color: var(--color-background);
     color: var(--color-foreground);
-    border-inline-start: 1px dotted currentcolor;
+    border-inline-start: 1px solid currentcolor;
     transform: translate3d(100%, 0, 0);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -231,18 +231,20 @@
     transform: translate3d(0, 0, 0);
   }
 
-  /* The close bar: a thin white strip down the panel's whole height, framed by
-     dotted lines, black arrow pointing right (where the panel goes). */
+  /* The close bar: a thin white strip down the panel's whole height, solid line on
+     the outside (the panel's edge), dashed on the inside, black arrow pointing right
+     (where the panel goes). Hover: colours invert. */
   .playground-panel__close {
     display: grid;
     place-items: center;
     block-size: 100%;
     padding: 0;
     border: 0;
-    border-inline-end: 1px dotted currentcolor;
+    border-inline-end: 1px dashed currentcolor;
     background-color: var(--color-background);
     color: var(--color-foreground);
     cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
   }
 
   .playground-panel__close svg {
@@ -252,6 +254,11 @@
   }
 
   @media (hover: hover) {
+    .playground-panel__close:hover {
+      background-color: var(--color-foreground);
+      color: var(--color-background);
+    }
+
     .playground-panel__close:hover svg {
       transform: translateX(0.2rem);
     }
@@ -304,15 +311,11 @@
     overflow: hidden;
   }
 
-  /*
-    The photos sit in a row from RIGHT to LEFT (photo 1 on the right, photo 2 to its
-    left...), so stepping to the next photo slides the row from LEFT TO RIGHT.
-  */
+  /* The photos sit in a row; the next one comes in from the right (the row slides left). */
   .playground-gallery__strip {
     display: flex;
-    flex-direction: row-reverse;
     block-size: 100%;
-    transform: translate3d(calc(var(--slide, 0) * 100%), 0, 0);
+    transform: translate3d(calc(var(--slide, 0) * -100%), 0, 0);
     transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
   }
 
@@ -419,12 +422,13 @@
     display: grid;
     gap: 0.25rem;
     padding-block-start: 0.75rem;
-    border-block-start: 1px dotted currentcolor;
+    border-block-start: 1px dashed currentcolor;
   }
 
+  /* The section title is clearly bigger than what it lists. */
   .playground-project__heading {
     margin: 0;
-    font-size: 1rem;
+    font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0;
@@ -433,7 +437,7 @@
 
   .playground-project__info {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 400;
     line-height: 1.45;
   }

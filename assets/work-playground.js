@@ -10,7 +10,7 @@
  *   like quentinchambry.com's "scroll → resize".
  * - Click it (or Enter / Space on it): a panel slides in from the right with the
  *   project's info (copied from the photo's <template>): a photo carousel that moves
- *   on by itself every 1.4 s (arrows / left-right keys step it too), then the text. The tall bar on the
+ *   on by itself every 2 s (arrows / left-right keys step it too), then the text. The tall bar on the
  *   panel's left edge (arrow pointing right), Escape or a click on the table slides it
  *   back out; clicking another photo swaps the project.
  * - prefers-reduced-motion: no pop-in, tilt or sliding.
@@ -33,7 +33,7 @@ const ZOOM_MIN_WIDTH = 90;
 /** Biggest photo: this share of the table's width or height (whichever is hit first). */
 const ZOOM_MAX_SHARE = 0.75;
 /** The project carousel moves on to the next photo every this many ms. */
-const GALLERY_INTERVAL = 1400;
+const GALLERY_INTERVAL = 2000;
 /** Delay between photos popping in, ms. */
 const POP_STAGGER = 60;
 
@@ -372,8 +372,7 @@ class WorkPlayground extends HTMLElement {
 
   /**
    * The open project's photo carousel. It moves on by itself every GALLERY_INTERVAL ms,
-   * forever: the row of photos slides LEFT TO RIGHT (the CSS lays them out right to
-   * left). The arrows and the keyboard step it too, and restart the clock.
+   * forever: the next photo comes in from the right. The arrows and the keyboard step it too, and restart the clock.
    *
    * Seamless loop: a copy of the last photo sits before the first and a copy of the
    * first after the last; after sliding onto a copy, the row jumps (no animation) to

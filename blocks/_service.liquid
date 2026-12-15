@@ -2,14 +2,16 @@
   One service PANEL inside the Services section (sections/services.liquid),
   laid out like a service card on thirdandgrove.com/services:
 
-    01                    TITLE              [icon]   [empty]
-    [ What's included ]   [ Overview ]
-    - item                Description...
-    - item                Minimums
-                          Start a project ->
+    [icon]      01                    TITLE
+                [ What's included ]   [ Overview ]
+                - item                Description...
+                - item                Minimums
+                                      Start a project ->
 
-  Everything sits on the LEFT on computers, the right part stays empty; panels
-  are white, divided by a dashed line. Phones stack everything in one column. Labels are shown in [ brackets ], print-ticket style.
+  Column widths follow the reference (about 27% | 32% | 41% of the page): the
+  icon at the far left, the number a quarter in, the title column running to the
+  right edge. Panels are white, divided by a dashed line. Phones stack
+  everything in one column. Labels are shown in [ brackets ], print-ticket style.
   No photos: the type carries the page. Icon: optional, uploaded (Icon).
 
   Anchor: the title in lowercase without spaces or dashes, so
@@ -40,14 +42,14 @@
   aria-labelledby="{{ title_id }}"
   {{ block.shopify_attributes }}
 >
-  {%- comment -%} Row 1: the number (left column) and the title (right column). {%- endcomment -%}
-  <p class="service__number" aria-hidden="true"></p>
-  <div class="service__head">
-    <h2 id="{{ title_id }}" class="service__title">{{ block.settings.title | escape }}</h2>
+  {%- comment -%} Row 1: icon (far left), number, title. {%- endcomment -%}
+  <div class="service__mark">
     {%- if block.settings.icon_image != blank -%}
-      {{ block.settings.icon_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', class: 'service__icon' }}
+      {{ block.settings.icon_image | image_url: width: 200 | image_tag: alt: '', loading: 'lazy', class: 'service__icon' }}
     {%- endif -%}
   </div>
+  <p class="service__number" aria-hidden="true"></p>
+  <h2 id="{{ title_id }}" class="service__title">{{ block.settings.title | escape }}</h2>
 
   {%- comment -%} Row 2, left: what's included. {%- endcomment -%}
   <div class="service__included">
@@ -121,23 +123,19 @@
     content: counter(service, decimal-leading-zero);
   }
 
-  .service__head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    min-inline-size: 0;
-  }
-
   .service__title {
     min-inline-size: 0;
     font-weight: 700;
     overflow-wrap: break-word;
   }
 
+  .service__mark:empty {
+    display: none;
+  }
+
   .service__icon {
-    flex: none;
-    inline-size: clamp(2.5rem, 4vw, 3.5rem);
+    display: block;
+    inline-size: clamp(3rem, 5.5vw, 5rem);
     block-size: auto;
   }
 
@@ -160,8 +158,8 @@
 
   /* Included: a plain list, one item per line, a bit bigger than body text. */
   .service__list {
-    font-size: 1.25rem;
-    line-height: 1.6;
+    font-size: 1.375rem;
+    line-height: 1.75;
   }
 
   .service__list ul,
@@ -192,9 +190,9 @@
   }
 
   .service__description {
-    max-inline-size: 36rem;
-    font-size: 1.25rem;
-    line-height: 1.4;
+    max-inline-size: 38rem;
+    font-size: 1.375rem;
+    line-height: 1.3;
   }
 
   .service__minimums {
@@ -226,13 +224,13 @@
   }
 
   /*
-    Computers: two columns on the LEFT, an empty one on the right. Row 1 = number |
-    title, row 2 = included | overview.
+    Computers: three columns like the reference (27% | 32% | 41%). Row 1 = icon |
+    number | title, row 2 = (empty) | included | overview.
   */
   @media screen and (min-width: 990px) {
     .service {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 0.6fr);
-      column-gap: clamp(2rem, 4vw, 4rem);
+      grid-template-columns: minmax(0, 27fr) minmax(0, 32fr) minmax(0, 41fr);
+      column-gap: clamp(1.5rem, 3vw, 3rem);
       row-gap: clamp(4rem, 9vw, 8rem);
       align-content: start;
       padding-block: clamp(3rem, 5vw, 4.5rem) clamp(4rem, 7vw, 6rem);
@@ -240,17 +238,34 @@
 
     .service__number,
     .service__title {
-      font-size: min(var(--font-size--h1), 5cqi);
+      font-size: min(var(--font-size--h1), 4cqi);
     }
 
-    .service__number,
-    .service__included {
+    .service__mark,
+    .service__mark:empty {
+      display: block;
       grid-column: 1;
+      grid-row: 1;
     }
 
-    .service__head,
-    .service__overview {
+    .service__number {
       grid-column: 2;
+      grid-row: 1;
+    }
+
+    .service__title {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .service__included {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .service__overview {
+      grid-column: 3;
+      grid-row: 2;
     }
   }
 
