@@ -231,9 +231,10 @@
     transform: translate3d(0, 0, 0);
   }
 
-  /* The close bar: a thin GREY strip down the panel's whole height (trial, Dec 15;
-     was black), white arrow pointing right (where the panel goes). Only the panel's
-     solid outer line; no hover effect. */
+  /* The close bar, in the same quiet look as the rest of the panel and the Services
+     index: a thin WHITE strip down the panel's whole height with a fine grey hairline
+     on each side and a small black arrow pointing right (where the panel goes).
+     No hover effect. (The grey bar was tried on Dec 15 and dropped: it clashed.) */
   .playground-panel__close {
     display: grid;
     place-items: center;
@@ -241,8 +242,9 @@
     padding: 0;
     border: 0;
     border: 0;
-    background-color: color-mix(in srgb, var(--color-foreground) 45%, var(--color-background));
-    color: var(--color-background);
+    border-inline-end: 1px solid color-mix(in srgb, currentcolor 22%, transparent);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
     cursor: pointer;
   }
 
