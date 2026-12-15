@@ -90,15 +90,21 @@
   -%}
   <template data-project>
     <article class="playground-project">
-      {%- comment -%} Photo gallery: swipe, arrows or the keyboard's arrow keys (work-playground.js). {%- endcomment -%}
+      {%- comment -%}
+        Photo carousel: moves on by itself every 1.4 s, in a loop, sliding left to right;
+        arrows and the keyboard's arrow keys step too (work-playground.js). The photos
+        live in a <template>, so they only load when the panel opens: no lazy loading.
+      {%- endcomment -%}
       <div class="playground-gallery" data-gallery>
-        <div class="playground-gallery__track" data-gallery-track>
+        <div class="playground-gallery__track">
+          <div class="playground-gallery__strip" data-gallery-strip>
           <figure class="playground-gallery__slide">
             {%- if image != blank -%}
               {%- render 'studio-image',
                 image: image,
-                sizes: '(min-width: 750px) 40vw, 90vw',
+                sizes: '(min-width: 750px) 35vw, 90vw',
                 class: 'playground-gallery__image',
+                loading: 'eager',
                 halftone: false
               -%}
             {%- else -%}
@@ -122,7 +128,7 @@
                   width="{{ extra_logo[1] }}"
                   height="{{ extra_logo[2] }}"
                   alt=""
-                  loading="lazy"
+                  loading="eager"
                 >
               </figure>
             {%- endfor -%}
@@ -134,14 +140,15 @@
               <figure class="playground-gallery__slide">
                 {%- render 'studio-image',
                   image: extra,
-                  sizes: '(min-width: 750px) 40vw, 90vw',
+                  sizes: '(min-width: 750px) 35vw, 90vw',
                   class: 'playground-gallery__image',
-                  loading: 'lazy',
+                  loading: 'eager',
                   halftone: false
                 -%}
               </figure>
             {%- endif -%}
           {%- endfor -%}
+          </div>
         </div>
 
         {%- if photo_count > 1 -%}
@@ -149,7 +156,7 @@
             <button type="button" class="playground-gallery__arrow" data-gallery-prev aria-label="{{ 'gls.work.previous' | t }}">
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M13 3L6 10l7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
             </button>
-            <span class="playground-gallery__count" data-gallery-count aria-live="polite">1 / {{ photo_count }}</span>
+            <span class="playground-gallery__count" data-gallery-count>1 / {{ photo_count }}</span>
             <button type="button" class="playground-gallery__arrow" data-gallery-next aria-label="{{ 'gls.work.next' | t }}">
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 3l7 7-7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
             </button>

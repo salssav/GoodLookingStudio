@@ -9,8 +9,8 @@
  * - Scroll (mouse wheel / trackpad) over a photo: it zooms in or out around the pointer,
  *   like quentinchambry.com's "scroll → resize".
  * - Click it (or Enter / Space on it): a panel slides in from the right with the
- *   project's info (copied from the photo's <template>): a photo gallery (swipe, the
- *   arrows or the keyboard's left / right keys), then the text. The tall bar on the
+ *   project's info (copied from the photo's <template>): a photo carousel that moves
+ *   on by itself every 1.4 s (arrows / left-right keys step it too), then the text. The tall bar on the
  *   panel's left edge (arrow pointing right), Escape or a click on the table slides it
  *   back out; clicking another photo swaps the project.
  * - prefers-reduced-motion: no pop-in, tilt or sliding.
@@ -21,8 +21,8 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 749px)');
 
 /** Photo widths in px (one picked at random per photo). */
-const WIDTHS_DESKTOP = [170, 200, 230, 260, 300];
-const WIDTHS_PHONE = [110, 130, 150, 170];
+const WIDTHS_DESKTOP = [220, 260, 300, 340, 390];
+const WIDTHS_PHONE = [145, 170, 195, 220];
 /** Resting tilts in degrees. */
 const ROTATIONS = [-10, -6, -3, 0, 0, 3, 6, 10];
 /** Pixels the pointer must move before a press becomes a drag (else it's a click). */
@@ -32,6 +32,8 @@ const ZOOM_SPEED = 0.0015;
 const ZOOM_MIN_WIDTH = 90;
 /** Biggest photo: this share of the table's width or height (whichever is hit first). */
 const ZOOM_MAX_SHARE = 0.75;
+/** The project carousel moves on to the next photo every this many ms. */
+const GALLERY_INTERVAL = 1400;
 /** Delay between photos popping in, ms. */
 const POP_STAGGER = 60;
 
@@ -369,8 +371,14 @@ class WorkPlayground extends HTMLElement {
   }
 
   /**
-   * The open project's photo gallery: a row of photos that snaps one at a time (swipe on
-   * touch screens), the arrows step through it and the counter follows.
+   * The open project's photo carousel. It moves on by itself every GALLERY_INTERVAL ms,
+   * forever: the row of photos slides LEFT TO RIGHT (the CSS lays them out right to
+   * left). The arrows and the keyboard step it too, and restart the clock.
+   *
+   * Seamless loop: a copy of the last photo sits before the first and a copy of the
+   * first after the last; after sliding onto a copy, the row jumps (no animation) to
+   * the real photo it shows, so the loop never rewinds across all the photos.
+   * Reduced motion: no autoplay, and steps change photo without sliding.
    *
    * @param {HTMLElement} content
    */
@@ -378,27 +386,80 @@ class WorkPlayground extends HTMLElement {
     this.#gallery?.abort();
     this.#gallery = null;
     this.#galleryStep = null;
-    const track = content.querySelector('[data-gallery-track]');
+    const strip = content.querySelector('[data-gallery-strip]');
     const count = content.querySelector('[data-gallery-count]');
-    if (!(track instanceof HTMLElement) || !count) return;
+    if (!(strip instanceof HTMLElement)) return;
+    const slides = [...strip.children];
+    const total = slides.length;
+    if (total < 2) return;
+
+    const first = slides[0];
+    const last = slides[total - 1];
+    if (!first || !last) return;
+    const copyOf = (/** @type {Element} */ slide) => {
+      const copy = /** @type {Element} */ (slide.cloneNode(true));
+      copy.setAttribute('aria-hidden', 'true');
+      return copy;
+    };
+    strip.prepend(copyOf(last));
+    strip.append(copyOf(first));
 
     this.#gallery = new AbortController();
     const { signal } = this.#gallery;
-    const total = track.children.length;
-    const current = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-    /** @param {number} index */
-    const go = (index) => {
-      const target = (index + total) % total; // wraps around at both ends
-      track.scrollTo({ left: target * track.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    let index = 0; // the real photo shown (-1 / total = on a copy, mid-loop)
+
+    /** @param {number} at - which photo (-1 = the copy in front) @param {boolean} animate */
+    const show = (at, animate) => {
+      strip.classList.toggle('is-jumping', !animate);
+      strip.style.setProperty('--slide', String(at + 1));
+      if (!animate) void strip.offsetWidth; // apply the jump before animating again
+      strip.classList.remove('is-jumping');
+    };
+    const updateCount = () => {
+      if (count) count.textContent = `${((index % total) + total) % total + 1} / ${total}`;
     };
 
-    content.querySelector('[data-gallery-prev]')?.addEventListener('click', () => go(current() - 1), { signal });
-    content.querySelector('[data-gallery-next]')?.addEventListener('click', () => go(current() + 1), { signal });
-    track.addEventListener('scroll', () => (count.textContent = `${current() + 1} / ${total}`), {
-      signal,
-      passive: true,
-    });
-    this.#galleryStep = (step) => go(current() + step);
+    /** @param {number} step */
+    const go = (step) => {
+      if (reducedMotion.matches) {
+        index = (((index + step) % total) + total) % total;
+        show(index, false);
+      } else {
+        index = Math.max(-1, Math.min(total, index + step));
+        show(index, true);
+      }
+      updateCount();
+    };
+
+    // After sliding onto a copy, jump to the real photo it shows.
+    strip.addEventListener(
+      'transitionend',
+      (event) => {
+        if (event.target !== strip) return;
+        if (index >= total) index = 0;
+        else if (index < 0) index = total - 1;
+        else return;
+        show(index, false);
+      },
+      { signal }
+    );
+
+    let timer = 0;
+    const restart = () => {
+      clearInterval(timer);
+      if (!reducedMotion.matches) timer = window.setInterval(() => go(1), GALLERY_INTERVAL);
+    };
+    signal.addEventListener('abort', () => clearInterval(timer));
+    const step = (/** @type {number} */ amount) => {
+      go(amount);
+      restart();
+    };
+
+    content.querySelector('[data-gallery-prev]')?.addEventListener('click', () => step(-1), { signal });
+    content.querySelector('[data-gallery-next]')?.addEventListener('click', () => step(1), { signal });
+    this.#galleryStep = step;
+    show(0, false);
+    restart();
   }
 
   /** @type {((step: number) => void) | null} steps the open gallery (keyboard) */

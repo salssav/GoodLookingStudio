@@ -2,14 +2,14 @@
   One service PANEL inside the Services section (sections/services.liquid),
   laid out like a service card on thirdandgrove.com/services:
 
-    [empty]   01                    TITLE              [icon]
-              [ What's included ]   [ Overview ]
-              - item                Description...
-              - item                Minimums
-                                    Start a project ->
+    01                    TITLE              [icon]   [empty]
+    [ What's included ]   [ Overview ]
+    - item                Description...
+    - item                Minimums
+                          Start a project ->
 
-  The left quarter stays empty on computers (like the reference); phones stack
-  everything in one column. Labels are shown in [ brackets ], print-ticket style.
+  Everything sits on the LEFT on computers, the right part stays empty; panels
+  are white, divided by a dashed line. Phones stack everything in one column. Labels are shown in [ brackets ], print-ticket style.
   No photos: the type carries the page. Icon: optional, uploaded (Icon).
 
   Anchor: the title in lowercase without spaces or dashes, so
@@ -82,7 +82,7 @@
 </article>
 
 {% stylesheet %}
-  /* One full-width panel; odd ones on paper grey, even ones on the page white. */
+  /* One full-width panel on the page white; a dashed line divides it from the next. */
   .service {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -95,8 +95,8 @@
     scroll-margin-block-start: calc(var(--header-group-height, 5rem) + 0.5rem);
   }
 
-  .service:nth-child(odd) {
-    background-color: color-mix(in srgb, currentcolor 4%, var(--color-background));
+  .service + .service {
+    border-block-start: 1px dashed currentcolor;
   }
 
   /*
@@ -226,17 +226,16 @@
   }
 
   /*
-    Computers: an empty first quarter, then two columns. Row 1 = number | title,
-    row 2 = included | overview. Tall panels with lots of air, like the reference.
+    Computers: two columns on the LEFT, an empty one on the right. Row 1 = number |
+    title, row 2 = included | overview.
   */
   @media screen and (min-width: 990px) {
     .service {
-      grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 2.2fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 0.6fr);
       column-gap: clamp(2rem, 4vw, 4rem);
       row-gap: clamp(4rem, 9vw, 8rem);
-      min-block-size: min(46rem, 85svh);
       align-content: start;
-      padding-block: clamp(2.5rem, 4vw, 3.5rem) clamp(4rem, 8vw, 7rem);
+      padding-block: clamp(3rem, 5vw, 4.5rem) clamp(4rem, 7vw, 6rem);
     }
 
     .service__number,
@@ -244,20 +243,14 @@
       font-size: min(var(--font-size--h1), 5cqi);
     }
 
-    .service__number {
-      grid-column: 2;
-    }
-
-    .service__head {
-      grid-column: 3;
-    }
-
+    .service__number,
     .service__included {
-      grid-column: 2;
+      grid-column: 1;
     }
 
+    .service__head,
     .service__overview {
-      grid-column: 3;
+      grid-column: 2;
     }
   }
 

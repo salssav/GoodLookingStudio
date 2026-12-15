@@ -31,12 +31,12 @@
 
 {% stylesheet %}
   /*
-    One panel per service, stacked down the page with a small gap, almost edge to
-    edge (like the home gallery). Panels alternate paper grey / white.
+    One panel per service, stacked down the page, almost edge to
+    edge (like the home gallery), white, divided by dashed lines.
   */
   .services__list {
     display: grid;
-    gap: clamp(0.5rem, 0.75vw, 0.75rem);
+    gap: 0;
     padding-inline: clamp(0.5rem, 0.75vw, 0.75rem);
     counter-reset: service;
   }
