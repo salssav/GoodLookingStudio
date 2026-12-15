@@ -1,9 +1,10 @@
 {% comment %}
   Section contract.
-  Lists the studio's services as numbered CARDS on a flat grid with shared
-  lines (title top left, icon top right, info below; inspired by the
-  structure of thirdandgrove.com/services, without its overlapping cards and
-  without photos), one `_service` block per service. Tibo adds, removes and reorders services in
+  Lists the studio's services as big full-width PANELS, one under the other,
+  laid out like the service cards of thirdandgrove.com/services (without their
+  overlapping/sticky stacking, rounded corners and photos): number and
+  "what's included" on the left, huge title and overview on the right.
+  One `_service` block per service. Tibo adds, removes and reorders services in
   the theme editor; numbering (01, 02...) is automatic via a CSS counter.
   Each service gets an anchor id from its title, so other pages can link to
   e.g. /pages/services#screenprinting (title, lowercase, no spaces/dashes).
@@ -17,7 +18,7 @@
 -%}
 
 <section
-  class="section section--page-width studio-section studio-section--regular"
+  class="section section--full-width studio-section studio-section--regular"
 >
   <div class="services">
     {%- render 'studio-section-header', section: section -%}
@@ -30,15 +31,13 @@
 
 {% stylesheet %}
   /*
-    The cards sit side by side (three across on computers, one under the other on
-    phones) and share their lines like a printed grid: the list draws the top and
-    left lines, every card its right and bottom ones. Equal height per row.
+    One panel per service, stacked down the page with a small gap, almost edge to
+    edge (like the home gallery). Panels alternate paper grey / white.
   */
   .services__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    border-block-start: 1px solid currentcolor;
-    border-inline-start: 1px solid currentcolor;
+    gap: clamp(0.5rem, 0.75vw, 0.75rem);
+    padding-inline: clamp(0.5rem, 0.75vw, 0.75rem);
     counter-reset: service;
   }
 {% endstylesheet %}

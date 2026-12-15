@@ -212,7 +212,7 @@
     script moves it to the end of <body> so no other layer can trap it underneath. ----
   */
   .playground-panel {
-    --close-bar: 3.5rem;
+    --close-bar: 2.25rem;
 
     position: fixed;
     inset-block: 0;
@@ -232,30 +232,26 @@
     transform: translate3d(0, 0, 0);
   }
 
-  /* The close bar: the panel's whole height, arrow pointing right (where it goes). */
+  /* The close bar: a thin black strip down the panel's whole height, white arrow
+     pointing right (where the panel goes). */
   .playground-panel__close {
     display: grid;
     place-items: center;
     block-size: 100%;
     padding: 0;
     border: 0;
-    border-inline-end: 1px solid currentcolor;
-    background: none;
-    color: inherit;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
   }
 
   .playground-panel__close svg {
+    inline-size: 1.25rem;
+    block-size: auto;
     transition: transform 0.2s ease;
   }
 
   @media (hover: hover) {
-    .playground-panel__close:hover {
-      background-color: var(--color-foreground);
-      color: var(--color-background);
-    }
-
     .playground-panel__close:hover svg {
       transform: translateX(0.25rem);
     }
@@ -301,11 +297,9 @@
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
-    block-size: min(42svh, 26rem);
+    /* Tall enough to really see the photo; it keeps its own proportions, no crop. */
+    block-size: min(68svh, 46rem);
     margin: 0;
-    padding: clamp(1.5rem, 4vw, 3.5rem);
-    /* A faint paper tone behind the photo frames it and leaves room around it. */
-    background-color: color-mix(in srgb, currentcolor 5%, transparent);
     scroll-snap-align: start;
   }
 
@@ -320,7 +314,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 1rem;
+    gap: 0.5rem;
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
   }
@@ -328,19 +322,27 @@
   .playground-gallery__arrow {
     display: grid;
     place-items: center;
+    /* Just the arrow (no box); the button stays 2.75rem for an easy tap. */
     inline-size: 2.75rem;
     block-size: 2.75rem;
     padding: 0;
-    border: 1px solid currentcolor;
+    border: 0;
     background: none;
     color: inherit;
     cursor: pointer;
   }
 
-  @media (hover: hover) {
-    .playground-gallery__arrow:hover {
-      background-color: var(--color-foreground);
-      color: var(--color-background);
+  .playground-gallery__arrow svg {
+    transition: transform 0.2s ease;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .playground-gallery__arrow[data-gallery-prev]:hover svg {
+      transform: translateX(-0.2rem);
+    }
+
+    .playground-gallery__arrow[data-gallery-next]:hover svg {
+      transform: translateX(0.2rem);
     }
   }
 
@@ -423,15 +425,14 @@
 
   @media screen and (max-width: 749px) {
     .playground-panel {
-      --close-bar: 2.75rem;
+      --close-bar: 2rem;
 
       inline-size: 100vw;
       border-inline-start: 0;
     }
 
     .playground-gallery__slide {
-      block-size: min(38svh, 20rem);
-      padding: 1.25rem;
+      block-size: min(55svh, 30rem);
     }
   }
 

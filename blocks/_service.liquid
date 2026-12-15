@@ -1,16 +1,21 @@
 {% doc %}
-  One service CARD inside the Services section (sections/services.liquid):
-  auto-number + title at the top left, an optional small icon (uploaded) at the top right, and
-  the info below: description, "what's included" list, minimums and a
-  call-to-action button (pushed to the bottom so the buttons line up).
-  No photos: the type and the grid carry the page.
+  One service PANEL inside the Services section (sections/services.liquid),
+  laid out like a service card on thirdandgrove.com/services:
+
+    [empty]   01                    TITLE              [icon]
+              [ What's included ]   [ Overview ]
+              - item                Description...
+              - item                Minimums
+                                    Start a project ->
+
+  The left quarter stays empty on computers (like the reference); phones stack
+  everything in one column. Labels are shown in [ brackets ], print-ticket style.
+  No photos: the type carries the page. Icon: optional, uploaded (Icon).
 
   Anchor: the title in lowercase without spaces or dashes, so
   "Screenprinting" and "Screen printing" both become #screenprinting. The
   Recent Work panel's technique links and the _service-link block use the
   same rule (handleize | remove: '-').
-
-  Icon: optional, uploaded in the block ("Icon"); none = no icon.
 
   Reads its own `block.settings`; takes no render parameters.
 
@@ -27,7 +32,6 @@
 
   # No link set? Use the project request page.
   assign button_link = block.settings.button_link | default: '/pages/lets-get-to-work'
-
 -%}
 
 <article
@@ -36,188 +40,235 @@
   aria-labelledby="{{ title_id }}"
   {{ block.shopify_attributes }}
 >
-  <header class="service__top">
-    <h2 id="{{ title_id }}" class="service__title">
-      <span class="service__number" aria-hidden="true"></span>
-      {{- block.settings.title | escape -}}
-    </h2>
-
+  {%- comment -%} Row 1: the number (left column) and the title (right column). {%- endcomment -%}
+  <p class="service__number" aria-hidden="true"></p>
+  <div class="service__head">
+    <h2 id="{{ title_id }}" class="service__title">{{ block.settings.title | escape }}</h2>
     {%- if block.settings.icon_image != blank -%}
-      <div class="service__icon">
-        {{ block.settings.icon_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', class: 'service__icon-image' }}
-      </div>
+      {{ block.settings.icon_image | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', class: 'service__icon' }}
     {%- endif -%}
-  </header>
+  </div>
 
-  <div class="service__body">
-    {%- if block.settings.description != blank -%}
-      <div class="service__description">{{ block.settings.description }}</div>
-    {%- endif -%}
-
+  {%- comment -%} Row 2, left: what's included. {%- endcomment -%}
+  <div class="service__included">
     {%- if block.settings.included != blank -%}
-      <div class="service__included">
-        {%- if block.settings.included_heading != blank -%}
-          <h3 class="service__heading">{{ block.settings.included_heading | escape }}</h3>
-        {%- endif -%}
-        <div class="service__list">{{ block.settings.included }}</div>
-      </div>
+      {%- if block.settings.included_heading != blank -%}
+        <h3 class="service__label">{{ block.settings.included_heading | escape }}</h3>
+      {%- endif -%}
+      <div class="service__list">{{ block.settings.included }}</div>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Row 2, right: overview, minimums, button. {%- endcomment -%}
+  <div class="service__overview">
+    {%- if block.settings.description != blank -%}
+      {%- if block.settings.description_heading != blank -%}
+        <h3 class="service__label">{{ block.settings.description_heading | escape }}</h3>
+      {%- endif -%}
+      <div class="service__description">{{ block.settings.description }}</div>
     {%- endif -%}
 
     {%- if block.settings.minimums != blank -%}
       <p class="service__minimums">{{ block.settings.minimums | escape }}</p>
     {%- endif -%}
-  </div>
 
-  {%- if block.settings.button_label != blank -%}
-    <a class="service__button" href="{{ button_link }}">
-      {{- block.settings.button_label | escape -}}
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 12h17M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
-    </a>
-  {%- endif -%}
+    {%- if block.settings.button_label != blank -%}
+      <a class="service__button" href="{{ button_link }}">
+        {{- block.settings.button_label | escape -}}
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 12h17M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
+      </a>
+    {%- endif -%}
+  </div>
 </article>
 
 {% stylesheet %}
-  /*
-    A card on the services grid (the grid and its outer lines live in services.liquid):
-    title top left, icon top right, info below, button at the bottom.
-  */
+  /* One full-width panel; odd ones on paper grey, even ones on the page white. */
   .service {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.5rem, 3vw, 2.5rem);
-    min-inline-size: 0;
-    padding: clamp(1.5rem, 3vw, 2.5rem);
-    border-inline-end: 1px solid currentcolor;
-    border-block-end: 1px solid currentcolor;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(1.5rem, 4vw, 2.5rem);
+    padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 4vw, 3rem);
+    background-color: var(--color-background);
     counter-increment: service;
     container-type: inline-size;
     /* Arriving from a link (#screenprinting): land below the sticky menu. */
-    scroll-margin-block-start: calc(var(--header-group-height, 5rem) + 1rem);
-    transition: background-color 0.2s;
+    scroll-margin-block-start: calc(var(--header-group-height, 5rem) + 0.5rem);
   }
 
-  /* The service a link pointed to gets a light paper tone, so you see where you landed. */
-  .service:target {
-    background-color: color-mix(in srgb, currentcolor 5%, transparent);
+  .service:nth-child(odd) {
+    background-color: color-mix(in srgb, currentcolor 4%, var(--color-background));
   }
 
-  .service__top {
+  /*
+    Number and title: the same big size; the title bold, the number regular. The
+    size follows the panel width (cqi), so the longest one-word title
+    (SCREENPRINTING) still fits its column on one line, and every service gets the
+    same size.
+  */
+  .service__number,
+  .service__title {
+    margin: 0;
+    font-size: min(var(--font-size--h1), 9.5cqi);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .service__number {
+    font-weight: 400;
+  }
+
+  .service__number::before {
+    content: counter(service, decimal-leading-zero);
+  }
+
+  .service__head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
+    min-inline-size: 0;
   }
 
   .service__title {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    /* As big as the card allows: a long one-word title (SCREENPRINTING) stays on one line. */
-    font-size: min(var(--font-size--h3), 8.5cqi);
+    min-inline-size: 0;
     font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.01em;
     overflow-wrap: break-word;
-  }
-
-  /* Auto number (01, 02...), small spaced label above the title. */
-  .service__number::before {
-    content: counter(service, decimal-leading-zero);
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
   }
 
   .service__icon {
     flex: none;
-    inline-size: clamp(2.5rem, 4vw, 3.25rem);
-  }
-
-  .service__icon-image {
-    display: block;
-    inline-size: 100%;
+    inline-size: clamp(2.5rem, 4vw, 3.5rem);
     block-size: auto;
   }
 
-  .service__body {
-    display: grid;
-    gap: 1.5rem;
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .service__description > :first-child,
-  .service__list > :first-child {
-    margin-block-start: 0;
-  }
-
-  .service__description > :last-child,
-  .service__list > :last-child {
-    margin-block-end: 0;
-  }
-
-  .service__included {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  /* Section titles inside a card: bold, a step above the text. */
-  .service__heading {
-    margin: 0;
-    font-size: var(--font-size--h5, 1rem);
-    font-weight: 700;
-    letter-spacing: 0;
+  /* Small labels in [ brackets ], like on a print ticket. */
+  .service__label {
+    margin: 0 0 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
     text-transform: none;
   }
 
-  .service__list ul {
-    padding-inline-start: 1.1em;
+  .service__label::before {
+    content: '[ ';
   }
 
-  /* Minimums read like a ticket stub: dashed tear line on top. */
+  .service__label::after {
+    content: ' ]';
+  }
+
+  /* Included: a plain list, one item per line, a bit bigger than body text. */
+  .service__list {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+
+  .service__list ul,
+  .service__list ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service__list > :first-child,
+  .service__description > :first-child {
+    margin-block-start: 0;
+  }
+
+  .service__list > :last-child,
+  .service__description > :last-child {
+    margin-block-end: 0;
+  }
+
+  .service__overview {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+  }
+
+  .service__overview .service__label {
+    margin-block-end: -0.5rem;
+  }
+
+  .service__description {
+    max-inline-size: 36rem;
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+
   .service__minimums {
     margin: 0;
-    padding-block-start: 1rem;
-    border-block-start: 1px dashed currentcolor;
+    font-size: 1rem;
     font-weight: 700;
   }
 
-  /* The button sits at the bottom of the card, so all cards' buttons line up. */
   .service__button {
     display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-block-start: auto;
-    padding: 0.875rem 1rem;
-    border: 1px solid currentcolor;
+    gap: 0.75rem;
+    justify-self: start;
+    padding: 0.875rem 1.25rem;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
     font-weight: 700;
-    color: inherit;
     text-decoration: none;
-    transition: background-color 0.15s, color 0.15s;
   }
 
   .service__button svg {
     transition: transform 0.2s ease;
   }
 
-  @media (hover: hover) {
-    .service__button:hover {
-      background-color: var(--color-foreground);
-      color: var(--color-background);
-    }
-
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .service__button:hover svg {
-      transform: translateX(0.25rem);
+      transform: translateX(0.3rem);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .service,
-    .service__button,
-    .service__button svg {
-      transition: none;
+  /*
+    Computers: an empty first quarter, then two columns. Row 1 = number | title,
+    row 2 = included | overview. Tall panels with lots of air, like the reference.
+  */
+  @media screen and (min-width: 990px) {
+    .service {
+      grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 2.2fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+      row-gap: clamp(4rem, 9vw, 8rem);
+      min-block-size: min(46rem, 85svh);
+      align-content: start;
+      padding-block: clamp(2.5rem, 4vw, 3.5rem) clamp(4rem, 8vw, 7rem);
+    }
+
+    .service__number,
+    .service__title {
+      font-size: min(var(--font-size--h1), 5cqi);
+    }
+
+    .service__number {
+      grid-column: 2;
+    }
+
+    .service__head {
+      grid-column: 3;
+    }
+
+    .service__included {
+      grid-column: 2;
+    }
+
+    .service__overview {
+      grid-column: 3;
+    }
+  }
+
+  /* Phones and tablets: one column; an empty "included" takes no room. */
+  @media screen and (max-width: 989px) {
+    .service__included:empty {
+      display: none;
+    }
+
+    .service__number {
+      font-size: var(--font-size--h3);
     }
   }
 {% endstylesheet %}
@@ -238,6 +289,12 @@
       "id": "icon_image",
       "label": "t:gls.service.icon_image",
       "info": "t:gls.service.icon_image_info"
+    },
+    {
+      "type": "text",
+      "id": "description_heading",
+      "label": "t:gls.service.description_heading",
+      "default": "Overview"
     },
     {
       "type": "richtext",
