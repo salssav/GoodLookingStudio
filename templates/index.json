@@ -19,11 +19,20 @@
     "collage": {
       "type": "work-collage",
       "blocks": {
-        "collage_image_TKPj4M": {
+        "collage_image_neWqJA": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
-            "image": "shopify://shop_images/056DC998-0CCA-4941-8EF0-9DF0C3508088.jpg",
+            "video": "shopify://files/videos/00e4a447-3c38-4c1e-9c6f-98a1a151e36b.MP4",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_RNKBE7": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/0f7dd8d3-ad54-4efa-a9b6-cb7bb5afaa3c.jpg",
             "link": ""
           },
           "blocks": {}
@@ -37,11 +46,29 @@
           },
           "blocks": {}
         },
+        "collage_image_TKPj4M": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/056DC998-0CCA-4941-8EF0-9DF0C3508088.jpg",
+            "link": ""
+          },
+          "blocks": {}
+        },
         "collage_image_P4tRgC": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
             "video": "shopify://files/videos/IMG_0454.MOV",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_BkTerh": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/T-shirt_Fussy_009.jpg",
             "link": ""
           },
           "blocks": {}
@@ -147,9 +174,12 @@
         }
       },
       "block_order": [
-        "collage_image_TKPj4M",
+        "collage_image_neWqJA",
+        "collage_image_RNKBE7",
         "collage_image_xaqygE",
+        "collage_image_TKPj4M",
         "collage_image_P4tRgC",
+        "collage_image_BkTerh",
         "collage_image_7VxXgD",
         "collage_image_CJWmL3",
         "collage_image_ajwwEj",
