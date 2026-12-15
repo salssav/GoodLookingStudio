@@ -14,6 +14,21 @@
     "services_cards": {
       "type": "services",
       "blocks": {
+        "service_dQWg3j": {
+          "type": "_service",
+          "name": "t:gls.service.name",
+          "settings": {
+            "title": "Graphic design",
+            "summary": "Graphic design, merch development and print-ready artwork.",
+            "description": "<p>Merch development, custom artwork, posters and graphic design. Preparing and refining visuals to make them production-ready across different formats and printing techniques.</p>",
+            "included_heading": "What's included",
+            "included": "<ul><li>First thing included</li><li>Second thing included</li><li>Third thing included</li></ul>",
+            "minimums": "Minimum order: 00 pieces",
+            "button_label": "Start a project",
+            "button_link": ""
+          },
+          "blocks": {}
+        },
         "service_screenprinting": {
           "type": "_service",
           "settings": {
@@ -55,28 +70,13 @@
             "button_link": ""
           },
           "blocks": {}
-        },
-        "service_dQWg3j": {
-          "type": "_service",
-          "name": "t:gls.service.name",
-          "settings": {
-            "title": "Graphic design",
-            "summary": "Merch development, custom artwork, posters and graphic design. Preparing and refining visuals to make them production-ready across different formats and printing techniques.",
-            "description": "<p>A couple of lines about this service: what it is and who it's for.</p>",
-            "included_heading": "What's included",
-            "included": "<ul><li>First thing included</li><li>Second thing included</li><li>Third thing included</li></ul>",
-            "minimums": "Minimum order: 00 pieces",
-            "button_label": "Start a project",
-            "button_link": ""
-          },
-          "blocks": {}
         }
       },
       "block_order": [
+        "service_dQWg3j",
         "service_screenprinting",
         "service_embroidery",
-        "service_dtf",
-        "service_dQWg3j"
+        "service_dtf"
       ],
       "settings": {
         "intro": ""
