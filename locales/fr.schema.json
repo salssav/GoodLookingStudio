@@ -1160,7 +1160,9 @@
       "button_link_info": "Laisse vide pour renvoyer vers ta page de demande de projet. Vide le texte du bouton pour le masquer."
     },
     "services": {
-      "name": "Services"
+      "name": "Services",
+      "video": "Vidéo sous la liste",
+      "video_info": "Optionnel. Joue en boucle sans le son, sur toute la largeur, sous les services. Laisse vide pour la masquer."
     },
     "service": {
       "name": "Service",

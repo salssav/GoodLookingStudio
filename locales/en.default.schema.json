@@ -1258,7 +1258,9 @@
       "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
     "services": {
-      "name": "Services"
+      "name": "Services",
+      "video": "Video under the list",
+      "video_info": "Optional. Plays silently on a loop, full width, under the services. Leave empty to hide."
     },
     "service": {
       "name": "Service",

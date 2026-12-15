@@ -45,7 +45,7 @@
   }
 
   /* Lined up with the header and the gallery: the same page margin on both sides
-     (margin, not padding, so the hairline under the intro stops at the margins too). */
+     */
   .studio-text__inner {
     margin-inline: var(--page-margin, 1rem);
   }
@@ -53,7 +53,7 @@
   /*
     TRIAL (Dec 15, 2026): the quiet look of the Services index and the Recent Work
     panel: the heading large and LIGHT (Regular 400, the same size as the service
-    names), calm regular text under it, and a fine grey hairline closing the intro.
+    names), and calm regular text under it (no line before the gallery).
     Before: the H1 level of the type scale in Bold 700.
   */
   .studio-text__heading {
@@ -85,10 +85,7 @@
     text-transform: none;
   }
 
-  .studio-text__inner {
-    padding-block-end: clamp(1.5rem, 3vw, 2.5rem);
-    border-block-end: 1px solid color-mix(in srgb, currentcolor 22%, transparent);
-  }
+
 
   .studio-text__body > * + * {
     margin-block-start: 1em;

@@ -525,7 +525,8 @@
         "service_dtf"
       ],
       "settings": {
-        "intro": ""
+        "intro": "",
+        "video": "shopify://files/videos/IMG_0454.MOV"
       }
     }
   },
