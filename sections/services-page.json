@@ -525,13 +525,19 @@
         "service_dtf"
       ],
       "settings": {
-        "intro": "",
+        "intro": ""
+      }
+    },
+    "services_video": {
+      "type": "video-band",
+      "settings": {
         "video": "shopify://files/videos/IMG_0454.MOV"
       }
     }
   },
   "order": [
     "services_cards",
+    "services_video",
     "section_TjT7Rp",
     "section_3gKttE",
     "section_gU6EYM"

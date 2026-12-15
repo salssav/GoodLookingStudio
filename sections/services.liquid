@@ -10,10 +10,6 @@
   (the small script below; also on back/forward and in the theme editor when the
   block is selected). Without JavaScript every row still opens on click.
 
-  Optional VIDEO (section setting) playing full width under the list, so the
-  page doesn't end empty: silent, looping, through studio-video (same as the
-  home gallery, halftone included).
-
   Visually hidden h1 (the page title) when it opens a page.
   @example
   <!-- Services page (sections/services-page.json group, or page.services.json) -->
@@ -30,12 +26,6 @@
     {% content_for 'blocks' %}
   </div>
 </section>
-
-{%- if section.settings.video != blank -%}
-  <div class="services-video">
-    {%- render 'studio-video', video: section.settings.video, class: 'services-video__media' -%}
-  </div>
-{%- endif -%}
 
 <script>
   // Open the service a link points to (#screenprinting), on arrival and on later
@@ -69,19 +59,6 @@
     counter-reset: service;
   }
 
-  /* The video: full width, almost edge to edge (the home gallery's gap), at its own
-     proportions, never taller than the screen. */
-  .services-video {
-    padding: 0 clamp(0.5rem, 0.75vw, 0.75rem) clamp(0.5rem, 0.75vw, 0.75rem);
-  }
-
-  .services-video__media {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    max-block-size: 100svh;
-    object-fit: cover;
-  }
 {% endstylesheet %}
 
 {% schema %}
@@ -104,12 +81,6 @@
       "type": "richtext",
       "id": "intro",
       "label": "t:gls.common.intro"
-    },
-    {
-      "type": "video",
-      "id": "video",
-      "label": "t:gls.services.video",
-      "info": "t:gls.services.video_info"
     }
   ],
   "presets": [

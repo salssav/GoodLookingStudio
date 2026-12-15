@@ -1159,6 +1159,11 @@
       "button_link": "Button link",
       "button_link_info": "Leave empty to link to your project request page. Clear the button text to hide the button."
     },
+    "video_band": {
+      "name": "Video",
+      "video": "Video",
+      "video_info": "Plays silently on a loop, full width, like a moving photo. Use a short MP4 (5 to 15 seconds). Until you pick one, the editor shows a grey placeholder (visitors see nothing)."
+    },
     "services": {
       "name": "Services",
       "video": "Video under the list",

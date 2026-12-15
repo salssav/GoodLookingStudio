@@ -1159,6 +1159,11 @@
       "button_link": "Lien du bouton",
       "button_link_info": "Laisse vide pour renvoyer vers ta page de demande de projet. Vide le texte du bouton pour le masquer."
     },
+    "video_band": {
+      "name": "Vidéo",
+      "video": "Vidéo",
+      "video_info": "Se lit en boucle sans le son, sur toute la largeur, comme une photo qui bouge. Utilise un MP4 court (5 à 15 secondes). Tant qu’aucune vidéo n’est choisie, l’éditeur montre un cadre gris (les visiteurs ne voient rien)."
+    },
     "services": {
       "name": "Services",
       "video": "Vidéo sous la liste",

@@ -1,0 +1,81 @@
+{% comment %}
+  Section contract.
+  One VIDEO, full width (almost edge to edge, the home gallery's gap), at its own
+  proportions, never taller than the screen. Silent, looping, through
+  studio-video (same as the home gallery, halftone included). Addable on any
+  page; on the Services page it sits under the index (Dec 15, 2026).
+
+  Empty state: in the theme editor a grey 16:9 placeholder shows where the video
+  will go; visitors see nothing until a video is picked.
+  @example
+  <!-- Services page (sections/services-page.json), after the services index -->
+{% endcomment %}
+
+{%- liquid
+  render 'studio-styles'
+-%}
+
+{%- if section.settings.video != blank -%}
+  <div class="video-band">
+    {%- render 'studio-video', video: section.settings.video, class: 'video-band__media' -%}
+  </div>
+{%- elsif request.design_mode -%}
+  <div class="video-band">
+    <div class="video-band__empty">
+      {{- 'hero-apparel-1' | placeholder_svg_tag: 'video-band__placeholder' -}}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .video-band {
+    padding: 0 clamp(0.5rem, 0.75vw, 0.75rem) clamp(0.5rem, 0.75vw, 0.75rem);
+  }
+
+  .video-band__media {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 100svh;
+    object-fit: cover;
+  }
+
+  .video-band__empty {
+    aspect-ratio: 16 / 9;
+    max-block-size: 100svh;
+    inline-size: 100%;
+    background-color: color-mix(in srgb, currentcolor 6%, transparent);
+  }
+
+  .video-band__placeholder {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: color-mix(in srgb, currentcolor 25%, transparent);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.video_band.name",
+  "tag": "section",
+  "class": "video-band-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:gls.video_band.video",
+      "info": "t:gls.video_band.video_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.video_band.name",
+      "category": "t:gls.common.category"
+    }
+  ]
+}
+{% endschema %}

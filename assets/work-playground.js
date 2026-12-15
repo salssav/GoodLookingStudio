@@ -20,9 +20,20 @@
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 749px)');
 
-/** Photo widths in px (one picked at random per photo). */
-const WIDTHS_DESKTOP = [220, 260, 300, 340, 390];
-const WIDTHS_PHONE = [145, 170, 195, 220];
+/**
+ * Photo SIZES in px (one picked at random per photo). A size is the side of a square
+ * with the same area as the photo, so wide, tall and square photos all read about
+ * as big (sizing by width made wide photos thin strips). Dec 15, 2026: bigger, and
+ * no small ones (was widths 220-390).
+ */
+const SIZES_DESKTOP = [300, 330, 360, 400, 440];
+const SIZES_PHONE = [190, 210, 230, 250];
+/** Desktop sizes are for a 1440px wide screen and grow / shrink with it, within these limits. */
+const SIZE_SCREEN = 1440;
+const SIZE_SCALE_MIN = 0.8;
+const SIZE_SCALE_MAX = 1.35;
+/** No photo starts wider or taller than this share of the table. */
+const SIZE_MAX_SHARE = 0.55;
 /** Resting tilts in degrees. */
 const ROTATIONS = [-10, -6, -3, 0, 0, 3, 6, 10];
 /** Pixels the pointer must move before a press becomes a drag (else it's a click). */
@@ -142,8 +153,9 @@ class WorkPlayground extends HTMLElement {
 
   /** Sizes, tilts and spreads the photos over the table, then pops them in. */
   #scatter() {
-    const widths = phone.matches ? WIDTHS_PHONE : WIDTHS_DESKTOP;
+    const sizes = phone.matches ? SIZES_PHONE : SIZES_DESKTOP;
     const margin = phone.matches ? 12 : 24;
+    const scale = phone.matches ? 1 : clamp(this.#width / SIZE_SCREEN, SIZE_SCALE_MIN, SIZE_SCALE_MAX);
     // The table runs up under the menu: start the photos below it, so it stays readable.
     const top = (parseFloat(getComputedStyle(document.body).getPropertyValue('--header-group-height')) || 0) + margin;
     /** @type {{ x: number, y: number, w: number, h: number }[]} */
@@ -152,7 +164,11 @@ class WorkPlayground extends HTMLElement {
     this.#items.forEach((item, index) => {
       const ratio = parseFloat(getComputedStyle(item.el).getPropertyValue('--ratio')) || 1;
       item.ratio = ratio;
-      item.w = Math.min(pick(widths), this.#width - margin * 2);
+      // Same area whatever the shape, then kept inside the table.
+      const size = pick(sizes) * scale;
+      const maxWidth = phone.matches ? this.#width - margin * 2 : this.#width * SIZE_MAX_SHARE;
+      const maxHeight = this.#height * SIZE_MAX_SHARE;
+      item.w = Math.min(size * Math.sqrt(ratio), maxWidth, maxHeight * ratio);
       item.h = item.w / ratio;
       item.rot = pick(ROTATIONS);
 
