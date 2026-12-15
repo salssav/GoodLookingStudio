@@ -44,20 +44,25 @@
     padding-block-start: clamp(0.5rem, 1.5vw, 1.25rem);
   }
 
-  /* Lined up with the header and the gallery: the same page margin on the left. */
+  /* Lined up with the header and the gallery: the same page margin on both sides
+     (margin, not padding, so the hairline under the intro stops at the margins too). */
   .studio-text__inner {
-    padding-inline: var(--page-margin, 1rem);
+    margin-inline: var(--page-margin, 1rem);
   }
 
-  /* Big and bold: type as a graphic element. The H1 level of the site's type scale
-     (snippets/studio-fonts.liquid). */
+  /*
+    TRIAL (Dec 15, 2026): the quiet look of the Services index and the Recent Work
+    panel: the heading large and LIGHT (Regular 400, the same size as the service
+    names), calm regular text under it, and a fine grey hairline closing the intro.
+    Before: the H1 level of the type scale in Bold 700.
+  */
   .studio-text__heading {
     margin: 0 0 clamp(1.25rem, 3vw, 2.25rem);
     font-family: var(--font-h1--family);
-    font-weight: var(--font-heading--weight, 700);
-    font-size: var(--font-size--h1);
-    line-height: var(--font-h1--line-height, 0.95);
-    letter-spacing: var(--font-h1--letter-spacing, -0.02em);
+    font-weight: 400;
+    font-size: clamp(2rem, 4.6vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
     overflow-wrap: break-word;
     text-wrap: balance;
   }
@@ -65,13 +70,24 @@
   /* Normal reading size, kept to a comfortable line length. */
   .studio-text__body {
     max-inline-size: 40rem;
-    font-size: var(--font-size--paragraph, 1rem);
-    line-height: var(--font-paragraph--line-height, 1.5);
-    font-weight: var(--font-body--weight, 400);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    font-weight: 400;
   }
 
+  /* Whatever text style is picked in the editor (e.g. Heading 4), it reads as calm text. */
   .studio-text__body > * {
     margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .studio-text__inner {
+    padding-block-end: clamp(1.5rem, 3vw, 2.5rem);
+    border-block-end: 1px solid color-mix(in srgb, currentcolor 22%, transparent);
   }
 
   .studio-text__body > * + * {
@@ -97,7 +113,7 @@
 /* For phones, the text is smaller */
   @media screen and (max-width: 749px) {
     .studio-text__body {
-      font-size: 0.74rem;
+      font-size: 0.875rem;
     }
   }
 
