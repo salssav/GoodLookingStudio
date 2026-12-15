@@ -222,7 +222,7 @@
     inline-size: min(40vw, 40rem);
     background-color: var(--color-background);
     color: var(--color-foreground);
-    border-inline-start: 1px solid color-mix(in srgb, currentcolor 22%, transparent);
+    border-inline-start: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
     transform: translate3d(100%, 0, 0);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -232,25 +232,33 @@
   }
 
   /* The close bar, in the same quiet look as the rest of the panel and the Services
-     index: a thin WHITE strip down the panel's whole height with a fine grey hairline
-     on each side and a small black arrow pointing right (where the panel goes).
-     No hover effect. (The grey bar was tried on Dec 15 and dropped: it clashed.) */
+     index: a thin WHITE strip down the panel's whole height between two 2px grey
+     lines, with a small black arrow pointing right (where the panel goes). Hover:
+     it fills black, the arrow turns white. (A grey bar was tried and dropped.) */
   .playground-panel__close {
     display: grid;
     place-items: center;
     block-size: 100%;
     padding: 0;
     border: 0;
-    border: 0;
-    border-inline-end: 1px solid color-mix(in srgb, currentcolor 22%, transparent);
+    border-inline-end: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
     background-color: var(--color-background);
     color: var(--color-foreground);
     cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   .playground-panel__close svg {
-    inline-size: 1rem;
+    inline-size: 0.75rem;
     block-size: auto;
+  }
+
+  /* Hover: the strip fills black and the arrow turns white. */
+  @media (hover: hover) {
+    .playground-panel__close:hover {
+      background-color: var(--color-foreground);
+      color: var(--color-background);
+    }
   }
 
   /* Keyboard focus: a dotted ring inside the bar, in the same light style. */

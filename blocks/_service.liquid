@@ -11,7 +11,8 @@
     02  [i]  Embroidery               Stitched into the fabric                -
              Description...
              WHAT'S INCLUDED     MINIMUM
-             Item                20 pieces          Start a project ->
+             Item                20 pieces
+             Start a project
 
   Anchor: the title in lowercase without spaces or dashes (#screenprinting);
   the section's script opens the service a link points to. The Recent Work
@@ -68,14 +69,13 @@
           <p class="service__value">{{ block.settings.minimums | escape }}</p>
         </div>
       {%- endif -%}
-
-      {%- if block.settings.button_label != blank -%}
-        <a class="service__link" href="{{ button_link }}">
-          {{- block.settings.button_label | escape -}}
-          <span aria-hidden="true"> &rarr;</span>
-        </a>
-      {%- endif -%}
     </div>
+
+    {%- if block.settings.button_label != blank -%}
+      <a class="service__link" href="{{ button_link }}" data-label="{{ block.settings.button_label | escape }}">
+        {{- block.settings.button_label | escape -}}
+      </a>
+    {%- endif -%}
   </div>
 </details>
 
@@ -246,19 +246,44 @@
     margin-block-end: 0;
   }
 
-  /* The call to action: a quiet underlined link, pushed to the right. */
+  /*
+    The call to action: a quiet underlined link on the left, under the text. Hover: the
+    text turns bold and the underline draws itself again from left to right. The
+    underline is a background line (not text-decoration) so it can grow. The bold
+    width is reserved up front (the hidden ::after copy), so nothing shifts.
+  */
   .service__link {
-    margin-inline-start: auto;
+    display: inline-grid;
+    justify-self: start;
+    padding-block-end: 0.2em;
     font-size: 0.9375rem;
     color: inherit;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.3em;
+    text-decoration: none;
+    background: linear-gradient(currentcolor, currentcolor) no-repeat left bottom / 100% 1px;
+  }
+
+  .service__link::after {
+    content: attr(data-label);
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 700;
   }
 
   @media (hover: hover) {
     .service__link:hover {
-      text-decoration-thickness: 2px;
+      font-weight: 700;
+      animation: service-link-draw 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+  }
+
+  @keyframes service-link-draw {
+    from {
+      background-size: 0 1px;
+    }
+
+    to {
+      background-size: 100% 1px;
     }
   }
 
@@ -323,9 +348,6 @@
       grid-column: 2 / -1;
     }
 
-    .service__link {
-      margin-inline-start: 0;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -333,6 +355,10 @@
     .service__toggle::after,
     .service::details-content {
       transition: none;
+    }
+
+    .service__link:hover {
+      animation: none;
     }
   }
 {% endstylesheet %}
