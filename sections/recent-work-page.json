@@ -31,6 +31,7 @@
           "type": "_playground-project",
           "settings": {
             "image": "shopify://shop_images/PRODUCTS_TOPETTE.png",
+            "photo_1": "shopify://shop_images/TOPETTE_PRODUCTS_1.png",
             "title": "TÔPETTE SKATESHOP",
             "client": "",
             "year": "SEPTEMBER 2026",
