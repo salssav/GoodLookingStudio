@@ -2,16 +2,16 @@
   One service PANEL inside the Services section (sections/services.liquid),
   laid out like a service card on thirdandgrove.com/services:
 
-    [icon]      01                    TITLE
-                [ What's included ]   [ Overview ]
-                - item                Description...
-                - item                Minimums
-                                      Start a project ->
+    [icon]
+    01                    TITLE                     (empty)
+    [ What's included ]   [ Overview ]
+    - item                Description...
+    - item                Minimums
+                          Start a project ->
 
-  Column widths follow the reference (about 27% | 32% | 41% of the page): the
-  icon at the far left, the number a quarter in, the title column running to the
-  right edge. Panels are white, divided by a dashed line. Phones stack
-  everything in one column. Labels are shown in [ brackets ], print-ticket style.
+  Two columns starting at the LEFT page margin (Valentina picked this, Dec 15),
+  the right part of the page stays empty. Panels are white, divided by a dashed
+  line. Phones stack everything in one column. Labels are shown in [ brackets ], print-ticket style.
   No photos: the type carries the page. Icon: optional, uploaded (Icon).
 
   Anchor: the title in lowercase without spaces or dashes, so
@@ -224,48 +224,33 @@
   }
 
   /*
-    Computers: three columns like the reference (27% | 32% | 41%). Row 1 = icon |
-    number | title, row 2 = (empty) | included | overview.
+    Computers: two columns from the left margin, then empty space on the right.
+    Column 1 = (icon) / number / included, column 2 = title / overview; the items
+    fill the rows in order, so without an icon the number and title share row 1.
   */
   @media screen and (min-width: 990px) {
     .service {
-      grid-template-columns: minmax(0, 27fr) minmax(0, 32fr) minmax(0, 41fr);
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr);
       column-gap: clamp(1.5rem, 3vw, 3rem);
-      row-gap: clamp(4rem, 9vw, 8rem);
+      row-gap: clamp(3rem, 7vw, 6rem);
       align-content: start;
       padding-block: clamp(3rem, 5vw, 4.5rem) clamp(4rem, 7vw, 6rem);
     }
 
     .service__number,
     .service__title {
-      font-size: min(var(--font-size--h1), 4cqi);
+      font-size: min(var(--font-size--h1), 4.3cqi);
     }
 
     .service__mark,
-    .service__mark:empty {
-      display: block;
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .service__number {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    .service__title {
-      grid-column: 3;
-      grid-row: 1;
-    }
-
+    .service__number,
     .service__included {
-      grid-column: 2;
-      grid-row: 2;
+      grid-column: 1;
     }
 
+    .service__title,
     .service__overview {
-      grid-column: 3;
-      grid-row: 2;
+      grid-column: 2;
     }
   }
 

@@ -156,7 +156,13 @@
             <button type="button" class="playground-gallery__arrow" data-gallery-prev aria-label="{{ 'gls.work.previous' | t }}">
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M13 3L6 10l7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
             </button>
-            <span class="playground-gallery__count" data-gallery-count>1 / {{ photo_count }}</span>
+            {%- comment -%} One dot per photo, the current one dark; the count is for screen readers. {%- endcomment -%}
+            <span class="playground-gallery__dots" aria-hidden="true">
+              {%- for i in (1..photo_count) -%}
+                <span class="playground-gallery__dot{% if forloop.first %} is-current{% endif %}"></span>
+              {%- endfor -%}
+            </span>
+            <span class="visually-hidden" data-gallery-count>1 / {{ photo_count }}</span>
             <button type="button" class="playground-gallery__arrow" data-gallery-next aria-label="{{ 'gls.work.next' | t }}">
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 3l7 7-7 7" stroke="currentColor" stroke-width="1.5" fill="none" /></svg>
             </button>

@@ -387,6 +387,7 @@ class WorkPlayground extends HTMLElement {
     this.#galleryStep = null;
     const strip = content.querySelector('[data-gallery-strip]');
     const count = content.querySelector('[data-gallery-count]');
+    const dots = [...content.querySelectorAll('.playground-gallery__dot')];
     if (!(strip instanceof HTMLElement)) return;
     const slides = [...strip.children];
     const total = slides.length;
@@ -415,7 +416,9 @@ class WorkPlayground extends HTMLElement {
       strip.classList.remove('is-jumping');
     };
     const updateCount = () => {
-      if (count) count.textContent = `${((index % total) + total) % total + 1} / ${total}`;
+      const shown = ((index % total) + total) % total;
+      if (count) count.textContent = `${shown + 1} / ${total}`;
+      dots.forEach((dot, i) => dot.classList.toggle('is-current', i === shown));
     };
 
     /** @param {number} step */

@@ -231,18 +231,17 @@
     transform: translate3d(0, 0, 0);
   }
 
-  /* The close bar: a thin white strip down the panel's whole height, solid line on
-     the outside (the panel's edge), dashed on the inside, black arrow pointing right
-     (where the panel goes). Hover: colours invert. */
+  /* The close bar: a thin black strip down the panel's whole height, white arrow
+     pointing right (where the panel goes). Hover: colours invert. No arrow animation. */
   .playground-panel__close {
     display: grid;
     place-items: center;
     block-size: 100%;
     padding: 0;
     border: 0;
-    border-inline-end: 1px dashed currentcolor;
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    border-inline-end: 1px dashed var(--color-background);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s;
   }
@@ -250,17 +249,12 @@
   .playground-panel__close svg {
     inline-size: 1rem;
     block-size: auto;
-    transition: transform 0.2s ease;
   }
 
   @media (hover: hover) {
     .playground-panel__close:hover {
-      background-color: var(--color-foreground);
-      color: var(--color-background);
-    }
-
-    .playground-panel__close:hover svg {
-      transform: translateX(0.2rem);
+      background-color: var(--color-background);
+      color: var(--color-foreground);
     }
   }
 
@@ -346,8 +340,26 @@
     align-items: center;
     justify-content: center;
     gap: 0.25rem;
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
+  }
+
+  /* One dot per photo: light grey, the current one black. */
+  .playground-gallery__dots {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .playground-gallery__dot {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    /* Drawn as a circle with a gradient: the theme squares every border-radius. */
+    background: radial-gradient(circle closest-side, currentcolor 92%, transparent 100%);
+    opacity: 0.2;
+    transition: opacity 0.3s;
+  }
+
+  .playground-gallery__dot.is-current {
+    opacity: 1;
   }
 
   .playground-gallery__arrow {
@@ -468,7 +480,7 @@
     .playground__table[data-ready] .playground-item,
     .playground-panel,
     .playground-panel__close,
-    .playground-panel__close svg,
+    .playground-gallery__dot,
     .playground-gallery__strip {
       transition: none;
     }
