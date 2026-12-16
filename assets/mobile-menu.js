@@ -1,18 +1,27 @@
 /**
  * <mobile-menu>: small upgrades for the phone menu in sections/studio-header.liquid
- * (Dec 16, 2026: "inline words", the links unfold under the name; no overlay).
+ * (Dec 16, 2026: concept E "big type", a white full screen of huge bold words).
  *
  * The menu itself is a native <details>/<summary>, so it opens and closes
  * without JavaScript and announces its expanded state to screen readers.
  * This element only adds what <details> can't do on its own:
  *
+ * - Each word is sized to fill the screen width (like a poster): short words come
+ *   out bigger than long ones, capped so a short word doesn't get absurdly tall.
+ *   Without JS every word gets the same size from the CSS.
+ * - The page behind doesn't scroll while it's open (html.mobile-menu-open).
  * - Escape closes it and returns focus to the menu button.
- * - It closes when a link inside is used (same-page anchors included), on a tap
- *   anywhere outside it, and when the window grows to the desktop layout.
- * The page keeps scrolling while it's open: nothing covers it.
+ * - It closes when a link inside is used (same-page anchors included) and when
+ *   the window grows to the desktop layout.
  */
 
 const desktop = matchMedia('(min-width: 750px)');
+
+/** Biggest a word may get, as a share of the screen width (short words like "Shop"). */
+const FIT_MAX_VW = 0.3;
+
+/** Font size used to measure a word before scaling it, in px. */
+const MEASURE_SIZE = 100;
 
 class MobileMenu extends HTMLElement {
   /** @type {AbortController | null} */
@@ -25,15 +34,19 @@ class MobileMenu extends HTMLElement {
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
 
+    details.addEventListener('toggle', this.#onToggle, { signal });
     this.addEventListener('keydown', this.#onKeydown, { signal });
     this.addEventListener('click', this.#onClick, { signal });
-    document.addEventListener('pointerdown', this.#onOutside, { signal });
     desktop.addEventListener('change', this.#onBreakpoint, { signal });
+    window.addEventListener('resize', this.#onResize, { signal });
+
+    if (details.open) this.#onToggle();
   }
 
   disconnectedCallback() {
     this.#listeners?.abort();
     this.#listeners = null;
+    document.documentElement.classList.remove('mobile-menu-open');
   }
 
   get #details() {
@@ -48,6 +61,42 @@ class MobileMenu extends HTMLElement {
     if (returnFocus) details.querySelector('summary')?.focus();
   }
 
+  /** Locks the page scroll and sizes the words while the menu is open. */
+  #onToggle = () => {
+    const open = Boolean(this.#details?.open);
+    document.documentElement.classList.toggle('mobile-menu-open', open);
+    if (open) this.#fitWords();
+  };
+
+  #onResize = () => {
+    if (this.#details?.open) this.#fitWords();
+  };
+
+  /**
+   * Gives every link its own font size (--fit-size) so its word runs edge to edge.
+   * Measures each word at MEASURE_SIZE px, then scales: size = 100 * room / width.
+   */
+  #fitWords() {
+    const panel = this.querySelector('.studio-nav__panel');
+    if (!(panel instanceof HTMLElement)) return;
+
+    const style = getComputedStyle(panel);
+    const room = panel.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (room <= 0) return;
+    const maxSize = window.innerWidth * FIT_MAX_VW;
+
+    const links = /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('.studio-nav__link'));
+    for (const link of links) link.style.setProperty('--fit-size', `${MEASURE_SIZE}px`);
+    // Read all widths in one go (one layout), then write all sizes.
+    const widths = Array.from(links, (link) => link.getBoundingClientRect().width);
+    links.forEach((link, index) => {
+      const width = widths[index];
+      if (!width) return link.style.removeProperty('--fit-size');
+      const size = Math.min((MEASURE_SIZE * room) / width, maxSize);
+      link.style.setProperty('--fit-size', `${Math.floor(size * 100) / 100}px`);
+    });
+  }
+
   /** @param {KeyboardEvent} event */
   #onKeydown = (event) => {
     if (event.key !== 'Escape' || !this.#details?.open) return;
@@ -58,13 +107,6 @@ class MobileMenu extends HTMLElement {
   /** @param {MouseEvent} event */
   #onClick = (event) => {
     if (event.target instanceof Element && event.target.closest('a')) this.close();
-  };
-
-  /** A tap or click anywhere outside the menu (and its button) closes it. @param {PointerEvent} event */
-  #onOutside = (event) => {
-    if (!this.#details?.open) return;
-    if (event.target instanceof Node && this.contains(event.target)) return;
-    this.close();
   };
 
   #onBreakpoint = () => {

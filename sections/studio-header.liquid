@@ -58,11 +58,11 @@
     </nav>
 
     {%- comment -%}
-      Phones (Dec 16, 2026, concept D "inline words"): the menu button unfolds the links
-      right under the name as one line of small words ("Services / Recent work / ..."),
-      in the same see-through type as the computer menu. No panel, no overlay. Native
-      <details>, works without JS. assets/mobile-menu.js adds Escape and closes it on a
-      link, on a tap outside it, and when the window grows to desktop.
+      Phones (Dec 16, 2026, concept E "big type"): the menu button opens a white full
+      screen where the links are huge and bold, one per line, each sized to fill the
+      screen width, like a poster. Native <details>, works without JS (then the words get
+      one shared size). assets/mobile-menu.js sizes the words, locks the page scroll and
+      adds Escape / close on a link / close when the window grows to desktop.
     {%- endcomment -%}
     <mobile-menu class="studio-nav__mobile">
       <details>
@@ -250,7 +250,7 @@
     }
   }
 
-  /* ---- Phones: name top left, menu button top right, the links unfold under them ---- */
+  /* ---- Phones: name top left, menu button top right, a full screen of big words ---- */
   .studio-nav__mobile {
     display: none;
   }
@@ -342,28 +342,22 @@
     }
 
     /*
-      INLINE WORDS (Dec 16, 2026, concept D; rejected before it: C "garment tag" at the
-      bottom and A "order slip" of ticket paper, too much like the footer and the ticket).
-      No panel, no overlay: the links unfold right under the name and the X as one
-      wrapping line of small words, "Services / Recent work / Shop / ...", in the same type
-      as the computer menu. Like the rest of the header they are see-through: drawn black,
-      flipped by the invert filter and blended with the page, so they read on white and
-      over photos. The current page keeps its underline.
+      BIG TYPE (Dec 16, 2026, concept E; rejected before it the same day: C "garment tag",
+      A "order slip" and D "inline words"). A white full screen under the name and the X;
+      the links are huge and BOLD, one per line, tight, each word sized by
+      mobile-menu.js to fill the screen width (so short words come out bigger, like a
+      poster). Without JS they share one size. The current page is underlined.
     */
-    .studio-nav {
-      position: relative;
-    }
-
     .studio-nav__panel {
-      position: absolute;
-      inset-block-start: calc(100% - var(--padding-lg) + 0.25rem);
-      inset-inline: 0;
-      padding: 0 var(--page-margin, 1rem) var(--padding-lg);
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: calc(var(--padding-lg) * 2 + 2.75rem) var(--page-margin, 1rem) var(--padding-xl);
+      background-color: var(--color-background);
+      color: var(--color-foreground);
       transition: opacity 0.25s ease;
-    }
-
-    .studio-nav--blend .studio-nav__panel {
-      filter: invert(1);
     }
 
     /* Fades in when it opens (browsers that know @starting-style; others just show it). */
@@ -374,25 +368,40 @@
     }
 
     .studio-nav__panel .studio-nav__list {
-      flex-direction: row;
-      flex-wrap: wrap;
+      flex-direction: column;
+      flex-wrap: nowrap;
       gap: 0;
-      font-size: 0.875rem;
-      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 0.92;
     }
 
-    /* The words are separated by slashes. */
-    .studio-nav__panel .studio-nav__list > li + li::before {
-      content: '/';
-      margin-inline: 0.45em;
-      opacity: 0.5;
-    }
-
-    /* Each word: a comfortable tap target without spreading the line out. */
+    /* One word per line, never wrapped; --fit-size is set per word by mobile-menu.js. */
     .studio-nav__panel .studio-nav__link {
       display: inline-block;
       margin: 0;
-      padding: 0.6rem 0;
+      padding: 0.04em 0;
+      font-size: var(--fit-size, clamp(3rem, 15vw, 6rem));
+      white-space: nowrap;
+      text-decoration-thickness: 0.06em;
+      text-underline-offset: 0.08em;
+    }
+
+    .studio-nav__panel .studio-nav__link.is-active {
+      text-decoration-thickness: 0.06em;
+    }
+
+    /* While the menu is open the header stops blending, so it reads on the white page. */
+    #header-group:has(.studio-nav__mobile details[open]) {
+      mix-blend-mode: normal;
+    }
+
+    .studio-nav:has(.studio-nav__mobile details[open]) {
+      color: var(--color-foreground);
+    }
+
+    .studio-nav--blend:has(.studio-nav__mobile details[open]) :is(.studio-nav__brand, .studio-nav__toggle) {
+      filter: none;
     }
   }
 
@@ -403,6 +412,11 @@
     .studio-nav__panel {
       transition: none;
     }
+  }
+
+  /* No page scrolling behind the open phone menu (class set by mobile-menu.js). */
+  html.mobile-menu-open {
+    overflow: hidden;
   }
 
 

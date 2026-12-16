@@ -16,6 +16,8 @@
  *   back out; clicking another photo swaps the project.
  * - prefers-reduced-motion: no pop-in, tilt or sliding.
  * Without JS the photos stay in a simple wrapping row.
+ *
+ * (Dec 16, 2026: phones get pinch-to-resize and no page scroll behind an open project.)
  */
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
