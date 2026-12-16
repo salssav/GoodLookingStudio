@@ -409,6 +409,14 @@
     .studio-nav--blend:has(.studio-nav__mobile details[open]) :is(.studio-nav__brand, .studio-nav__toggle) {
       filter: none;
     }
+
+    /* The logo "multiplies" onto the white menu screen (Dec 16, 2026): any white or
+       off-white box in the logo file disappears and only the ink shows, as it does in
+       the see-through header. (Without this, a logo with a light background looked
+       like a pasted-on layer when the menu opened.) */
+    .studio-nav:has(.studio-nav__mobile details[open]) .studio-nav__logo {
+      mix-blend-mode: multiply;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
