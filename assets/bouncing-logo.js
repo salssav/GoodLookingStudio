@@ -23,7 +23,10 @@ const SPEED_PHONE = 76; // was 95 (20% slower, Dec 16, 2026)
 
 /** Side of a square with the area every logo version gets, in px. */
 const LOGO_AREA_SIDE_DESKTOP = 324; // was 400, then 360 (Dec 16, 2026: two rounds of "smaller")
-const LOGO_AREA_SIDE_PHONE = 180; // was 200
+const LOGO_AREA_SIDE_PHONE = 144; // was 200, then 180 (Dec 16, 2026: 20% smaller)
+
+/** Shortest time between two version switches, in ms. */
+const MIN_SWITCH_MS = 250;
 
 /** How close (px) to a corner counts as "hitting the corner". */
 const CORNER_TOLERANCE = 6;
@@ -34,6 +37,7 @@ const desktop = matchMedia('(min-width: 750px)');
 class BouncingLogo extends HTMLElement {
   #frame = 0;
   #last = 0;
+  #lastSwitch = -Infinity;
   #x = 0;
   #y = 0;
   #vx = 1;
@@ -136,26 +140,34 @@ class BouncingLogo extends HTMLElement {
     this.#x += this.#vx * dt;
     this.#y += this.#vy * dt;
 
+    // Bounce only when moving INTO a wall (Dec 16, 2026 flicker fix). Before, a logo
+    // left touching a wall after a version switch (new shape) or after the phone's
+    // address bar resized the screen bounced again on the next frame, and again...,
+    // flicking through the versions.
     let bounced = false;
-    if (this.#x <= 0 || this.#x >= maxX) {
-      this.#x = Math.min(Math.max(this.#x, 0), maxX);
+    if ((this.#x <= 0 && this.#vx < 0) || (this.#x >= maxX && this.#vx > 0)) {
       this.#vx *= -1;
       bounced = true;
     }
-    if (this.#y <= 0 || this.#y >= maxY) {
-      this.#y = Math.min(Math.max(this.#y, 0), maxY);
+    if ((this.#y <= 0 && this.#vy < 0) || (this.#y >= maxY && this.#vy > 0)) {
       this.#vy *= -1;
       bounced = true;
     }
+    this.#x = Math.min(Math.max(this.#x, 0), maxX);
+    this.#y = Math.min(Math.max(this.#y, 0), maxY);
 
-    if (bounced) {
+    // At most one version switch per MIN_SWITCH_MS, as a second guard against flicker.
+    if (bounced && now - this.#lastSwitch >= MIN_SWITCH_MS) {
+      this.#lastSwitch = now;
       const corner = this.#nearCorner(maxX, maxY);
       this.#next();
       // The new version may be a different shape: keep it inside the screen.
       ({ maxX, maxY } = this.#bounds());
       this.#x = Math.min(Math.max(this.#x, 0), maxX);
       this.#y = Math.min(Math.max(this.#y, 0), maxY);
-      if (corner) this.#flash();
+      // The corner flash (an invert) only on computers: on a small phone screen corners
+      // come round often and it read as a black/white flicker (Dec 16, 2026).
+      if (corner && desktop.matches) this.#flash();
     }
 
     this.#place();
