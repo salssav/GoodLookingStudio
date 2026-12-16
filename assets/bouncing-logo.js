@@ -19,7 +19,7 @@
 
 /** Speed in px per second (phones a little slower). */
 const SPEED_DESKTOP = 150;
-const SPEED_PHONE = 95;
+const SPEED_PHONE = 76; // was 95 (20% slower, Dec 16, 2026)
 
 /** Side of a square with the area every logo version gets, in px. */
 const LOGO_AREA_SIDE_DESKTOP = 324; // was 400, then 360 (Dec 16, 2026: two rounds of "smaller")
