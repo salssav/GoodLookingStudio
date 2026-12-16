@@ -1,0 +1,208 @@
+{% comment %}
+  Section contract.
+  The cookie banner (Dec 16, 2026): a small square slip at the bottom left,
+  thin black outline, one short sentence, "Accept" / "Decline" as quiet
+  underlined links (equal weight, as the rules ask). Accepting stamps it "OK"
+  before it goes, like the RECEIVED stamp on the enquiry ticket.
+
+  It replaces Shopify's own banner and uses Shopify's consent system
+  (Customer Privacy API, assets/cookie-banner.js), so analytics / marketing
+  cookies follow the visitor's choice. Shopify decides where it must show
+  (e.g. the EU, Portugal included); elsewhere it stays hidden.
+  ADMIN: Settings > Customer privacy > Cookie banner must be turned OFF in
+  Shopify, or visitors get two banners.
+
+  Theme editor: shows while the section is selected, so the text can be edited.
+  The footer's "Cookie settings" link opens it again to change the choice.
+  @example
+  <!-- Footer group (sections/footer-group.json), on every page -->
+{% endcomment %}
+
+{%- assign text_id = 'CookieBannerText-' | append: section.id -%}
+
+<script type="module" src="{{ 'cookie-banner.js' | asset_url }}"></script>
+
+<cookie-banner
+  class="cookie-banner"
+  role="region"
+  aria-labelledby="{{ text_id }}"
+  data-section-id="{{ section.id }}"
+  hidden
+>
+  <div id="{{ text_id }}" class="cookie-banner__text">{{ section.settings.text }}</div>
+  <div class="cookie-banner__actions">
+    <button type="button" class="cookie-banner__button" data-cookie-accept>
+      {{- section.settings.accept_label | escape -}}
+    </button>
+    <button type="button" class="cookie-banner__button" data-cookie-decline>
+      {{- section.settings.decline_label | escape -}}
+    </button>
+  </div>
+  {%- if section.settings.stamp_label != blank -%}
+    <span class="cookie-banner__stamp" aria-hidden="true">{{ section.settings.stamp_label | escape }}</span>
+  {%- endif -%}
+</cookie-banner>
+
+{% stylesheet %}
+  /* Above the page and the bouncing logo, under the menu panels, drawers and the
+     page transition. */
+  .cookie-banner {
+    position: fixed;
+    inset-block-end: var(--page-margin, 1rem);
+    inset-inline-start: var(--page-margin, 1rem);
+    z-index: calc(var(--layer-sticky, 8) + 1);
+    display: grid;
+    gap: var(--gap-md, 1rem);
+    inline-size: min(22rem, calc(100vw - 2 * var(--page-margin, 1rem)));
+    padding: var(--padding-lg, 1.25rem);
+    border: 1px solid var(--color-foreground);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .cookie-banner[hidden] {
+    display: none;
+  }
+
+  .cookie-banner__text > * {
+    margin: 0;
+  }
+
+  .cookie-banner__text > * + * {
+    margin-block-start: 0.5em;
+  }
+
+  .cookie-banner__text a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .cookie-banner__actions {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  /*
+    Accept / Decline: the same quiet underlined link as "Start a project" on the
+    Services page. Hover: bold, and the underline draws itself again.
+  */
+  .cookie-banner__button {
+    padding: 0 0 0.2em;
+    border: 0;
+    background: linear-gradient(currentcolor, currentcolor) no-repeat left bottom / 100% 1px;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .cookie-banner__button:focus-visible {
+    outline: 1px solid currentcolor;
+    outline-offset: 0.25rem;
+  }
+
+  @media (hover: hover) {
+    .cookie-banner__button:hover {
+      font-weight: 700;
+      animation: cookie-banner-draw 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+  }
+
+  @keyframes cookie-banner-draw {
+    from {
+      background-size: 0 1px;
+    }
+
+    to {
+      background-size: 100% 1px;
+    }
+  }
+
+  /* "OK" rubber stamp, shown for a moment after Accept. */
+  .cookie-banner__stamp {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1.25rem;
+    padding: 0.15em 0.45em;
+    border: 3px solid currentcolor;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(-50%) rotate(-12deg) scale(2.4);
+    pointer-events: none;
+  }
+
+  .cookie-banner.is-stamped .cookie-banner__stamp {
+    opacity: 0.85;
+    transform: translateY(-50%) rotate(-12deg) scale(1);
+    transition:
+      transform 0.14s ease-in,
+      opacity 0.14s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cookie-banner__button:hover {
+      animation: none;
+    }
+
+    .cookie-banner.is-stamped .cookie-banner__stamp {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.cookies.name",
+  "tag": "div",
+  "class": "cookie-banner-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:gls.cookies.help"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:gls.common.text",
+      "info": "t:gls.cookies.text_info",
+      "default": "<p>I use cookies to see how the site is used and to remember your cart. Is that okay?</p>"
+    },
+    {
+      "type": "text",
+      "id": "accept_label",
+      "label": "t:gls.cookies.accept",
+      "default": "Accept"
+    },
+    {
+      "type": "text",
+      "id": "decline_label",
+      "label": "t:gls.cookies.decline",
+      "default": "Decline"
+    },
+    {
+      "type": "text",
+      "id": "stamp_label",
+      "label": "t:gls.cookies.stamp",
+      "info": "t:gls.cookies.stamp_info",
+      "default": "OK"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.cookies.name",
+      "category": "t:gls.common.category"
+    }
+  ]
+}
+{% endschema %}

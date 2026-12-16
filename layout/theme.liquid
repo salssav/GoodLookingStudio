@@ -197,16 +197,17 @@
 
     {%- comment -%}
       GoodLooking: the bouncing logo, on every page except Recent Work for now (the
-      draggable playground is being worked on there; Dec 12, 2026).
+      draggable playground is being worked on there; Dec 12, 2026). A section group,
+      so its logo versions are edited in the theme editor (Dec 16, 2026).
     {%- endcomment -%}
     {%- liquid
       assign on_recent_work = false
       if template.suffix == 'recent-work' or page.handle == 'recent-work'
         assign on_recent_work = true
       endif
-      unless on_recent_work
-        render 'bouncing-logo'
-      endunless
     -%}
+    {%- unless on_recent_work -%}
+      {% sections 'bouncing-logo-group' %}
+    {%- endunless -%}
   </body>
 </html>

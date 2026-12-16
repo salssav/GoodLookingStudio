@@ -1,0 +1,288 @@
+{% comment %}
+  Section contract.
+  The site footer (Dec 16, 2026; concept "C" = big email + work-order stub):
+  a tear-off STUB in the ticket's paper (off-white + grain), with a perforated
+  top edge like the enquiry ticket.
+
+    ◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡◡  perforation
+    hello@goodlooking-studio.com                  big, light, mailto link
+    - - - - - - - - - - - - - - - - - - - - - -
+    STUDIO        CONTACT       FOLLOW     SHOP     "Column" blocks
+    Lisbon, PT    hello@...     Instagram  Shop all
+    - - - - - - - - - - - - - - - - - - - - - -
+    © 2026 Shop name   Privacy · Terms · ...   Cookie settings
+
+  - The email is a setting; columns are blocks (title + text with links), so
+    Tibo adds, removes, reorders and edits them.
+  - The policy links come from Settings > Policies automatically.
+  - "Cookie settings" reopens the cookie banner (sections/cookie-banner.liquid).
+  @example
+  <!-- Footer group (sections/footer-group.json), on every page -->
+{% endcomment %}
+
+{%- render 'studio-styles' -%}
+
+<div class="studio-footer studio-paper">
+  <div class="studio-footer__inner">
+    {%- if section.settings.email != blank -%}
+      <a class="studio-footer__email" href="mailto:{{ section.settings.email | strip }}">
+        {{- section.settings.email | strip | escape -}}
+      </a>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="studio-footer__columns">
+        {%- for block in section.blocks -%}
+          <div class="studio-footer__column" {{ block.shopify_attributes }}>
+            {%- if block.settings.title != blank -%}
+              <h2 class="studio-footer__label">{{ block.settings.title | escape }}</h2>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <div class="studio-footer__text">{{ block.settings.text }}</div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="studio-footer__bottom">
+      <p class="studio-footer__copyright">&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</p>
+
+      {%- if shop.policies.size > 0 -%}
+        <ul class="studio-footer__policies">
+          {%- for policy in shop.policies -%}
+            <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if section.settings.cookie_label != blank -%}
+        {%- comment -%} Opens the cookie banner again (assets/cookie-banner.js); hidden until JS has loaded it. {%- endcomment -%}
+        <button type="button" class="studio-footer__cookies" data-cookie-settings hidden>
+          {{- section.settings.cookie_label | escape -}}
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .studio-footer {
+    --footer-line: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+    --footer-pad: var(--page-margin, 1rem);
+
+    margin-block-start: clamp(3rem, 8vw, 6rem);
+    padding: clamp(3rem, 6vw, 5rem) var(--footer-pad) var(--padding-xl);
+    color: var(--color-foreground);
+
+    /* Perforated top edge: the stub torn off the ticket (same holes as the enquiry ticket). */
+    -webkit-mask:
+      radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
+      linear-gradient(#000, #000) bottom / 100% 50% no-repeat;
+    mask:
+      radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
+      linear-gradient(#000, #000) bottom / 100% 50% no-repeat;
+  }
+
+  .studio-footer__inner {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  /* The email: big and light, like the service names; italic on hover, like the
+     email in the home intro. Breaks anywhere on small phones rather than overflow. */
+  .studio-footer__email {
+    justify-self: start;
+    max-inline-size: 100%;
+    font-size: clamp(1.25rem, 5.4vw, 4.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  @media (hover: hover) {
+    .studio-footer__email:hover {
+      font-style: italic;
+    }
+  }
+
+  .studio-footer__columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: var(--gap-xl) clamp(1.5rem, 3vw, 3rem);
+    padding-block-start: clamp(1.5rem, 3vw, 2rem);
+    border-block-start: 1px dashed var(--footer-line);
+  }
+
+  /* Column titles: small spaced capitals, like the ticket's labels. */
+  .studio-footer__label {
+    margin: 0 0 0.625rem;
+    font-family: var(--font-body--family);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .studio-footer__text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .studio-footer__text > * {
+    margin: 0;
+  }
+
+  .studio-footer__text > * + * {
+    margin-block-start: 0.5em;
+  }
+
+  .studio-footer a:not(.studio-footer__email) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (hover: hover) {
+    .studio-footer a:not(.studio-footer__email):hover,
+    .studio-footer__cookies:hover {
+      font-style: italic;
+    }
+  }
+
+  .studio-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    padding-block-start: var(--padding-lg);
+    border-block-start: 1px dashed var(--footer-line);
+    font-size: 0.75rem;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  .studio-footer__copyright {
+    margin: 0;
+  }
+
+  .studio-footer__policies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .studio-footer__cookies {
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .studio-footer__cookies[hidden] {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:gls.footer.name",
+  "tag": "div",
+  "class": "studio-footer-section",
+  "limit": 1,
+  "max_blocks": 6,
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "email",
+      "label": "t:gls.footer.email",
+      "info": "t:gls.footer.email_info",
+      "default": "hello@goodlooking-studio.com"
+    },
+    {
+      "type": "text",
+      "id": "cookie_label",
+      "label": "t:gls.footer.cookie_label",
+      "info": "t:gls.footer.cookie_label_info",
+      "default": "Cookie settings"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:gls.footer.policies_help"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "t:gls.footer.column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:gls.common.title",
+          "default": "Column title"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:gls.common.text",
+          "info": "t:gls.footer.column_text_info",
+          "default": "<p>Text or links</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.footer.name",
+      "category": "t:gls.common.category",
+      "blocks": [
+        {
+          "type": "column",
+          "settings": {
+            "title": "Studio",
+            "text": "<p>Graphic design, screen printing, DTF and embroidery</p><p>Lisbon, Portugal</p>"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "title": "Follow",
+            "text": "<p><a href=\"https://www.instagram.com/\" title=\"Instagram\">Instagram</a></p>"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "title": "Explore",
+            "text": "<p><a href=\"/pages/services\" title=\"Services\">Services</a></p><p><a href=\"/pages/recent-work\" title=\"Recent work\">Recent work</a></p><p><a href=\"/collections/all\" title=\"Shop\">Shop</a></p>"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "title": "Start a project",
+            "text": "<p><a href=\"/pages/lets-get-to-work\" title=\"Let's get to work\">Let's get to work</a></p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

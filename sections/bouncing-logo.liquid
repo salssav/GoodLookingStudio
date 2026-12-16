@@ -1,0 +1,52 @@
+{% comment %}
+  Section contract.
+  The bouncing logo (DVD-screensaver style, assets/bouncing-logo.js), made
+  editable in the theme editor (Dec 16, 2026). It lives in its own section
+  group, sections/bouncing-logo-group.json, which layout/theme.liquid renders
+  once, so it shows (and can be edited) on every page except Recent Work.
+
+  - One "Logo version" block per image. The first is the main logo, shown
+    when a page opens; every bounce off a wall switches to the next one.
+  - No blocks with an image yet: the 9 built-in versions (assets/) bounce.
+  - Only the first version loads with the page; the others load afterwards.
+  @example
+  <!-- layout/theme.liquid: {% sections 'bouncing-logo-group' %} -->
+{% endcomment %}
+
+{% render 'bouncing-logo', section: section %}
+
+{% schema %}
+{
+  "name": "t:gls.bouncing_logo.name",
+  "tag": "div",
+  "class": "bouncing-logo-section",
+  "limit": 1,
+  "max_blocks": 20,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:gls.bouncing_logo.help"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "version",
+      "name": "t:gls.bouncing_logo.version",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:gls.common.image",
+          "info": "t:gls.bouncing_logo.image_info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.bouncing_logo.name",
+      "category": "t:gls.common.category"
+    }
+  ]
+}
+{% endschema %}

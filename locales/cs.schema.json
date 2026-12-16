@@ -1295,6 +1295,31 @@
     "request_heading": {
       "name": "Group title"
     },
+    "bouncing_logo": {
+      "name": "Bouncing logo",
+      "help": "The logo that bounces around the screen on every page (except Recent Work). Add one \"Logo version\" per image: the first is the main logo, shown when a page opens, and each bounce off the edge of the screen switches to the next one. Drag them to change the order. With no versions added, the built-in logos are used.",
+      "version": "Logo version",
+      "image_info": "A PNG (or SVG) with a transparent background, cropped tight around the logo (no empty margins, or it looks smaller). All versions are shown at about the same size."
+    },
+    "footer": {
+      "name": "Footer",
+      "email": "Email (shown large)",
+      "email_info": "Clicking it opens a new email to this address. Leave empty to hide.",
+      "cookie_label": "\"Cookie settings\" link",
+      "cookie_label_info": "Lets visitors change their cookie choice. Leave empty to hide.",
+      "policies_help": "The links at the bottom (privacy policy, terms...) come from Settings > Policies in Shopify admin.",
+      "column": "Column",
+      "column_text_info": "Use the link button to add links (Instagram, pages...). Each line on its own paragraph."
+    },
+    "cookies": {
+      "name": "Cookie banner",
+      "help": "Shows to visitors who must be asked about cookies (e.g. in the EU), until they choose. Select this section to preview it. Shopify's own cookie banner must be turned off (Settings > Customer privacy), or visitors see two.",
+      "text_info": "One or two short sentences. You can link to your privacy policy.",
+      "accept": "\"Accept\" text",
+      "decline": "\"Decline\" text",
+      "stamp": "Stamp after accepting",
+      "stamp_info": "A rubber stamp shown for a moment after Accept. Leave empty for no stamp."
+    },
     "enquiry": {
       "name": "Enquiry ticket",
       "help": "The questions on the ticket are fixed. Answers are emailed to the store sender email (Settings > Notifications), with a work order number.",

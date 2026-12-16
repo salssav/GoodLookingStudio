@@ -11,6 +11,53 @@
   "type": "footer",
   "name": "t:names.footer",
   "sections": {
+    "studio_footer": {
+      "type": "studio-footer",
+      "blocks": {
+        "studio": {
+          "type": "column",
+          "settings": {
+            "title": "Studio",
+            "text": "<p>Graphic design, screen printing, DTF and embroidery</p><p>Lisbon, Portugal</p>"
+          }
+        },
+        "follow": {
+          "type": "column",
+          "settings": {
+            "title": "Follow",
+            "text": "<p><a href=\"https://www.instagram.com/\" title=\"Instagram\">Instagram</a></p>"
+          }
+        },
+        "explore": {
+          "type": "column",
+          "settings": {
+            "title": "Explore",
+            "text": "<p><a href=\"/pages/services\" title=\"Services\">Services</a></p><p><a href=\"/pages/recent-work\" title=\"Recent work\">Recent work</a></p><p><a href=\"/collections/all\" title=\"Shop\">Shop</a></p>"
+          }
+        },
+        "project": {
+          "type": "column",
+          "settings": {
+            "title": "Start a project",
+            "text": "<p><a href=\"/pages/lets-get-to-work\" title=\"Let's get to work\">Let's get to work</a></p>"
+          }
+        }
+      },
+      "block_order": [
+        "studio",
+        "follow",
+        "explore",
+        "project"
+      ],
+      "settings": {
+        "email": "hello@goodlooking-studio.com",
+        "cookie_label": "Cookie settings"
+      }
+    },
+    "cookie_banner": {
+      "type": "cookie-banner",
+      "settings": {}
+    },
     "footer_m9NzUG": {
       "type": "footer",
       "blocks": {
@@ -195,6 +242,8 @@
     }
   },
   "order": [
+    "studio_footer",
+    "cookie_banner",
     "footer_m9NzUG",
     "footer_utilities_jLGE8U"
   ]

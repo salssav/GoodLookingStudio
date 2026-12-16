@@ -1295,6 +1295,31 @@
     "request_heading": {
       "name": "Titre de groupe"
     },
+    "bouncing_logo": {
+      "name": "Logo rebondissant",
+      "help": "Le logo qui rebondit sur l’écran sur toutes les pages (sauf Recent Work). Ajoute une « Version du logo » par image : la première est le logo principal, affiché à l’ouverture d’une page, et chaque rebond sur un bord de l’écran passe à la suivante. Fais-les glisser pour changer l’ordre. Sans version ajoutée, les logos intégrés sont utilisés.",
+      "version": "Version du logo",
+      "image_info": "Un PNG (ou SVG) à fond transparent, recadré au plus près du logo (sans marges vides, sinon il paraît plus petit). Toutes les versions s’affichent à peu près à la même taille."
+    },
+    "footer": {
+      "name": "Pied de page",
+      "email": "E-mail (affiché en grand)",
+      "email_info": "Un clic ouvre un nouvel e-mail vers cette adresse. Laisse vide pour le masquer.",
+      "cookie_label": "Lien « Paramètres des cookies »",
+      "cookie_label_info": "Permet aux visiteurs de changer leur choix de cookies. Laisse vide pour le masquer.",
+      "policies_help": "Les liens du bas (politique de confidentialité, conditions...) viennent de Paramètres > Politiques dans l’admin Shopify.",
+      "column": "Colonne",
+      "column_text_info": "Utilise le bouton lien pour ajouter des liens (Instagram, pages...). Une ligne par paragraphe."
+    },
+    "cookies": {
+      "name": "Bannière de cookies",
+      "help": "S’affiche aux visiteurs à qui il faut demander leur accord (ex. dans l’UE), jusqu’à ce qu’ils choisissent. Sélectionne cette section pour la prévisualiser. La bannière de cookies de Shopify doit être désactivée (Paramètres > Confidentialité des clients), sinon les visiteurs en voient deux.",
+      "text_info": "Une ou deux phrases courtes. Tu peux mettre un lien vers ta politique de confidentialité.",
+      "accept": "Texte « Accepter »",
+      "decline": "Texte « Refuser »",
+      "stamp": "Tampon après acceptation",
+      "stamp_info": "Un tampon affiché un instant après « Accepter ». Laisse vide pour ne pas en mettre."
+    },
     "enquiry": {
       "name": "Ticket de demande",
       "help": "Les questions du ticket sont fixes. Les réponses arrivent par e-mail à l’adresse d’expéditeur de la boutique (Paramètres > Notifications), avec un numéro de bon de commande.",

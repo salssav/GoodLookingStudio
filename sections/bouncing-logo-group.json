@@ -1,0 +1,13 @@
+{
+  "type": "custom.bouncing_logo",
+  "name": "Bouncing logo",
+  "sections": {
+    "bouncing_logo": {
+      "type": "bouncing-logo",
+      "settings": {}
+    }
+  },
+  "order": [
+    "bouncing_logo"
+  ]
+}

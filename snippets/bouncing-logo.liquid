@@ -1,16 +1,24 @@
 {% doc %}
   The bouncing logo, one of the site's two "wow" interactions: it glides
   around the screen like the old DVD screensaver (assets/bouncing-logo.js)
-  and switches to the next version of the logo (assets/bounce-logo-*.png) on
-  every bounce off a wall. On EVERY page: rendered once from layout/theme.liquid.
+  and switches to the next version of the logo on every
+  bounce off a wall. On EVERY page: rendered by the "Bouncing logo" section
+  (sections/bouncing-logo.liquid, in the bouncing-logo-group section group that
+  layout/theme.liquid renders once).
+
+  The versions: the section's "Logo version" blocks once Tibo has added any (Dec 16,
+  2026: editable in the theme editor), otherwise the 9 built-in ones in assets/
+  (bounce-logo-*.png).
 
   Decorative and never in the way: hidden from screen readers, ignores the
   mouse (pointer-events: none), off for prefers-reduced-motion. Only the main
   logo loads with the page; bouncing-logo.js loads the others (data-src) once
   the page has finished loading.
 
+  @param {object} [section] - The Bouncing logo section; its blocks' images replace the built-in versions
+
   @example
-  {% render 'bouncing-logo' %}
+  {% render 'bouncing-logo', section: section %}
 {% enddoc %}
 
 {%- liquid
@@ -24,7 +32,42 @@
   src="{{ 'bouncing-logo.js' | asset_url }}"
 ></script>
 
+{%- liquid
+  # Tibo's own versions (the section's blocks with an image), in the editor's order.
+  assign custom_logos = 0
+  if section
+    for block in section.blocks
+      if block.settings.image != blank
+        assign custom_logos = custom_logos | plus: 1
+      endif
+    endfor
+  endif
+-%}
+
 <bouncing-logo class="bouncing-logo" aria-hidden="true">
+  {%- if custom_logos > 0 -%}
+    {%- assign shown = 0 -%}
+    {%- for block in section.blocks -%}
+      {%- assign image = block.settings.image -%}
+      {%- if image != blank -%}
+        <img
+          class="bouncing-logo__img"
+          {% if shown == 0 %}
+            src="{{ image | image_url: width: 900 }}"
+          {% else %}
+            data-src="{{ image | image_url: width: 900 }}"
+            hidden
+          {% endif %}
+          width="{{ image.width }}"
+          height="{{ image.height }}"
+          alt=""
+          decoding="async"
+          {{ block.shopify_attributes }}
+        >
+        {%- assign shown = shown | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
   {%- for entry in bounce_logos -%}
     {%- assign logo = entry | split: ':' -%}
     <img
@@ -41,6 +84,7 @@
       decoding="async"
     >
   {%- endfor -%}
+  {%- endif -%}
 </bouncing-logo>
 
 {% stylesheet %}
