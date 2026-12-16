@@ -213,10 +213,19 @@
         "background_color": "{{ settings.color_palette.background }}",
         "padding-block-start": 0,
         "padding-block-end": 32
+      },
+      "disabled": true
+    },
+    "coming_soon": {
+      "type": "studio-text",
+      "settings": {
+        "heading": "Collection coming soon",
+        "text": ""
       }
     }
   },
   "order": [
+    "coming_soon",
     "section",
     "main"
   ]

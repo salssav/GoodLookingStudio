@@ -4,7 +4,9 @@
   the studio introduction on the home page. Content only in the editor; the
   type (big bold heading, readable text, line length) lives here.
   When it opens the home page it also carries the page's visually hidden h1
-  (the shop name), so the page keeps exactly one h1.
+  (the shop name), so the page keeps exactly one h1. Same on a collection page
+  (Dec 16, 2026: the Shop shows "Collection coming soon" with this section; h1 =
+  the collection title).
   @example
   <!-- Home page, above the gallery (can be added to any page) -->
 {% endcomment %}
@@ -23,6 +25,8 @@
 >
   {%- if section.index == 1 and template.name == 'index' -%}
     <h1 class="visually-hidden">{{ shop.name | escape }}</h1>
+  {%- elsif section.index == 1 and template.name == 'collection' -%}
+    <h1 class="visually-hidden">{{ collection.title | escape }}</h1>
   {%- endif -%}
 
   <div class="studio-text__inner">
