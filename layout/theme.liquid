@@ -28,8 +28,15 @@
     {%- render 'studio-fonts' -%}
     {%- render 'color-palette' -%}
 
-    {%- comment -%} GoodLooking: halftone image effect (snippets/studio-image.liquid). {%- endcomment -%}
-    <script type="module" src="{{ 'halftone.js' | asset_url }}"></script>
+    {%- comment -%}
+      GoodLooking: halftone image effect (snippets/studio-image.liquid). Since Dec 16, 2026
+      only on computers with a mouse/trackpad (the hover square): phones and tablets get
+      plain images and videos, no scroll reveal ("too much for the mobile version").
+      halftone.js itself is unchanged; it just isn't loaded on touch screens.
+    {%- endcomment -%}
+    <script type="module">
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) import({{ 'halftone.js' | asset_url | json }});
+    </script>
     {%- comment -%} GoodLooking: silent looping videos (snippets/studio-video.liquid). {%- endcomment -%}
     <script type="module" src="{{ 'studio-video.js' | asset_url }}"></script>
 

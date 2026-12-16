@@ -30,12 +30,12 @@
     padding-block: 0 clamp(3rem, 8vw, 6rem);
   }
 
-  /* Phones: one image per screen, centred, with a screen's worth of air between them. */
+  /* Phones: one image after another, centred, close together (gap 8svh since Dec 16, 2026; was 22svh). */
   .off-gallery__list {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 22svh;
+    gap: 8svh;
     margin: 0;
     padding: 6svh var(--page-margin, 1rem) 10svh;
     list-style: none;
