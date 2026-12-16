@@ -224,8 +224,8 @@
     inline-size: min(40vw, 40rem);
     background-color: var(--color-background);
     color: var(--color-foreground);
-    border-inline-start: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
-    border-block-start: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
+    border-inline-start: 2px solid currentcolor;
+    border-block-start: 2px solid currentcolor;
     transform: translate3d(100%, 0, 0);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -235,7 +235,7 @@
   }
 
   /* The close bar, in the same quiet look as the rest of the panel and the Services
-     index: a thin WHITE strip down the panel's whole height between two 2px grey
+     index: a thin WHITE strip down the panel's whole height between two 2px BLACK
      lines, with a small black arrow pointing right (where the panel goes). Hover:
      it fills black, the arrow turns white. (A grey bar was tried and dropped.) */
   .playground-panel__close {
@@ -244,7 +244,7 @@
     block-size: 100%;
     padding: 0;
     border: 0;
-    border-inline-end: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
+    border-inline-end: 2px solid currentcolor;
     background-color: var(--color-background);
     color: var(--color-foreground);
     cursor: pointer;

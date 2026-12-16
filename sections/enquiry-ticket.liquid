@@ -173,9 +173,15 @@
     --t-pad: clamp(1.25rem, 4vw, 2.75rem);
   }
 
+  /* Starts close under the menu (Dec 16, 2026), like the home intro. */
+  .studio-section.gl-ticket-wrap {
+    padding-block-start: clamp(0.5rem, 1.5vw, 1.25rem);
+  }
+
   .gl-ticket {
     position: relative;
-    max-inline-size: 45rem;
+    /* Computers: a bit wider (Dec 16, 2026; was 45rem). Phones: full width anyway. */
+    max-inline-size: 56rem;
     margin-inline: auto;
     padding: var(--t-pad);
     background: var(--t-paper);
