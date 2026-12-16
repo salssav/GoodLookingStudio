@@ -6,8 +6,9 @@
  * frames onto a plain <canvas> (the "screen"). Browsers and extensions attach their own
  * hover buttons (pop-out, skip, timers...) to <video> elements; a canvas gets none.
  *
+ * - Starts DOWNLOADING about one and a half screens before it scrolls into view
+ *   (Dec 16, 2026: phones waited too long for videos), so it's ready when it arrives.
  * - Plays only while the screen is on (or near) the page view; pauses when it leaves.
- *   Videos further down don't download until needed (preload="none" in the markup).
  * - Paints only while playing and on screen (one requestAnimationFrame loop each).
  * - prefers-reduced-motion: never plays; the preview image on the screen stays.
  * - Autoplay refused (low-power mode, data saver): the preview image stays.
@@ -31,6 +32,9 @@ class StudioVideo extends HTMLElement {
 
   /** @type {IntersectionObserver | null} */
   #observer = null;
+
+  /** @type {IntersectionObserver | null} */
+  #preloader = null;
 
   /** @type {ResizeObserver | null} */
   #resize = null;
@@ -72,11 +76,31 @@ class StudioVideo extends HTMLElement {
       { rootMargin: '200px 0px' }
     );
     this.#observer.observe(screen);
+
+    // Download ahead: well before the screen arrives, so it can play straight away.
+    this.#preloader = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting || reducedMotion.matches) return;
+        if (video.preload !== 'auto') {
+          video.preload = 'auto';
+          // (Never while it's already starting to play: load() would cut that off.)
+          if (video.paused && video.readyState === 0 && video.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+            video.load();
+          }
+        }
+        this.#preloader?.disconnect();
+        this.#preloader = null;
+      },
+      { rootMargin: '150% 0px' }
+    );
+    this.#preloader.observe(screen);
   }
 
   disconnectedCallback() {
     this.#observer?.disconnect();
     this.#observer = null;
+    this.#preloader?.disconnect();
+    this.#preloader = null;
     this.#resize?.disconnect();
     this.#resize = null;
     this.#listeners?.abort();

@@ -36,7 +36,10 @@
   endif
 
   # The MP4 that's closest to 1280px wide without going over (else the smallest one).
+  # Phones get their own, closest to 720px (Dec 16, 2026: on the phone home grid the big
+  # file made videos slow to appear; a phone video is only ~200-400px wide).
   assign best_source = nil
+  assign phone_source = nil
   assign smallest_source = nil
   for source in video.sources
     if source.mime_type != 'video/mp4'
@@ -50,14 +53,24 @@
         assign best_source = source
       endif
     endif
+    if source.width <= 720
+      if phone_source == nil or source.width > phone_source.width
+        assign phone_source = source
+      endif
+    endif
   endfor
   if best_source == nil
     assign best_source = smallest_source
   endif
+  if phone_source == nil
+    assign phone_source = smallest_source
+  endif
 
+  # Videos at the top of the page start downloading right away; the rest are fetched by
+  # studio-video.js a screen or so before they scroll into view.
   assign preload = 'none'
   if video_loading == 'eager'
-    assign preload = 'metadata'
+    assign preload = 'auto'
   endif
 
   assign poster = ''
@@ -90,6 +103,9 @@
         {% endif %}
         aria-hidden="true"
       >
+        {%- if phone_source.url != best_source.url -%}
+          <source src="{{ phone_source.url }}" type="video/mp4" media="(max-width: 749px)">
+        {%- endif -%}
         <source src="{{ best_source.url }}" type="video/mp4">
       </video>
       {%- comment -%} What visitors see (shown once studio-video.js runs). {%- endcomment -%}
