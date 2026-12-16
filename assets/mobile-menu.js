@@ -23,7 +23,7 @@ const desktop = matchMedia('(min-width: 750px)');
 const BASE_VW = 0.2;
 
 /** Size of each word by its position in the menu (1st, 2nd...), x BASE_VW; repeats if the menu is longer. */
-const SIZE_PATTERN = [0.85, 1, 0.75, 0.65, 0.95, 0.7];
+const SIZE_PATTERN = [0.85, 1, 0.9, 0.65, 0.95, 0.7];
 
 /** Words shorter than this many letters are scaled down (letters / SHORT_WORD), but never below SHORT_MIN. */
 const SHORT_WORD = 8;
