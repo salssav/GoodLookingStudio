@@ -1263,7 +1263,9 @@
     "work_playground": {
       "name": "Galerie interactive des projets",
       "hint": "Petit texte d'aide",
-      "hint_info": "Affiché dans un coin de la page. Laisse vide pour le masquer."
+      "hint_info": "Affiché dans un coin de la page. Laisse vide pour le masquer.",
+      "hint_touch": "Petit texte d'aide (écrans tactiles)",
+      "hint_touch_info": "Affiché à la place du texte d'aide sur les téléphones et tablettes (glisser, pincer, toucher). Laisse vide pour utiliser le même texte partout."
     },
     "playground_project": {
       "name": "Projet",

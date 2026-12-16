@@ -92,7 +92,8 @@
         "project_7"
       ],
       "settings": {
-        "hint": "Drag the photos around, scroll to zoom. Click one to see the project."
+        "hint": "Drag the photos around, scroll to zoom. Click one to see the project.",
+        "hint_touch": "Drag the photos around, pinch to zoom. Tap one to see the project."
       }
     }
   },

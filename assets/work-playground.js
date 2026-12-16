@@ -7,7 +7,8 @@
  * - Drag a photo (mouse, pen or finger): it comes to the front, follows the pointer and
  *   tilts a little with the movement, then settles where it's dropped.
  * - Scroll (mouse wheel / trackpad) over a photo: it zooms in or out around the pointer,
- *   like quentinchambry.com's "scroll → resize".
+ *   like quentinchambry.com's "scroll → resize". Touch screens: PINCH a photo (Dec 16,
+ *   2026): one finger on it, the second anywhere on the table.
  * - Click it (or Enter / Space on it): a panel slides in from the right with the
  *   project's info (copied from the photo's <template>): a photo carousel that moves
  *   on by itself every 2 s (arrows / left-right keys step it too), then the text. The tall bar on the
@@ -27,7 +28,7 @@ const phone = matchMedia('(max-width: 749px)');
  * no small ones (was widths 220-390).
  */
 const SIZES_DESKTOP = [300, 330, 360, 400, 440];
-const SIZES_PHONE = [190, 210, 230, 250];
+const SIZES_PHONE = [155, 170, 185, 200]; // a bit smaller (Dec 16, 2026; was 190-250): pinch to enlarge
 /** Desktop sizes are for a 1440px wide screen and grow / shrink with it, within these limits. */
 const SIZE_SCREEN = 1440;
 const SIZE_SCALE_MIN = 0.8;
@@ -43,6 +44,8 @@ const ZOOM_SPEED = 0.0015;
 const ZOOM_MIN_WIDTH = 90;
 /** Biggest photo: this share of the table's width or height (whichever is hit first). */
 const ZOOM_MAX_SHARE = 0.75;
+/** Phones: a pinched photo may grow to this share of the screen. */
+const ZOOM_MAX_SHARE_PHONE = 0.95;
 /** The project carousel moves on to the next photo every this many ms. */
 const GALLERY_INTERVAL = 2000;
 /** Delay between photos popping in, ms. */
@@ -55,7 +58,7 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, 
 
 /**
  * @typedef {{ el: HTMLElement, button: HTMLButtonElement, x: number, y: number, w: number,
- *   h: number, rot: number, ratio: number }} Item
+ *   h: number, rot: number, ratio: number, addPointer?: (event: PointerEvent) => void }} Item
  */
 
 class WorkPlayground extends HTMLElement {
@@ -80,6 +83,8 @@ class WorkPlayground extends HTMLElement {
   #listeners = null;
   /** @type {ResizeObserver | null} */
   #resize = null;
+  /** @type {Item | null} the photo a finger is on (a second finger pinches it) */
+  #held = null;
 
   connectedCallback() {
     this.#panel = document.getElementById(this.dataset.panel ?? '');
@@ -107,6 +112,16 @@ class WorkPlayground extends HTMLElement {
     this.#measure();
     this.#scatter();
     window.addEventListener('resize', () => this.#alignToTop(), { signal });
+
+    // Pinch: one finger on a photo, the second may land anywhere on the table.
+    this.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.target instanceof Element && event.target.closest('.playground-item')) return;
+        this.#held?.addPointer?.(event);
+      },
+      { signal }
+    );
 
     this.#panel?.querySelector('.playground-panel__close')?.addEventListener('click', () => this.#close(true), { signal });
     document.addEventListener('keydown', this.#onKeydown, { signal });
@@ -142,6 +157,7 @@ class WorkPlayground extends HTMLElement {
     this.#resize?.disconnect();
     this.#resize = null;
     clearTimeout(this.#closeTimer);
+    document.documentElement.classList.remove('playground-panel-open');
     // The panel was moved to <body>: take it with us (e.g. the theme editor re-rendering
     // the section brings its own new panel).
     this.#panel?.remove();
@@ -246,13 +262,40 @@ class WorkPlayground extends HTMLElement {
     }
   }
 
+  /** Biggest width a photo may be zoomed or pinched to. @param {Item} item */
+  #maxZoomWidth(item) {
+    const share = phone.matches ? ZOOM_MAX_SHARE_PHONE : ZOOM_MAX_SHARE;
+    return Math.max(ZOOM_MIN_WIDTH, Math.min(this.#width * share, this.#height * share * item.ratio));
+  }
+
   /**
-   * Press, drag and click on one photo.
+   * Resizes a photo to `width`, keeping the table point (px, py) at the same spot of the
+   * photo (fx, fy = that spot as a share of the photo).
+   *
+   * @param {Item} item @param {number} width
+   * @param {number} px @param {number} py @param {number} fx @param {number} fy
+   */
+  #resizeAround(item, width, px, py, fx, fy) {
+    item.w = width;
+    item.h = width / item.ratio;
+    item.x = px - fx * item.w;
+    item.y = py - fy * item.h;
+    item.el.style.setProperty('--item-width', `${item.w}px`);
+    this.#place(item);
+  }
+
+  /**
+   * Press, drag, PINCH and click on one photo.
+   * One finger / the mouse drags it. Two fingers (the second may be anywhere on the
+   * table) resize it around the point between them. A press that moved or pinched
+   * doesn't count as a click.
    *
    * @param {Item} item
    * @param {AbortSignal} signal
    */
   #bindDrag(item, signal) {
+    /** @type {Map<number, { x: number, y: number }>} the fingers / pointer on this photo */
+    const pointers = new Map();
     let pressed = false;
     let dragged = false;
     let suppressClick = false;
@@ -262,29 +305,74 @@ class WorkPlayground extends HTMLElement {
     let originY = 0;
     let lastX = 0;
     let velocity = 0;
+    /** @type {{ dist: number, w: number, fx: number, fy: number } | null} */
+    let pinch = null;
 
-    item.button.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (event.button !== 0) return;
-        pressed = true;
-        dragged = false;
-        // A new press: forget a drag whose click never came (e.g. ended by pointercancel),
-        // or this press's click would be swallowed.
-        suppressClick = false;
-        startX = lastX = event.clientX;
-        startY = event.clientY;
-        originX = item.x;
-        originY = item.y;
-        velocity = 0;
-        item.button.setPointerCapture(event.pointerId);
-      },
-      { signal }
-    );
+    /** The two fingers: their distance and the table point between them. */
+    const twoFingers = () => {
+      const [a, b] = [...pointers.values()];
+      if (!a || !b) return null;
+      const box = this.getBoundingClientRect();
+      return {
+        dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        px: (a.x + b.x) / 2 - box.left,
+        py: (a.y + b.y) / 2 - box.top,
+      };
+    };
+
+    /** @param {PointerEvent} event */
+    const addPointer = (event) => {
+      if (event.button !== 0 || pointers.size >= 2) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      item.button.setPointerCapture(event.pointerId);
+      this.#held = item;
+
+      if (pointers.size === 2) {
+        // Second finger: stop dragging, start pinching.
+        const fingers = twoFingers();
+        if (!fingers) return;
+        pressed = false;
+        suppressClick = true;
+        item.el.classList.remove('is-dragging');
+        item.el.classList.add('is-zooming');
+        item.el.style.zIndex = String(++this.#topZ);
+        pinch = {
+          dist: fingers.dist,
+          w: item.w,
+          fx: (fingers.px - item.x) / item.w,
+          fy: (fingers.py - item.y) / item.h,
+        };
+        return;
+      }
+
+      pressed = true;
+      dragged = false;
+      // A new press: forget a drag whose click never came (e.g. ended by pointercancel),
+      // or this press's click would be swallowed.
+      suppressClick = false;
+      startX = lastX = event.clientX;
+      startY = event.clientY;
+      originX = item.x;
+      originY = item.y;
+      velocity = 0;
+    };
+    item.addPointer = addPointer;
+    item.button.addEventListener('pointerdown', addPointer, { signal });
 
     item.button.addEventListener(
       'pointermove',
       (event) => {
+        if (!pointers.has(event.pointerId)) return;
+        pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+        if (pinch) {
+          const fingers = twoFingers();
+          if (!fingers) return;
+          const width = clamp((pinch.w * fingers.dist) / pinch.dist, ZOOM_MIN_WIDTH, this.#maxZoomWidth(item));
+          this.#resizeAround(item, width, fingers.px, fingers.py, pinch.fx, pinch.fy);
+          return;
+        }
+
         if (!pressed) return;
         const dx = event.clientX - startX;
         const dy = event.clientY - startY;
@@ -304,7 +392,21 @@ class WorkPlayground extends HTMLElement {
       { signal }
     );
 
-    const release = () => {
+    /** @param {PointerEvent} event */
+    const release = (event) => {
+      if (!pointers.delete(event.pointerId)) return;
+      if (pointers.size === 0 && this.#held === item) this.#held = null;
+
+      if (pinch) {
+        // One finger lifted: the pinch is over. The other finger doesn't start a drag
+        // (the photo would jump); lift it and press again to drag.
+        pinch = null;
+        pressed = false;
+        item.el.classList.remove('is-zooming');
+        this.#place(item);
+        return;
+      }
+
       if (!pressed) return;
       pressed = false;
       if (dragged) {
@@ -316,7 +418,7 @@ class WorkPlayground extends HTMLElement {
     item.button.addEventListener('pointerup', release, { signal });
     item.button.addEventListener('pointercancel', release, { signal });
 
-    // Click (also Enter / Space): open the project, unless the press was a drag.
+    // Click (also Enter / Space): open the project, unless the press was a drag or a pinch.
     item.button.addEventListener(
       'click',
       (event) => {
@@ -345,11 +447,7 @@ class WorkPlayground extends HTMLElement {
       (event) => {
         event.preventDefault();
         const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY; // lines → px
-        const maxWidth = Math.max(
-          ZOOM_MIN_WIDTH,
-          Math.min(this.#width * ZOOM_MAX_SHARE, this.#height * ZOOM_MAX_SHARE * item.ratio)
-        );
-        const width = clamp(item.w * Math.exp(-delta * ZOOM_SPEED), ZOOM_MIN_WIDTH, maxWidth);
+        const width = clamp(item.w * Math.exp(-delta * ZOOM_SPEED), ZOOM_MIN_WIDTH, this.#maxZoomWidth(item));
         if (width === item.w) return;
 
         // The point under the pointer, as a share of the photo, stays under the pointer.
@@ -358,16 +456,11 @@ class WorkPlayground extends HTMLElement {
         const py = event.clientY - box.top;
         const fx = (px - item.x) / item.w;
         const fy = (py - item.y) / item.h;
-        item.w = width;
-        item.h = width / item.ratio;
-        item.x = px - fx * item.w;
-        item.y = py - fy * item.h;
-        item.el.style.setProperty('--item-width', `${item.w}px`);
         item.el.style.zIndex = String(++this.#topZ);
         item.el.classList.add('is-zooming');
         clearTimeout(Number(item.el.dataset.zoomTimer));
         item.el.dataset.zoomTimer = String(window.setTimeout(() => item.el.classList.remove('is-zooming'), 150));
-        this.#place(item);
+        this.#resizeAround(item, width, px, py, fx, fy);
       },
       { signal, passive: false }
     );
@@ -385,6 +478,8 @@ class WorkPlayground extends HTMLElement {
     panel.scrollTop = 0;
     this.#bindGallery(content);
     this.#openFor = item.button;
+    // The page behind doesn't scroll while a project is open (Dec 16, 2026).
+    document.documentElement.classList.add('playground-panel-open');
     if (panel.hidden) {
       panel.hidden = false;
       // Next frame, so the slide-in transition runs from off screen.
@@ -404,6 +499,7 @@ class WorkPlayground extends HTMLElement {
     const panel = this.#panel;
     if (!panel || panel.hidden) return;
     panel.classList.remove('is-open');
+    document.documentElement.classList.remove('playground-panel-open');
     const opener = this.#openFor;
     this.#openFor = null;
     this.#closeTimer = window.setTimeout(

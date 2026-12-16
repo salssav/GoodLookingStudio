@@ -1361,7 +1361,9 @@
     "work_playground": {
       "name": "Recent work playground",
       "hint": "Small hint text",
-      "hint_info": "Shown in a corner of the page. Leave empty to hide."
+      "hint_info": "Shown in a corner of the page. Leave empty to hide.",
+      "hint_touch": "Small hint text (touch screens)",
+      "hint_touch_info": "Shown instead of the hint on phones and tablets (drag, pinch, tap). Leave empty to use the same hint everywhere."
     },
     "playground_project": {
       "name": "Project",

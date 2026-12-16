@@ -30,8 +30,15 @@
   {%- endif -%}
 
   <work-playground class="playground__table" data-panel="{{ panel_id }}">
+    {%- comment -%}
+      Two hints (Dec 16, 2026): one for a mouse (drag / scroll / click), one for touch
+      screens (drag / pinch / tap). CSS shows the one that fits the device.
+    {%- endcomment -%}
+    {%- if section.settings.hint_touch != blank -%}
+      <p class="playground__hint playground__hint--touch">{{ section.settings.hint_touch | escape }}</p>
+    {%- endif -%}
     {%- if section.settings.hint != blank -%}
-      <p class="playground__hint">{{ section.settings.hint | escape }}</p>
+      <p class="playground__hint{% if section.settings.hint_touch != blank %} playground__hint--mouse{% endif %}">{{ section.settings.hint | escape }}</p>
     {%- endif -%}
     <ul class="playground__list" role="list">
       {% content_for 'blocks' %}
@@ -82,6 +89,21 @@
     opacity: 0.6;
   }
 
+  /* Mouse or touch: the hint that matches the device. */
+  .playground__hint--touch {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    .playground__hint--touch {
+      display: block;
+    }
+
+    .playground__hint--mouse {
+      display: none;
+    }
+  }
+
   /* Without JS (or before it runs): a simple wrapping row of photos. */
   .playground__list {
     display: flex;
@@ -97,7 +119,16 @@
     see-through menu (which stays on top and clickable); every photo is placed and
     moved by the script.
   */
+  /* No page scrolling behind an open project (class set by work-playground.js). */
+  html.playground-panel-open,
+  html.playground-panel-open body {
+    overflow: hidden;
+  }
+
   .playground__table[data-ready] {
+    /* Touch: the page still scrolls, but a pinch on the table resizes the photo under
+       the first finger instead of zooming the whole page (Dec 16, 2026). */
+    touch-action: pan-x pan-y;
     block-size: max(32rem, 100svh);
     margin-block-start: calc(var(--header-group-height, 0px) * -1);
     padding: 0;
@@ -557,6 +588,13 @@
       "label": "t:gls.work_playground.hint",
       "info": "t:gls.work_playground.hint_info",
       "default": "Drag the photos around, scroll to zoom. Click one to see the project."
+    },
+    {
+      "type": "text",
+      "id": "hint_touch",
+      "label": "t:gls.work_playground.hint_touch",
+      "info": "t:gls.work_playground.hint_touch_info",
+      "default": "Drag the photos around, pinch to zoom. Tap one to see the project."
     }
   ],
   "presets": [
