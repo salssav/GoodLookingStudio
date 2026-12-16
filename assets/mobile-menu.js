@@ -1,14 +1,15 @@
 /**
- * <mobile-menu>: small upgrades for the phone menu in sections/studio-header.liquid.
+ * <mobile-menu>: small upgrades for the phone menu in sections/studio-header.liquid
+ * (Dec 16, 2026: "inline words", the links unfold under the name; no overlay).
  *
  * The menu itself is a native <details>/<summary>, so it opens and closes
  * without JavaScript and announces its expanded state to screen readers.
  * This element only adds what <details> can't do on its own:
  *
  * - Escape closes it and returns focus to the menu button.
- * - The page behind can't scroll while it's open.
  * - It closes when a link inside is used (same-page anchors included), on a tap
- *   on the veil under the slip, and when the window grows to the desktop layout.
+ *   anywhere outside it, and when the window grows to the desktop layout.
+ * The page keeps scrolling while it's open: nothing covers it.
  */
 
 const desktop = matchMedia('(min-width: 750px)');
@@ -24,16 +25,15 @@ class MobileMenu extends HTMLElement {
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
 
-    details.addEventListener('toggle', this.#onToggle, { signal });
     this.addEventListener('keydown', this.#onKeydown, { signal });
     this.addEventListener('click', this.#onClick, { signal });
+    document.addEventListener('pointerdown', this.#onOutside, { signal });
     desktop.addEventListener('change', this.#onBreakpoint, { signal });
   }
 
   disconnectedCallback() {
     this.#listeners?.abort();
     this.#listeners = null;
-    this.#lockScroll(false);
   }
 
   get #details() {
@@ -48,10 +48,6 @@ class MobileMenu extends HTMLElement {
     if (returnFocus) details.querySelector('summary')?.focus();
   }
 
-  #onToggle = () => {
-    this.#lockScroll(Boolean(this.#details?.open));
-  };
-
   /** @param {KeyboardEvent} event */
   #onKeydown = (event) => {
     if (event.key !== 'Escape' || !this.#details?.open) return;
@@ -61,17 +57,19 @@ class MobileMenu extends HTMLElement {
 
   /** @param {MouseEvent} event */
   #onClick = (event) => {
-    if (event.target instanceof Element && event.target.closest('a, [data-menu-veil]')) this.close();
+    if (event.target instanceof Element && event.target.closest('a')) this.close();
+  };
+
+  /** A tap or click anywhere outside the menu (and its button) closes it. @param {PointerEvent} event */
+  #onOutside = (event) => {
+    if (!this.#details?.open) return;
+    if (event.target instanceof Node && this.contains(event.target)) return;
+    this.close();
   };
 
   #onBreakpoint = () => {
     if (desktop.matches) this.close();
   };
-
-  /** @param {boolean} locked */
-  #lockScroll(locked) {
-    document.documentElement.classList.toggle('mobile-menu-open', locked);
-  }
 }
 
 if (!customElements.get('mobile-menu')) {

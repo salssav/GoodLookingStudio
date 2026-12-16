@@ -19,9 +19,6 @@
   endif
 -%}
 
-{%- comment -%} The paper colour and grain of the phone menu come from studio-styles. {%- endcomment -%}
-{%- render 'studio-styles' -%}
-
 <script
   type="module"
   src="{{ 'mobile-menu.js' | asset_url }}"
@@ -61,11 +58,11 @@
     </nav>
 
     {%- comment -%}
-      Phones (Dec 16, 2026, concept A "order slip"): the menu button prints a slip of
-      ticket paper down from the top, like a receipt (perforated bottom edge), with the
-      links in large light type; the page stays visible under a veil. Native <details>,
-      works without JS. assets/mobile-menu.js adds Escape, scroll lock and close on a
-      link or on the veil.
+      Phones (Dec 16, 2026, concept D "inline words"): the menu button unfolds the links
+      right under the name as one line of small words ("Services / Recent work / ..."),
+      in the same see-through type as the computer menu. No panel, no overlay. Native
+      <details>, works without JS. assets/mobile-menu.js adds Escape and closes it on a
+      link, on a tap outside it, and when the window grows to desktop.
     {%- endcomment -%}
     <mobile-menu class="studio-nav__mobile">
       <details>
@@ -73,7 +70,6 @@
           <span class="visually-hidden">{{ 'gls.nav.menu' | t }}</span>
           <span class="studio-nav__bars" aria-hidden="true"></span>
         </summary>
-        <div class="studio-nav__veil" data-menu-veil aria-hidden="true"></div>
         {%- comment -%} The whole menu, in order. {%- endcomment -%}
         <nav class="studio-nav__panel" aria-label="{{ 'gls.nav.main' | t }}">
           <ul class="studio-nav__list" role="list">
@@ -254,7 +250,7 @@
     }
   }
 
-  /* ---- Phones: name top left, menu button top right, full-screen panel ---- */
+  /* ---- Phones: name top left, menu button top right, the links unfold under them ---- */
   .studio-nav__mobile {
     display: none;
   }
@@ -346,88 +342,57 @@
     }
 
     /*
-      The ORDER SLIP (Dec 16, 2026, concept A): ticket paper printed down from the top,
-      under the name and the X, with a perforated bottom edge like a torn-off receipt.
-      Links in large light type, one per row, small 01 / 02 numbers in front and dashed
-      rules between them. The page stays visible below, behind a flat veil (tap = close).
+      INLINE WORDS (Dec 16, 2026, concept D; rejected before it: C "garment tag" at the
+      bottom and A "order slip" of ticket paper, too much like the footer and the ticket).
+      No panel, no overlay: the links unfold right under the name and the X as one
+      wrapping line of small words, "Services / Recent work / Shop / ...", in the same type
+      as the computer menu. Like the rest of the header they are see-through: drawn black,
+      flipped by the invert filter and blended with the page, so they read on white and
+      over photos. The current page keeps its underline.
     */
-    .studio-nav__veil {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background-color: rgb(var(--color-background-rgb, 255 255 255) / 0.6);
+    .studio-nav {
+      position: relative;
     }
 
     .studio-nav__panel {
-      position: fixed;
-      inset-block-start: 0;
+      position: absolute;
+      inset-block-start: calc(100% - var(--padding-lg) + 0.25rem);
       inset-inline: 0;
-      z-index: 1;
-      max-block-size: 90svh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      padding: calc(var(--padding-lg) * 2 + 2.75rem) var(--page-margin, 1rem) 2.75rem;
-      background: var(--studio-grain) repeat, var(--studio-paper);
-      color: var(--color-foreground);
-      -webkit-mask:
-        radial-gradient(circle 0.4375rem at 50% 100%, #0000 98%, #000) bottom / 1.375rem 51% repeat-x,
-        linear-gradient(#000, #000) top / 100% 50% no-repeat;
-      mask:
-        radial-gradient(circle 0.4375rem at 50% 100%, #0000 98%, #000) bottom / 1.375rem 51% repeat-x,
-        linear-gradient(#000, #000) top / 100% 50% no-repeat;
-      transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 0 var(--page-margin, 1rem) var(--padding-lg);
+      transition: opacity 0.25s ease;
     }
 
-    /* Printed down from the top when it opens (browsers that know @starting-style). */
+    .studio-nav--blend .studio-nav__panel {
+      filter: invert(1);
+    }
+
+    /* Fades in when it opens (browsers that know @starting-style; others just show it). */
     @starting-style {
       details[open] > .studio-nav__panel {
-        translate: 0 -100%;
+        opacity: 0;
       }
     }
 
     .studio-nav__panel .studio-nav__list {
-      flex-direction: column;
-      flex-wrap: nowrap;
+      flex-direction: row;
+      flex-wrap: wrap;
       gap: 0;
-      counter-reset: nav-link;
-      border-block-start: 1px dashed color-mix(in srgb, currentcolor 35%, transparent);
-      font-size: clamp(2rem, 9vw, 2.75rem);
-      font-weight: 400;
-      letter-spacing: -0.02em;
-      line-height: 1;
+      font-size: 0.875rem;
+      line-height: 1.2;
     }
 
-    .studio-nav__panel .studio-nav__list > li {
-      border-block-end: 1px dashed color-mix(in srgb, currentcolor 35%, transparent);
+    /* The words are separated by slashes. */
+    .studio-nav__panel .studio-nav__list > li + li::before {
+      content: '/';
+      margin-inline: 0.45em;
+      opacity: 0.5;
     }
 
+    /* Each word: a comfortable tap target without spreading the line out. */
     .studio-nav__panel .studio-nav__link {
-      display: flex;
-      align-items: baseline;
-      gap: 0.875rem;
+      display: inline-block;
       margin: 0;
-      padding: 0.875rem 0;
-      counter-increment: nav-link;
-    }
-
-    .studio-nav__panel .studio-nav__link::before {
-      content: counter(nav-link, decimal-leading-zero);
-      font-size: 0.6875rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-    }
-
-    /* While the panel is open the header stops blending, so it reads on the plain panel. */
-    #header-group:has(.studio-nav__mobile details[open]) {
-      mix-blend-mode: normal;
-    }
-
-    .studio-nav:has(.studio-nav__mobile details[open]) {
-      color: var(--color-foreground);
-    }
-
-    .studio-nav--blend:has(.studio-nav__mobile details[open]) :is(.studio-nav__brand, .studio-nav__toggle) {
-      filter: none;
+      padding: 0.6rem 0;
     }
   }
 
@@ -440,10 +405,6 @@
     }
   }
 
-  /* No page scrolling behind the open phone menu (class set by mobile-menu.js). */
-  html.mobile-menu-open {
-    overflow: hidden;
-  }
 
 {% endstylesheet %}
 
