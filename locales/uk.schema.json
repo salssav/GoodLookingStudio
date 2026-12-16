@@ -1295,6 +1295,13 @@
     "request_heading": {
       "name": "Group title"
     },
+    "enquiry": {
+      "name": "Enquiry ticket",
+      "help": "The questions on the ticket are fixed. Answers are emailed to the store sender email (Settings > Notifications), with a work order number.",
+      "logo": "Logo",
+      "logo_info": "Optional. Leave empty to show the You & Me logo.",
+      "success_header": "After sending"
+    },
     "request_question": {
       "name": "Question",
       "question": "Question",

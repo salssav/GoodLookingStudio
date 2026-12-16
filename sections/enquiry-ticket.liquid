@@ -1,0 +1,572 @@
+{% comment %}
+  Section contract.
+  Enquiries "work order ticket" form (added Dec 16, 2026).
+  Uses Shopify's built-in contact form, so every enquiry is emailed to the
+  store's sender email (Settings → Notifications) and listed under Customers.
+  Files: Shopify's contact form can't take uploads, so the form asks for a
+  link (WeTransfer, Google Drive, Dropbox…) instead.
+
+  - Every enquiry gets a work order number (GL-YYMMDD-123), shown on the
+    ticket and sent in the email as "Work order".
+  - Ticked services are joined into one "Services" line before sending.
+  - After sending, the ticket prints a summary of the answers (kept in
+    sessionStorage between the submit and the reload) and stamps it RECEIVED.
+  - The questions are fixed in this file (not blocks). The texts around
+    them (heading, intro, button, thank-you) are settings.
+  - Look: site font, colour scheme (ink = foreground, paper = a faint tint of
+    it), studio section spacing. No colour or style settings.
+  @example
+  <!-- Contact page template (page.contact.json), under the page content -->
+{% endcomment %}
+
+{%- render 'studio-styles' -%}
+
+<section
+  class="section section--page-width studio-section studio-section--regular gl-ticket-wrap"
+  id="enquiry-{{ section.id }}"
+>
+  <div class="gl-ticket" data-ticket>
+
+    {%- comment -%} Header: the "You & Me" logo (or the uploaded one) {%- endcomment -%}
+    <header class="gl-ticket__head">
+      <div class="gl-ticket__logo">
+        {%- if section.settings.logo != blank -%}
+          {{ section.settings.logo | image_url: width: 1200 | image_tag: alt: 'Good Looking Studio — graphic design and printing services', loading: 'eager' }}
+        {%- else -%}
+          {% render 'logo-you-me' %}
+        {%- endif -%}
+      </div>
+      <div class="gl-ticket__meta">
+        <span>{{ 'gls.form.work_order' | t }} Nº <strong data-ticket-number>—</strong></span>
+        <span data-ticket-date></span>
+      </div>
+    </header>
+
+    {%- form 'contact', id: 'GLEnquiry', class: 'gl-ticket__form' -%}
+
+      {%- if form.posted_successfully? -%}
+        <div class="gl-ticket__done" data-ticket-done>
+          <p class="gl-ticket__title">{{ section.settings.success_title | escape }}</p>
+          <p class="gl-ticket__lead">{{ section.settings.success_text | escape | newline_to_br }}</p>
+          <dl class="gl-ticket__summary" data-ticket-summary></dl>
+          <div class="gl-ticket__stamp" aria-hidden="true">{{ 'gls.form.received' | t }}</div>
+        </div>
+      {%- else -%}
+
+        <p class="gl-ticket__title">{{ section.settings.heading | escape }}</p>
+        {%- if section.settings.intro != blank -%}
+          <p class="gl-ticket__lead">{{ section.settings.intro | escape | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if form.errors -%}
+          <div class="gl-ticket__errors" role="alert">
+            {{ form.errors | default_errors }}
+          </div>
+        {%- endif -%}
+
+        <input type="hidden" name="contact[Work order]" data-ticket-field>
+
+        {%- comment -%} 01 — Contact {%- endcomment -%}
+        <fieldset class="gl-ticket__block">
+          <legend><span>01</span> Contact</legend>
+          <div class="gl-ticket__row">
+            <label class="gl-field">
+              <span>Name <i>*</i></span>
+              <input type="text" name="contact[name]" autocomplete="name" required value="{{ form.name }}">
+            </label>
+            <label class="gl-field">
+              <span>Email <i>*</i></span>
+              <input type="email" name="contact[email]" autocomplete="email" required value="{{ form.email }}">
+            </label>
+          </div>
+          <label class="gl-field">
+            <span>Brand / company</span>
+            <input type="text" name="contact[Brand / company]" autocomplete="organization">
+          </label>
+        </fieldset>
+
+        {%- comment -%} 02 — Service {%- endcomment -%}
+        <fieldset class="gl-ticket__block">
+          <legend><span>02</span> Service</legend>
+          <p class="gl-ticket__q">What do you need? <small>Tick all that apply.</small></p>
+          <div class="gl-checks" data-services>
+            {%- assign services = 'Screen printing,DTF printing,Embroidery,Flocking,Graphic design / merch development,Other' | split: ',' -%}
+            {%- for s in services -%}
+              <label class="gl-check">
+                <input type="checkbox" value="{{ s }}">
+                <span class="gl-check__box" aria-hidden="true"></span>
+                <span>{{ s }}</span>
+              </label>
+            {%- endfor -%}
+          </div>
+          <input type="hidden" name="contact[Services]" data-services-field>
+        </fieldset>
+
+        {%- comment -%} 03 — Project {%- endcomment -%}
+        <fieldset class="gl-ticket__block">
+          <legend><span>03</span> Project</legend>
+          <label class="gl-field">
+            <span>Project description <i>*</i></span>
+            <textarea name="contact[Project description]" rows="4" required placeholder="What are we making, who is it for, any ideas so far…"></textarea>
+          </label>
+          <div class="gl-ticket__row">
+            <label class="gl-field">
+              <span>Garment type</span>
+              <input type="text" name="contact[Garment type]" list="GLGarments" placeholder="T-shirts, hoodies…">
+              <datalist id="GLGarments">
+                <option value="T-shirts"></option><option value="Hoodies"></option><option value="Sweatshirts"></option>
+                <option value="Caps"></option><option value="Tote bags"></option><option value="Mixed"></option>
+              </datalist>
+            </label>
+            <label class="gl-field">
+              <span>Estimated quantity</span>
+              <input type="number" name="contact[Estimated quantity]" min="1" step="1" inputmode="numeric" placeholder="50">
+            </label>
+          </div>
+          <div class="gl-ticket__row">
+            <div class="gl-field">
+              <span>Do you have your own garments?</span>
+              <div class="gl-radios">
+                <label class="gl-check"><input type="radio" name="contact[Own garments]" value="Yes"><span class="gl-check__box" aria-hidden="true"></span><span>Yes</span></label>
+                <label class="gl-check"><input type="radio" name="contact[Own garments]" value="No"><span class="gl-check__box" aria-hidden="true"></span><span>No</span></label>
+              </div>
+            </div>
+            <label class="gl-field">
+              <span>Preferred deadline</span>
+              <input type="date" name="contact[Preferred deadline]">
+            </label>
+          </div>
+        </fieldset>
+
+        {%- comment -%} 04 — Files {%- endcomment -%}
+        <fieldset class="gl-ticket__block">
+          <legend><span>04</span> Files</legend>
+          <label class="gl-field">
+            <span>Link to artwork or references <small>(optional)</small></span>
+            <input type="url" name="contact[Artwork link]" placeholder="WeTransfer, Google Drive, Dropbox link…">
+          </label>
+          <label class="gl-field">
+            <span>Additional notes <small>(optional)</small></span>
+            <textarea name="contact[Notes]" rows="3"></textarea>
+          </label>
+        </fieldset>
+
+        <div class="gl-ticket__tear" aria-hidden="true"></div>
+
+        <button type="submit" class="button gl-ticket__submit">{{ section.settings.button | escape }}</button>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  /*
+    Colours come from the section's colour scheme: ink = foreground, paper = a
+    faint tint of it, so the ticket's perforated edges show on a white page.
+    Type: the site font (Ronzino); labels are small spaced capitals, like the
+    Services index; the title is large and light.
+  */
+  .gl-ticket-wrap {
+    --t-ink: var(--color-foreground);
+    --t-paper: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
+    --t-line: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+    --t-pad: clamp(1.25rem, 4vw, 2.75rem);
+  }
+
+  .gl-ticket {
+    position: relative;
+    max-inline-size: 45rem;
+    margin-inline: auto;
+    padding: var(--t-pad);
+    background: var(--t-paper);
+    color: var(--t-ink);
+    font-family: var(--font-body--family);
+
+    /* Perforated top and bottom edges. */
+    -webkit-mask:
+      radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
+      radial-gradient(circle 0.4375rem at 50% 100%, #0000 98%, #000) bottom / 1.375rem 51% repeat-x;
+    mask:
+      radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
+      radial-gradient(circle 0.4375rem at 50% 100%, #0000 98%, #000) bottom / 1.375rem 51% repeat-x;
+  }
+
+  /* Small spaced capitals: meta line, legends, field labels, summary terms. */
+  .gl-ticket__meta,
+  .gl-ticket__block legend,
+  .gl-field > span,
+  .gl-ticket__summary dt {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .gl-ticket__head {
+    padding-block-end: var(--padding-lg);
+    margin-block-end: var(--gap-xl);
+    border-block-end: 1px dashed var(--t-line);
+  }
+
+  .gl-ticket__logo {
+    color: var(--t-ink);
+  }
+
+  .gl-ticket__logo svg,
+  .gl-ticket__logo img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .gl-ticket__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    margin-block-start: var(--gap-md);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gl-ticket__meta span {
+    white-space: nowrap;
+  }
+
+  .gl-ticket__meta strong {
+    font-weight: 700;
+  }
+
+  .gl-ticket__title {
+    margin: 0 0 0.375rem;
+    font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .gl-ticket__lead {
+    margin: 0 0 var(--gap-xl);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
+  }
+
+  .gl-ticket__block {
+    min-width: 0;
+    margin: 0 0 var(--gap-xl);
+    padding: 0 0 var(--gap-xl);
+    border: 0;
+    border-block-end: 1px dashed var(--t-line);
+  }
+
+  .gl-ticket__block legend {
+    margin-block-end: var(--gap-md);
+    padding: 0;
+  }
+
+  /* Section number in a small ink box, like a form's line number. */
+  .gl-ticket__block legend span {
+    display: inline-block;
+    margin-inline-end: 0.5rem;
+    padding: 0.25rem 0.375rem;
+    background: var(--t-ink);
+    color: var(--t-paper);
+  }
+
+  .gl-ticket__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr));
+    gap: 0 var(--gap-lg);
+  }
+
+  .gl-ticket__q {
+    margin: 0 0 0.625rem;
+  }
+
+  .gl-ticket small {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60, 0.6));
+  }
+
+  .gl-field {
+    display: block;
+    margin-block-end: var(--gap-md);
+  }
+
+  .gl-field > span {
+    display: block;
+    margin-block-end: 0.375rem;
+  }
+
+  .gl-field i {
+    font-style: normal;
+  }
+
+  .gl-field input,
+  .gl-field textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 0.5rem 0.125rem;
+    border: 0;
+    border-block-end: 1px solid var(--t-ink);
+    background: transparent;
+    color: var(--t-ink);
+    font: inherit;
+  }
+
+  .gl-field textarea {
+    padding: 0.625rem;
+    border: 1px solid var(--t-ink);
+    resize: vertical;
+  }
+
+  .gl-field input:focus-visible,
+  .gl-field textarea:focus-visible {
+    outline: var(--focus-outline-width, 2px) solid var(--t-ink);
+    outline-offset: var(--focus-outline-offset, 2px);
+  }
+
+  .gl-checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.5rem var(--gap-lg);
+  }
+
+  .gl-radios {
+    display: flex;
+    gap: var(--gap-xl);
+    padding-block-start: 0.375rem;
+  }
+
+  .gl-check {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    cursor: pointer;
+  }
+
+  .gl-check input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    opacity: 0;
+  }
+
+  /* Square tick box; checked = a hand-drawn-looking cross. */
+  .gl-check__box {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 1px solid var(--t-ink);
+  }
+
+  .gl-check input:checked + .gl-check__box::after {
+    content: '✕';
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .gl-check input:focus-visible + .gl-check__box {
+    outline: var(--focus-outline-width, 2px) solid var(--t-ink);
+    outline-offset: var(--focus-outline-offset, 2px);
+  }
+
+  /* Dashed tear-off line across the whole ticket, above the button. */
+  .gl-ticket__tear {
+    block-size: 0;
+    margin: 0.375rem calc(-1 * var(--t-pad)) var(--gap-xl);
+    border-block-start: 1px dashed var(--t-line);
+  }
+
+  .gl-ticket__submit {
+    inline-size: 100%;
+    justify-content: center;
+  }
+
+  .gl-ticket__errors {
+    margin-block-end: var(--gap-lg);
+    padding: 0.625rem 0.75rem;
+    border: 1px solid currentcolor;
+  }
+
+  /* ---- After sending: summary + RECEIVED stamp ---- */
+  .gl-ticket__done {
+    position: relative;
+    min-block-size: 14rem;
+  }
+
+  .gl-ticket__summary {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.125rem 0.875rem;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .gl-ticket__summary dt {
+    line-height: inherit;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60, 0.6));
+  }
+
+  .gl-ticket__summary dd {
+    margin: 0;
+    word-break: break-word;
+  }
+
+  /* Rubber stamp: outlined, rotated, slightly see-through like real ink. */
+  .gl-ticket__stamp {
+    position: absolute;
+    inset-inline-end: 4%;
+    inset-block-end: 8%;
+    padding: 0.5rem 0.875rem;
+    border: 3px solid var(--t-ink);
+    color: var(--t-ink);
+    font-size: clamp(1.375rem, 4vw, 2.125rem);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: rotate(-12deg) scale(2.4);
+  }
+
+  .gl-ticket__stamp.is-in {
+    opacity: 0.85;
+    transform: rotate(-12deg) scale(1);
+    transition:
+      transform 0.14s ease-in,
+      opacity 0.14s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gl-ticket__stamp {
+      opacity: 0.85;
+      transform: rotate(-12deg);
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  (() => {
+    const root = document.getElementById('enquiry-{{ section.id }}');
+    if (!root) return;
+    const KEY = 'gl-enquiry-summary';
+
+    // Work order number + date (same number goes into Tibo's email)
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    let number = sessionStorage.getItem('gl-ticket-number');
+    if (!number) {
+      number = `GL-${String(now.getFullYear()).slice(2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${Math.floor(100 + Math.random() * 900)}`;
+      sessionStorage.setItem('gl-ticket-number', number);
+    }
+    root.querySelector('[data-ticket-number]').textContent = number;
+    root.querySelector('[data-ticket-date]').textContent = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const numField = root.querySelector('[data-ticket-field]');
+    if (numField) numField.value = number;
+
+    // Before sending: join ticked services into one field, save a summary for the ticket
+    const form = root.querySelector('form');
+    if (form && !root.querySelector('[data-ticket-done]')) {
+      form.addEventListener('submit', () => {
+        const services = [...root.querySelectorAll('[data-services] input:checked')].map(i => i.value);
+        root.querySelector('[data-services-field]').value = services.join(', ');
+        const get = n => (form.querySelector(`[name="contact[${n}]"]`) || {}).value || '';
+        const own = (form.querySelector('[name="contact[Own garments]"]:checked') || {}).value || '';
+        const summary = [
+          ['Order', number], ['Name', get('name')], ['Brand', get('Brand / company')],
+          ['Service', services.join(', ')], ['Garment', get('Garment type')],
+          ['Quantity', get('Estimated quantity')], ['Own garments', own], ['Deadline', get('Preferred deadline')]
+        ].filter(([, v]) => v);
+        try { sessionStorage.setItem(KEY, JSON.stringify(summary)); } catch (e) {}
+      });
+    }
+
+    // After sending: print the ticket summary and stamp it
+    const done = root.querySelector('[data-ticket-done]');
+    if (done) {
+      let summary = [];
+      try { summary = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) {}
+      const dl = done.querySelector('[data-ticket-summary]');
+      summary.forEach(([k, v]) => {
+        const dt = document.createElement('dt'); dt.textContent = k;
+        const dd = document.createElement('dd'); dd.textContent = v;
+        dl.append(dt, dd);
+      });
+      sessionStorage.removeItem(KEY);
+      sessionStorage.removeItem('gl-ticket-number');
+      root.scrollIntoView({ block: 'start' });
+      setTimeout(() => done.querySelector('.gl-ticket__stamp').classList.add('is-in'), 500);
+    }
+  })();
+</script>
+
+
+{% schema %}
+{
+  "name": "t:gls.enquiry.name",
+  "tag": "div",
+  "limit": 1,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:gls.enquiry.help"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:gls.enquiry.logo",
+      "info": "t:gls.enquiry.logo_info"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:gls.common.heading",
+      "default": "Have a project in mind?"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "t:gls.common.intro",
+      "default": "Fill in the ticket and I'll get back to you within 48 hours."
+    },
+    {
+      "type": "text",
+      "id": "button",
+      "label": "t:gls.common.button_label",
+      "default": "Submit inquiry"
+    },
+    {
+      "type": "header",
+      "content": "t:gls.enquiry.success_header"
+    },
+    {
+      "type": "text",
+      "id": "success_title",
+      "label": "t:gls.common.heading",
+      "default": "Order received"
+    },
+    {
+      "type": "textarea",
+      "id": "success_text",
+      "label": "t:gls.common.text",
+      "default": "Thanks! Your ticket is in. I'll get back to you within 48 hours."
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:gls.enquiry.name",
+      "category": "t:gls.common.category"
+    }
+  ]
+}
+{% endschema %}

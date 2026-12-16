@@ -1295,6 +1295,13 @@
     "request_heading": {
       "name": "Titre de groupe"
     },
+    "enquiry": {
+      "name": "Ticket de demande",
+      "help": "Les questions du ticket sont fixes. Les réponses arrivent par e-mail à l’adresse d’expéditeur de la boutique (Paramètres > Notifications), avec un numéro de bon de commande.",
+      "logo": "Logo",
+      "logo_info": "Facultatif. Laisse vide pour afficher le logo You & Me.",
+      "success_header": "Après l'envoi"
+    },
     "request_question": {
       "name": "Question",
       "question": "Question",
