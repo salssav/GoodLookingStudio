@@ -47,10 +47,16 @@
     aria-label="{{ 'gls.work.project' | t }}"
     hidden
   >
-    {%- comment -%} Close: a bar down the whole left edge, the arrow shows where the panel goes. {%- endcomment -%}
+    {%- comment -%}
+      Close. Computers: a bar down the whole left edge, the arrow shows where the panel
+      goes. Phones (Dec 16, 2026): a small X in the top right corner instead.
+    {%- endcomment -%}
     <button type="button" class="playground-panel__close" aria-label="{{ 'gls.work.close' | t }}">
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <svg class="playground-panel__close-arrow" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M3 12h17M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" fill="none" />
+      </svg>
+      <svg class="playground-panel__close-x" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.5" fill="none" />
       </svg>
     </button>
     <div class="playground-panel__content" data-panel-content></div>
@@ -243,6 +249,10 @@
   .playground-panel__close svg {
     inline-size: 0.75rem;
     block-size: auto;
+  }
+
+  .playground-panel__close-x {
+    display: none;
   }
 
   /* Hover: the strip fills black and the arrow turns white. */
@@ -470,10 +480,47 @@
     }
   }
 
+  /*
+    Phones (Dec 16, 2026): full width, no side bar. The close button becomes a small
+    X in the top right corner (a 2.75rem square, comfortable for a thumb); the content
+    starts below it. Press: it fills black, the X turns white.
+  */
   @media screen and (max-width: 749px) {
     .playground-panel {
+      grid-template-columns: minmax(0, 1fr);
       inline-size: 100vw;
       border-inline-start: 0;
+    }
+
+    .playground-panel__close {
+      position: absolute;
+      inset-block-start: 0.5rem;
+      inset-inline-end: 0.5rem;
+      z-index: 1;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border: 0;
+    }
+
+    .playground-panel__close:active {
+      background-color: var(--color-foreground);
+      color: var(--color-background);
+    }
+
+    .playground-panel__close svg {
+      inline-size: 1.125rem;
+    }
+
+    .playground-panel__close-arrow {
+      display: none;
+    }
+
+    .playground-panel__close-x {
+      display: block;
+    }
+
+    .playground-panel__content {
+      padding-block-start: 3.5rem;
     }
   }
 
