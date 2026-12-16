@@ -122,6 +122,12 @@
     border-block-start: 1px solid var(--service-line);
   }
 
+  /* The first row sits tighter under its top line, so the list starts closer to the
+     menu (Dec 16, 2026). */
+  .service:first-child > .service__row {
+    padding-block-start: clamp(0.5rem, 1vw, 0.875rem);
+  }
+
   .service__row {
     display: grid;
     grid-template-columns: var(--service-columns);
@@ -219,10 +225,10 @@
   }
 
   /*
-    The text, and under it on the RIGHT the link, lined up with the one-line summary
-    in the row above (Dec 16, 2026; it used to line up with the end of the text). The
-    overview reuses the row's columns (subgrid): text from the name column, link in
-    the summary column.
+    The text, and under it on the RIGHT the link, its END lined up with the end of the
+    one-line summary column in the row above (Dec 16, 2026). The overview reuses the
+    row's columns (subgrid): text from the name column, link in the summary column,
+    pinned to its right edge (a long summary wraps, so its lines end there too).
   */
   .service__overview {
     display: grid;
@@ -236,6 +242,7 @@
 
   .service__overview > .service__link {
     grid-column: 2;
+    justify-self: end;
   }
 
   .service__description {
