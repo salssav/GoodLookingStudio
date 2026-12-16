@@ -19,6 +19,9 @@
   endif
 -%}
 
+{%- comment -%} The paper colour and grain of the phone menu come from studio-styles. {%- endcomment -%}
+{%- render 'studio-styles' -%}
+
 <script
   type="module"
   src="{{ 'mobile-menu.js' | asset_url }}"
@@ -58,15 +61,20 @@
     </nav>
 
     {%- comment -%}
-      Phones: a menu button (native <details>, works without JS) opening a full-screen
-      panel. assets/mobile-menu.js adds Escape, scroll lock and close-on-link.
+      Phones (Dec 16, 2026, concept C "garment tag"): a small "MENU" label, like a sewn-in
+      clothing tag, at the bottom of the screen where the thumb is. Tapping it slides up
+      a sheet of ticket paper (perforated top edge) with the links in large light type.
+      Native <details>, so it works without JS. assets/mobile-menu.js moves it out of the
+      see-through (blending) header to the end of <body>, and adds Escape, scroll lock,
+      close on a link or on the veil, and close when the window grows to desktop.
     {%- endcomment -%}
-    <mobile-menu class="studio-nav__mobile">
+    <mobile-menu class="studio-nav__mobile" data-section-id="{{ section.id }}">
       <details>
-        <summary class="studio-nav__toggle">
-          <span class="visually-hidden">{{ 'gls.nav.menu' | t }}</span>
-          <span class="studio-nav__bars" aria-hidden="true"></span>
+        <summary class="studio-nav__tag">
+          <span class="studio-nav__tag-open">{{ 'gls.nav.menu' | t }}</span>
+          <span class="studio-nav__tag-close">{{ 'gls.nav.close' | t }}</span>
         </summary>
+        <div class="studio-nav__veil" data-menu-veil aria-hidden="true"></div>
         {%- comment -%} The whole menu, in order. {%- endcomment -%}
         <nav class="studio-nav__panel" aria-label="{{ 'gls.nav.main' | t }}">
           <ul class="studio-nav__list" role="list">
@@ -115,16 +123,15 @@
     drawn BLACK (true Regular weight) and turned white with a filter just before it
     blends: same result, real thin letters. The filter also flips the logo, so a black
     logo shows black on the white page too.
-    (Only on the brand, desktop menu and menu button: never on the phone panel, and a
-    filter on .studio-nav itself would trap the panel's full-screen position.)
+    (Only on the brand and the desktop menu: the phone menu lives outside the header,
+    see below.)
   */
   .studio-nav--blend {
     color: #000;
   }
 
   .studio-nav--blend .studio-nav__brand,
-  .studio-nav--blend .studio-nav__menu,
-  .studio-nav--blend .studio-nav__toggle {
+  .studio-nav--blend .studio-nav__menu {
     filter: invert(1);
   }
 
@@ -208,11 +215,6 @@
     text-decoration-style: dashed;
   }
 
-  /* The phone panel isn't flipped, so its text is set to black directly too. */
-  .studio-nav__panel .studio-nav__link:hover {
-    color: #000;
-  }
-
   /* Current section (and its sub-pages): underlined. */
   .studio-nav__link.is-active {
     text-decoration: underline;
@@ -220,8 +222,7 @@
   }
 
   .studio-nav__brand:focus-visible,
-  .studio-nav__link:focus-visible,
-  .studio-nav__toggle:focus-visible {
+  .studio-nav__link:focus-visible {
     outline: var(--focus-outline-width) solid currentcolor;
     outline-offset: var(--focus-outline-offset);
   }
@@ -247,7 +248,16 @@
     }
   }
 
-  /* ---- Phones: name top left, menu button top right, full-screen panel ---- */
+  /*
+    ---- Phones: the GARMENT TAG menu (Dec 16, 2026, concept C) ----
+    The top bar keeps only the name. A small "MENU" tag sits at the bottom centre of the
+    screen: ticket paper with a 1px black edge and a dashed "stitched" line just inside,
+    small spaced capitals. Tapping it slides up a sheet of the same paper from the
+    bottom (perforated top edge, like the footer stub), links in large light type with
+    small numbers and dashed rules; the tag stays on top and reads "CLOSE".
+    mobile-menu.js moves the menu to the end of <body>, outside the blending header, so
+    these rules don't rely on .studio-nav (the paper would come out inverted in there).
+  */
   .studio-nav__mobile {
     display: none;
   }
@@ -259,7 +269,7 @@
       justify-content: space-between;
     }
 
-    /* Phones: the whole menu is in the panel. */
+    /* Phones: the whole menu is in the sheet. */
     .studio-nav__menu {
       display: none;
     }
@@ -268,112 +278,137 @@
       display: block;
     }
 
-    /* Name and button stay on top of the open panel. */
-    .studio-nav__brand {
-      position: relative;
-      z-index: 2;
-    }
-
-    /*
-      Three flat bars that turn into an X when open. 44px tap target.
-      --bars-width / --bars-thickness / --bars-gap set their size.
-    */
-    .studio-nav__toggle {
-      position: relative;
-      z-index: 2;
+    .studio-nav__tag {
+      position: fixed;
+      inset-block-end: calc(0.875rem + env(safe-area-inset-bottom, 0px));
+      inset-inline-start: 50%;
+      z-index: calc(var(--layer-sticky, 8) + 2);
       display: grid;
       place-items: center;
-      inline-size: 2.75rem;
-      block-size: 2.75rem;
-      margin-inline-end: -0.6rem;
-      --bars-width: 1.5rem;
-      --bars-thickness: 2px;
-      --bars-gap: 7px;
+      min-block-size: 2.75rem; /* 44px: a comfortable tap */
+      min-inline-size: 6.5rem;
+      padding: 0 1.25rem;
+      border: 1px solid var(--color-foreground);
+      background: var(--studio-grain) repeat, var(--studio-paper);
+      color: var(--color-foreground);
+      font-family: var(--font-body--family);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      text-transform: uppercase;
       list-style: none;
       cursor: pointer;
+      translate: -50% 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .studio-nav__toggle::-webkit-details-marker {
+    .studio-nav__tag::-webkit-details-marker {
       display: none;
     }
 
-    .studio-nav__bars,
-    .studio-nav__bars::before,
-    .studio-nav__bars::after {
-      display: block;
-      inline-size: var(--bars-width);
-      block-size: var(--bars-thickness);
-      background-color: currentcolor;
-      transition: transform var(--animation-speed) var(--animation-easing);
-    }
-
-    .studio-nav__bars {
-      position: relative;
-    }
-
-    .studio-nav__bars::before,
-    .studio-nav__bars::after {
+    /* The stitches: a dashed line just inside the edge, like a sewn-in label. */
+    .studio-nav__tag::before {
       content: '';
       position: absolute;
-      inset-inline-start: 0;
+      inset: 3px;
+      border: 1px dashed currentcolor;
+      opacity: 0.5;
+      pointer-events: none;
     }
 
-    .studio-nav__bars::before {
-      transform: translateY(calc(var(--bars-gap) * -1));
+    .studio-nav__tag:focus-visible {
+      outline: 1px solid var(--color-foreground);
+      outline-offset: 3px;
     }
 
-    .studio-nav__bars::after {
-      transform: translateY(var(--bars-gap));
+    .studio-nav__tag-close,
+    details[open] > .studio-nav__tag .studio-nav__tag-open {
+      display: none;
     }
 
-    details[open] .studio-nav__bars {
-      background-color: transparent;
+    details[open] > .studio-nav__tag .studio-nav__tag-close {
+      display: block;
     }
 
-    details[open] .studio-nav__bars::before {
-      transform: rotate(45deg);
-    }
-
-    details[open] .studio-nav__bars::after {
-      transform: rotate(-45deg);
-    }
-
-    /* The panel: the whole screen, big plain words, starting under the header line. */
-    .studio-nav__panel {
+    /* The page behind steps back (a flat veil; tapping it closes the menu). */
+    .studio-nav__veil {
       position: fixed;
       inset: 0;
-      z-index: 1;
+      z-index: calc(var(--layer-sticky, 8) + 1);
+      background-color: rgb(var(--color-background-rgb, 255 255 255) / 0.6);
+    }
+
+    /* The sheet: ticket paper from the bottom, perforated top edge. */
+    .studio-nav__panel {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      z-index: calc(var(--layer-sticky, 8) + 1);
+      max-block-size: 85svh;
       overflow-y: auto;
-      padding: calc(var(--padding-lg) * 2 + 2.75rem) var(--page-margin, 1rem) var(--padding-xl);
-      background-color: var(--color-background);
+      overscroll-behavior: contain;
+      padding: 2.25rem var(--page-margin, 1rem) calc(5.25rem + env(safe-area-inset-bottom, 0px));
+      background: var(--studio-grain) repeat, var(--studio-paper);
       color: var(--color-foreground);
+      -webkit-mask:
+        radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
+        linear-gradient(#000, #000) bottom / 100% 50% no-repeat;
+      mask:
+        radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
+        linear-gradient(#000, #000) bottom / 100% 50% no-repeat;
+      transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Slides up when it opens (browsers that know @starting-style; others just show it). */
+    @starting-style {
+      details[open] > .studio-nav__panel {
+        translate: 0 100%;
+      }
     }
 
     .studio-nav__panel .studio-nav__list {
+      display: flex;
       flex-direction: column;
-      gap: var(--gap-lg, 1rem);
+      gap: 0;
+      counter-reset: nav-link;
+      font-family: var(--font-body--family);
+      font-size: clamp(2rem, 9vw, 2.75rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .studio-nav__panel .studio-nav__list > li {
+      border-block-end: 1px dashed color-mix(in srgb, currentcolor 35%, transparent);
+    }
+
+    /* One link per row, with its small number (01, 02...) in front, like an order form. */
+    .studio-nav__panel .studio-nav__link {
+      display: flex;
+      align-items: baseline;
+      gap: 0.875rem;
+      margin: 0;
+      padding: 0.875rem 0;
+      color: inherit;
+      counter-increment: nav-link;
+    }
+
+    .studio-nav__panel .studio-nav__link::before {
+      content: counter(nav-link, decimal-leading-zero);
       font-size: 0.6875rem;
-      line-height: 1.2;
+      font-weight: 500;
+      letter-spacing: 0.08em;
     }
 
-    /* While the panel is open the header stops blending, so it reads on the plain panel. */
-    #header-group:has(.studio-nav__mobile details[open]) {
-      mix-blend-mode: normal;
-    }
-
-    .studio-nav:has(.studio-nav__mobile details[open]) {
-      color: var(--color-foreground);
-    }
-
-    .studio-nav--blend:has(.studio-nav__mobile details[open]) :is(.studio-nav__brand, .studio-nav__toggle) {
-      filter: none;
+    /* No blending header to undo here: plain ink on paper. */
+    .studio-nav__panel .studio-nav__link:hover {
+      color: inherit;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .studio-nav__bars,
-    .studio-nav__bars::before,
-    .studio-nav__bars::after {
+    .studio-nav__panel {
       transition: none;
     }
   }

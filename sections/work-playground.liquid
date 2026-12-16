@@ -132,6 +132,13 @@
     pointer-events: none;
   }
 
+  /* Phones: above the MENU tag at the bottom of the screen (Dec 16, 2026). */
+  @media screen and (max-width: 749px) {
+    .playground__table[data-ready] .playground__hint {
+      inset-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   .playground__table[data-ready] .playground__list {
     display: block;
     position: absolute;
