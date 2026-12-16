@@ -96,6 +96,24 @@
   }
 
   /*
+    Links in the text (e.g. the email, a mailto: link set with the editor's link button):
+    the same quiet 1px underline as the other text links on the site; hover turns them
+    italic (Ronzino Oblique). Dec 16, 2026.
+  */
+  .studio-text__body a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (hover: hover) {
+    .studio-text__body a:hover {
+      font-style: italic;
+    }
+  }
+
+  /*
     Everything on the right: the block sits against the right page margin (the logo's
     mirror) and every line, heading and paragraphs, is right-aligned so it touches that
     edge. Phones too.

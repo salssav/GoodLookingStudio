@@ -206,15 +206,17 @@
   }
 
   /*
-    ---- The info panel: slides in from the right over 40% of the page, full height, ON
-    TOP of everything (menu included; only the squeegee transition goes above it). The
-    script moves it to the end of <body> so no other layer can trap it underneath. ----
+    ---- The info panel: slides in from the right over 40% of the page, from just UNDER
+    THE MENU to the bottom of the screen (Dec 16, 2026; it used to cover the full height,
+    menu included). It sits on top of everything else (only the squeegee transition goes
+    above it). The script moves it to the end of <body> so no other layer can trap it
+    underneath. ----
   */
   .playground-panel {
     --close-bar: 1.5rem;
 
     position: fixed;
-    inset-block: 0;
+    inset-block: var(--header-group-height, 0px) 0;
     inset-inline-end: 0;
     z-index: 2147482000;
     display: grid;
@@ -223,6 +225,7 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     border-inline-start: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
+    border-block-start: 2px solid color-mix(in srgb, currentcolor 35%, transparent);
     transform: translate3d(100%, 0, 0);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }

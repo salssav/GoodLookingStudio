@@ -4,18 +4,16 @@
   index (below), sheet (spec sheet, all visible) and chapters (one per screen).
   INDEX, Dec 15, 2026:
   Minimal and ordered, words only (like a Margiela / Nothing index): a row with
-  the number, Tibo's small icon, the service name (large, light) and a one-line
-  summary; clicking the row opens the details underneath (description, what's
-  included, "Start a project"). Built on <details>/<summary>, so it
+  a star, Tibo's small icon, the service name (large, light) and a one-line
+  summary; clicking the row opens the description underneath, with "Start a
+  project" on the right under it. Built on <details>/<summary>, so it
   works without JavaScript and with the keyboard.
 
-    01  [i]  Screen printing          Printed by hand, one colour at a time   +
+    ☆  [i]  Screen printing          Printed by hand, one colour at a time   +
     -------------------------------------------------------------------------
-    02  [i]  Embroidery               Stitched into the fabric                -
-             Description...
-             WHAT'S INCLUDED
-             Item
-             Start a project
+    ☆  [i]  Embroidery               Stitched into the fabric                -
+            Description...
+                                     Start a project
 
   Anchor: the title in lowercase without spaces or dashes (#screenprinting);
   the section's script opens the service a link points to. The Recent Work
@@ -41,7 +39,7 @@
 
 {%- capture service_link -%}
   {%- if block.settings.button_label != blank -%}
-    <a class="service__link" href="{{ button_link }}" data-label="{{ block.settings.button_label | escape }}">
+    <a class="service__link" href="{{ button_link }}">
       {{- block.settings.button_label | escape -}}
     </a>
   {%- endif -%}
@@ -66,27 +64,17 @@
     </summary>
 
     <div class="service__details">
-      {%- if block.settings.description != blank -%}
-        <div class="service__description">{{ block.settings.description }}</div>
-      {%- endif -%}
-
-      {%- if block.settings.included != blank -%}
-        <div class="service__fact">
-          {%- if block.settings.included_heading != blank -%}
-            <h3 class="service__label">{{ block.settings.included_heading | escape }}</h3>
-          {%- endif -%}
-          <div class="service__list">{{ block.settings.included }}</div>
-        </div>
-      {%- endif -%}
-
-      {{ service_link }}
+      <div class="service__overview">
+        {%- if block.settings.description != blank -%}
+          <div class="service__description">{{ block.settings.description }}</div>
+        {%- endif -%}
+        {{ service_link }}
+      </div>
     </div>
   </details>
 {%- else -%}
   {%- comment -%}
-    Spec sheet / chapter: everything visible, no clicking. The "What's included"
-    lines become the rows of a small table: a line like "Colours: up to 6" is
-    shown as  Colours ........ up to 6 ; a line without ":" spans the row.
+    Spec sheet / chapter: everything visible, no clicking.
   {%- endcomment -%}
   <article id="{{ service_anchor }}" class="service-{{ services_layout }}" {{ block.shopify_attributes }}>
     <header class="service-{{ services_layout }}__head">
@@ -109,33 +97,6 @@
         <div class="service__description service-{{ services_layout }}__description">{{ block.settings.description }}</div>
       {%- endif -%}
 
-      {%- if block.settings.included != blank -%}
-        {%- assign rows = block.settings.included | replace: '</li>', '|~|' | replace: '</p>', '|~|' | replace: '<br>', '|~|' | strip_html | split: '|~|' -%}
-        <div class="service-facts">
-          {%- if block.settings.included_heading != blank -%}
-            <h3 class="service__label">{{ block.settings.included_heading | escape }}</h3>
-          {%- endif -%}
-          <dl class="service-facts__table">
-            {%- for row in rows -%}
-              {%- assign row = row | strip -%}
-              {%- if row == blank -%}{%- continue -%}{%- endif -%}
-              {%- if row contains ':' -%}
-                {%- assign parts = row | split: ':' -%}
-                {%- assign label = parts | first | strip -%}
-                {%- assign value = row | remove_first: parts.first | remove_first: ':' | strip -%}
-                <div class="service-facts__row">
-                  <dt>{{ label }}</dt>
-                  <dd>{{ value }}</dd>
-                </div>
-              {%- else -%}
-                <div class="service-facts__row service-facts__row--plain">
-                  <dd>{{ row }}</dd>
-                </div>
-              {%- endif -%}
-            {%- endfor -%}
-          </dl>
-        </div>
-      {%- endif -%}
 
       {{ service_link }}
     </div>
@@ -180,12 +141,11 @@
     outline-offset: 0.25rem;
   }
 
-  /* Small numbers, like an index. */
+  /* A small star in front of each service (Dec 16, 2026; were numbers 01, 02...). */
   .service__number::before {
-    content: counter(service, decimal-leading-zero);
-    font-size: 0.75rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.08em;
+    content: '\2606';
+    font-size: 1rem;
+    line-height: 1;
   }
 
   .service__icon {
@@ -258,6 +218,17 @@
     grid-column: 3 / -1;
   }
 
+  /* The text and, under it on the RIGHT, the link, lined up with the end of the text. */
+  .service__overview {
+    display: grid;
+    row-gap: clamp(1.75rem, 3vw, 2.5rem);
+    max-inline-size: 38rem;
+  }
+
+  .service__overview > .service__link {
+    justify-self: end;
+  }
+
   .service__description {
     max-inline-size: 38rem;
     font-size: 1.125rem;
@@ -272,57 +243,21 @@
     margin-block-end: 0;
   }
 
-  .service__label {
-    margin: 0 0 0.625rem;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .service__list {
-    margin: 0;
-    font-size: 0.9375rem;
-    line-height: 1.6;
-  }
-
-  .service__list ul,
-  .service__list ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .service__list > :first-child {
-    margin-block-start: 0;
-  }
-
-  .service__list > :last-child {
-    margin-block-end: 0;
-  }
-
   /*
-    The call to action: a quiet underlined link on the left, under the text. Hover: the
+    The call to action: a quiet underlined link on the right, under the text. Hover: the
     text turns bold and the underline draws itself again from left to right. The
-    underline is a background line (not text-decoration) so it can grow. The bold
-    width is reserved up front (the hidden ::after copy), so nothing shifts.
+    underline is a background line (not text-decoration) so it can grow, and it is
+    exactly as wide as the text. The link is pinned to the right, so the slightly
+    wider bold text grows to the left and its right end stays put.
   */
   .service__link {
-    display: inline-grid;
+    display: inline-block;
     justify-self: start;
     padding-block-end: 0.2em;
     font-size: 0.9375rem;
     color: inherit;
     text-decoration: none;
     background: linear-gradient(currentcolor, currentcolor) no-repeat left bottom / 100% 1px;
-  }
-
-  .service__link::after {
-    content: attr(data-label);
-    block-size: 0;
-    overflow: hidden;
-    visibility: hidden;
-    font-weight: 700;
   }
 
   @media (hover: hover) {
@@ -491,57 +426,6 @@
     line-height: 1.6;
   }
 
-  /* The facts table: label .......... value, fine lines between rows. */
-  .service-facts {
-    inline-size: 100%;
-    max-inline-size: 36rem;
-  }
-
-  .service-facts__table {
-    margin: 0;
-    border-block-start: 1px solid var(--service-line);
-  }
-
-  .service-facts__row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    padding-block: 0.6rem;
-    border-block-end: 1px solid var(--service-line);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-
-  .service-facts__row dt,
-  .service-facts__row dd {
-    margin: 0;
-  }
-
-  /* The dotted leader between the label and the value. */
-  .service-facts__row dt::after {
-    content: '';
-  }
-
-  .service-facts__row:not(.service-facts__row--plain) dt {
-    display: flex;
-    flex: 1;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-
-  .service-facts__row:not(.service-facts__row--plain) dt::after {
-    flex: 1;
-    border-block-end: 1px dotted color-mix(in srgb, currentcolor 45%, transparent);
-  }
-
-  .service-facts__row dd {
-    text-align: end;
-  }
-
-  .service-facts__row--plain dd {
-    text-align: start;
-  }
-
   /* ======================================================================
      QUIET CHAPTERS (services-layout: chapters). One service per screen, a
      narrow column, small precise type; the small index on the left (in the
@@ -630,23 +514,6 @@
       "id": "description",
       "label": "t:gls.common.description",
       "default": "<p>A couple of lines about this service: what it is and who it's for.</p>"
-    },
-    {
-      "type": "header",
-      "content": "t:gls.service.details"
-    },
-    {
-      "type": "text",
-      "id": "included_heading",
-      "label": "t:gls.service.included_heading",
-      "default": "What's included"
-    },
-    {
-      "type": "richtext",
-      "id": "included",
-      "label": "t:gls.service.included",
-      "info": "t:gls.service.included_info",
-      "default": "<ul><li>First thing included</li><li>Second thing included</li><li>Third thing included</li></ul>"
     },
     {
       "type": "header",
