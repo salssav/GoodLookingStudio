@@ -118,22 +118,16 @@
     scroll-margin-block-start: calc(var(--header-group-height, 5rem) + 1rem);
   }
 
-  .service:first-child {
-    border-block-start: 1px solid var(--service-line);
-  }
-
-  /* The first row sits tighter under its top line, so the list starts closer to the
-     menu (Dec 16, 2026). */
-  .service:first-child > .service__row {
-    padding-block-start: 0.25rem;
-  }
+  /* No line above the first service (Dec 16, 2026): its empty top padding tucks under
+     the menu instead (sections/services.liquid pulls the list up by --service-row-pad),
+     so the list starts higher while every row keeps the same space above and below. */
 
   .service__row {
     display: grid;
     grid-template-columns: var(--service-columns);
     column-gap: clamp(0.75rem, 2vw, 2rem);
     align-items: center;
-    padding-block: clamp(1.25rem, 2.5vw, 2rem);
+    padding-block: var(--service-row-pad, clamp(1.25rem, 2.5vw, 2rem));
     cursor: pointer;
     list-style: none;
   }
@@ -169,6 +163,10 @@
     letter-spacing: -0.025em;
     text-transform: none;
     overflow-wrap: break-word;
+    /* Optically centred in its row (Dec 16, 2026): the box is trimmed to the letters
+       (capital height to baseline) instead of the font's line box, whose empty space
+       under the baseline made the names sit high. Browsers without it: as before. */
+    text-box: trim-both cap alphabetic;
   }
 
   .service__summary {
@@ -225,10 +223,9 @@
   }
 
   /*
-    The text, and under it on the RIGHT the link, its END lined up with the end of the
-    one-line summary column in the row above (Dec 16, 2026). The overview reuses the
-    row's columns (subgrid): text from the name column, link in the summary column,
-    pinned to its right edge (a long summary wraps, so its lines end there too).
+    The text, and under it on the LEFT the link, lined up with the start of the text
+    (Dec 16, 2026: back to the left; on the right it didn't look good). The overview
+    reuses the row's columns (subgrid), so the text starts under the name.
   */
   .service__overview {
     display: grid;
@@ -241,8 +238,8 @@
   }
 
   .service__overview > .service__link {
-    grid-column: 2;
-    justify-self: end;
+    grid-column: 1;
+    justify-self: start;
   }
 
   .service__description {
@@ -260,11 +257,10 @@
   }
 
   /*
-    The call to action: a quiet underlined link on the right, under the text. Hover: the
+    The call to action: a quiet underlined link on the left, under the text. Hover: the
     text turns bold and the underline draws itself again from left to right. The
     underline is a background line (not text-decoration) so it can grow, and it is
-    exactly as wide as the text. The link is pinned to the right, so the slightly
-    wider bold text grows to the left and its right end stays put.
+    exactly as wide as the text.
   */
   .service__link {
     display: inline-block;
@@ -354,14 +350,9 @@
       grid-column: 2 / -1;
     }
 
-    /* Phones: the summary sits under the name, so the link goes right under the text. */
+    /* Phones: one column; the link under the text, on the left. */
     .service__overview {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .service__overview > .service__link {
-      grid-column: 1;
-      justify-self: end;
     }
 
   }
