@@ -22,7 +22,7 @@ const SPEED_DESKTOP = 150;
 const SPEED_PHONE = 95;
 
 /** Side of a square with the area every logo version gets, in px. */
-const LOGO_AREA_SIDE_DESKTOP = 360; // was 400 (Dec 16, 2026: "a tiny bit smaller")
+const LOGO_AREA_SIDE_DESKTOP = 324; // was 400, then 360 (Dec 16, 2026: two rounds of "smaller")
 const LOGO_AREA_SIDE_PHONE = 180; // was 200
 
 /** How close (px) to a corner counts as "hitting the corner". */

@@ -98,9 +98,10 @@
   }
 
   /*
-    Computers: the table lies ABOVE the menu (the menu layer is --layer-sticky), so photos
-    can be dragged over it. Only the photos catch the mouse; everywhere else clicks pass
-    through to the menu underneath. And the page doesn't scroll: it's one screen.
+    Computers: the table lies just UNDER the menu (the menu layer is --layer-sticky), so
+    the menu is always clickable; photos dragged up there slide under the see-through menu
+    (Dec 16, 2026; they used to go over it and could cover the links). Only the photos
+    catch the mouse. And the page doesn't scroll: it's one screen.
     (Phones keep the table under the menu, which opens as a full-screen panel there.)
   */
   @media screen and (min-width: 750px) {
@@ -112,7 +113,7 @@
     .playground__table[data-ready] {
       position: fixed;
       inset: 0;
-      z-index: calc(var(--layer-sticky, 8) + 1);
+      z-index: calc(var(--layer-sticky, 8) - 1);
       block-size: auto;
       margin: 0;
       pointer-events: none;

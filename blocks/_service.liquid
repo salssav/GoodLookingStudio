@@ -218,15 +218,24 @@
     grid-column: 3 / -1;
   }
 
-  /* The text and, under it on the RIGHT, the link, lined up with the end of the text. */
+  /*
+    The text, and under it on the RIGHT the link, lined up with the one-line summary
+    in the row above (Dec 16, 2026; it used to line up with the end of the text). The
+    overview reuses the row's columns (subgrid): text from the name column, link in
+    the summary column.
+  */
   .service__overview {
     display: grid;
+    grid-template-columns: subgrid;
     row-gap: clamp(1.75rem, 3vw, 2.5rem);
-    max-inline-size: 38rem;
+  }
+
+  .service__overview > .service__description {
+    grid-column: 1 / -1;
   }
 
   .service__overview > .service__link {
-    justify-self: end;
+    grid-column: 2;
   }
 
   .service__description {
@@ -336,6 +345,16 @@
 
     .service__details > * {
       grid-column: 2 / -1;
+    }
+
+    /* Phones: the summary sits under the name, so the link goes right under the text. */
+    .service__overview {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service__overview > .service__link {
+      grid-column: 1;
+      justify-self: end;
     }
 
   }

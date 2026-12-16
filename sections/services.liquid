@@ -97,6 +97,14 @@
     padding-block: 0 clamp(4rem, 10vw, 9rem);
   }
 
+  /* Computers: pulled up by the menu's bottom padding, so the list's top line sits
+     level with the bottom of the logo (Dec 16, 2026: "closer to the menu"). */
+  @media screen and (min-width: 750px) {
+    .studio-section.services-index {
+      margin-block-start: calc(var(--padding-lg) * -1);
+    }
+  }
+
   .services__list {
     counter-reset: service;
   }
