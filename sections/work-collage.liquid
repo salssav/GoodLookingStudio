@@ -40,13 +40,27 @@
   .off-gallery__list {
     --gallery-columns: 2;
     --gallery-gap: 0.5rem;
-    display: grid;
-    grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
-    align-items: start;
-    gap: var(--gallery-gap);
     margin: 0;
     padding: var(--gallery-gap) var(--gallery-gap) 0;
     list-style: none;
+  }
+
+  /*
+    Phones: two COLUMNS that fill top to bottom (masonry-like), not rows, so a tall
+    photo next to a short one doesn't leave white holes and both columns end at about
+    the same height (Dec 16, 2026: big white gap at the bottom). Reading order runs down
+    the left column, then the right.
+  */
+  @media screen and (max-width: 749px) {
+    .off-gallery__list {
+      columns: var(--gallery-columns);
+      column-gap: var(--gallery-gap);
+    }
+
+    .off-gallery__list > * {
+      break-inside: avoid;
+      margin-block-end: var(--gallery-gap);
+    }
   }
 
   /*
@@ -59,6 +73,10 @@
     .off-gallery__list {
       --gallery-columns: 3;
       --gallery-gap: clamp(0.5rem, 0.75vw, 0.75rem);
+      display: grid;
+      grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
+      align-items: start;
+      gap: var(--gallery-gap);
     }
   }
 {% endstylesheet %}

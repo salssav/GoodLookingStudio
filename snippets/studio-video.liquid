@@ -21,6 +21,7 @@
   @param {string} [class] - Extra class for the screen (and the no-JS video)
   @param {string} [loading] - 'lazy' (default): download only when it comes near the screen; 'eager': start right away
   @param {boolean} [halftone] - Set to false to opt out of the effect (default true)
+  @param {string} [sizes] - `sizes` for the preview image shown while Shopify is still converting the upload (default '100vw')
 
   @example
   {% render 'studio-video', video: block.settings.video, class: 'gallery-item__image' %}
@@ -29,6 +30,7 @@
 {%- liquid
   assign media_class = 'studio-image ' | append: class | strip
   assign video_loading = loading | default: 'lazy'
+  assign preview_sizes = sizes | default: '100vw'
 
   assign use_halftone = true
   if halftone == false
@@ -133,6 +135,12 @@
   {%- else -%}
     {{- video_markup -}}
   {%- endif -%}
+{%- elsif video.preview_image -%}
+  {%- comment -%}
+    No MP4 yet (Dec 16, 2026): Shopify is still converting the upload (iPhone .MOV files
+    take a while). Show its preview image instead of an empty slot.
+  {%- endcomment -%}
+  {%- render 'studio-image', image: video.preview_image, sizes: preview_sizes, class: class, loading: video_loading, halftone: use_halftone -%}
 {%- endif -%}
 
 {% stylesheet %}

@@ -67,11 +67,16 @@
     {% endif %}
   >
     {%- if video != blank -%}
-      {%- render 'studio-video', video: video, class: 'gallery-item__image', loading: image_loading -%}
+      {%- render 'studio-video',
+        video: video,
+        class: 'gallery-item__image',
+        loading: image_loading,
+        sizes: '(min-width: 750px) 30vw, 50vw'
+      -%}
     {%- else -%}
       {%- render 'studio-image',
         image: block.settings.image,
-        sizes: '(min-width: 750px) 30vw, 88vw',
+        sizes: '(min-width: 750px) 30vw, 50vw',
         class: 'gallery-item__image',
         loading: image_loading,
         demo_seed: block.id,
