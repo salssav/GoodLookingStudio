@@ -98,25 +98,6 @@
       <div class="playground-gallery" data-gallery>
         <div class="playground-gallery__track">
           <div class="playground-gallery__strip" data-gallery-strip>
-          <figure class="playground-gallery__slide">
-            {%- if image != blank -%}
-              {%- render 'studio-image',
-                image: image,
-                sizes: '(min-width: 750px) 35vw, 90vw',
-                class: 'playground-gallery__image',
-                loading: 'eager',
-                halftone: false
-              -%}
-            {%- else -%}
-              <img
-                class="studio-image playground-gallery__image"
-                src="{{ test_src }}"
-                width="{{ test_logo[1] }}"
-                height="{{ test_logo[2] }}"
-                alt=""
-              >
-            {%- endif -%}
-          </figure>
           {%- if image == blank -%}
             {%- for step in (1..2) -%}
               {%- assign extra_index = test_index | plus: step | modulo: 9 -%}
@@ -148,6 +129,26 @@
               </figure>
             {%- endif -%}
           {%- endfor -%}
+          {%- comment -%} The photo from the table comes LAST (Dec 16, 2026): the carousel opens on the other photos. {%- endcomment -%}
+          <figure class="playground-gallery__slide">
+            {%- if image != blank -%}
+              {%- render 'studio-image',
+                image: image,
+                sizes: '(min-width: 750px) 35vw, 90vw',
+                class: 'playground-gallery__image',
+                loading: 'eager',
+                halftone: false
+              -%}
+            {%- else -%}
+              <img
+                class="studio-image playground-gallery__image"
+                src="{{ test_src }}"
+                width="{{ test_logo[1] }}"
+                height="{{ test_logo[2] }}"
+                alt=""
+              >
+            {%- endif -%}
+          </figure>
           </div>
         </div>
 

@@ -322,7 +322,9 @@
     margin: 0;
   }
 
-  .playground-gallery__image {
+  /* The WHOLE photo, never cropped or zoomed (Dec 16, 2026): contain, not the shared
+     .studio-image cover, which won before (same weight, loaded later). */
+  .playground-gallery__slide .playground-gallery__image {
     display: block;
     inline-size: 100%;
     block-size: 100%;
