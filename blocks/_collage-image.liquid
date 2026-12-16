@@ -116,18 +116,11 @@
     }
   }
 
-  /* Phones: one image per screen, as big as fits (never taller than ~72% of the screen). */
-  @media screen and (max-width: 749px) {
-    .gallery-item {
-      inline-size: min(88vw, calc(72svh * var(--ratio)));
-    }
-  }
-
-  /* Desktop: each image fills its column (see work-collage), at its own proportions. */
-  @media screen and (min-width: 750px) {
-    .gallery-item {
-      inline-size: 100%;
-    }
+  /* Each image fills its column (see work-collage: 2 per row on phones, 3 on computers),
+     at its own proportions. (Phones were one image per screen until Dec 16, 2026:
+     inline-size min(88vw, calc(72svh * var(--ratio))).) */
+  .gallery-item {
+    inline-size: 100%;
   }
 {% endstylesheet %}
 

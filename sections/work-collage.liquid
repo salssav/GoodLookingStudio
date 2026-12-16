@@ -30,14 +30,22 @@
     padding-block: 0 clamp(3rem, 8vw, 6rem);
   }
 
-  /* Phones: one image after another, centred, close together (gap 4svh since Dec 16, 2026; was 22svh, then 8svh). */
+  /*
+    Phones (TRIAL Dec 16, 2026): TWO images per row, the same grid as on computers
+    (below). Before: one image after another, centred, ≤88vw wide / ≤72svh tall, with
+    4svh gaps (22svh, then 8svh earlier that day). To go back: display flex, column,
+    align-items center, gap 4svh, padding 6svh page-margin 10svh, and the phone width rule
+    in blocks/_collage-image.liquid.
+  */
   .off-gallery__list {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4svh;
+    --gallery-columns: 2;
+    --gallery-gap: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
+    align-items: start;
+    gap: var(--gallery-gap);
     margin: 0;
-    padding: 6svh var(--page-margin, 1rem) 10svh;
+    padding: var(--gallery-gap) var(--gallery-gap) 0;
     list-style: none;
   }
 
@@ -51,11 +59,6 @@
     .off-gallery__list {
       --gallery-columns: 3;
       --gallery-gap: clamp(0.5rem, 0.75vw, 0.75rem);
-      display: grid;
-      grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
-      align-items: start;
-      gap: var(--gallery-gap);
-      padding: var(--gallery-gap) var(--gallery-gap) 0;
     }
   }
 {% endstylesheet %}
