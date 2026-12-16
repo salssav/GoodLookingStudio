@@ -22,9 +22,9 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = matchMedia('(max-width: 749px)');
 
 /** The look and timing (as in Valentina's demo). */
-const DURATION = 950; // ms per pull (700 in the demo; made a bit slower, Dec 14)
-const FPS = 12; // stepped like stop-motion: the squeegee jumps between positions
-const WOBBLE = 0.8; // degrees of random tilt per frame
+const DURATION = 1000; // ms per pull (700 in the demo; made a bit slower, Dec 14)
+const FPS = 10; // stepped like stop-motion: the squeegee jumps between positions
+const WOBBLE = 0.9; // degrees of random tilt per frame
 const JITTER = 6; // px of random sideways shake per frame
 const RUBBER = 0.78; // where across the squeegee the print edge sits (0 = back, 1 = front)
 const PAUSE = 120; // ms the print stays fully on before it's wiped off
@@ -109,14 +109,12 @@ if (overlay && win && print && pullEl && blade) {
  *
  * DIRECTIONS: the cover pull (printing) goes BACKWARD, right to left (bottom to top on
  * phones); the reveal pull (wiping off) goes FORWARD, left to right (top to bottom).
- * The green rubber edge trails both ways: printing, it faces the frog print it leaves
- * behind; wiping, the squeegee is mirrored (.squeegee--reverse) so it faces the page
- * being revealed (decided Dec 14).
+ * Going backward the squeegee is mirrored (.squeegee--reverse) so its rubber leads.
  *
  * Positions along the pull axis (x on computers, y on phones), in px; T = squeegee
  * thickness, S = screen size:
- * - backward (printing): from S to -T, print edge = squeegee + T × RUBBER
- * - forward (wiping, mirrored): from -T to S, print edge = squeegee + T × (1 − RUBBER)
+ * - forward: the squeegee goes from -T to S, print edge = squeegee + T × RUBBER
+ * - backward: it goes from S to -T, print edge = squeegee + T × (1 − RUBBER)
  * - the window shows the print on the side the squeegee has passed: its edge sits on the
  *   print edge, clamped so it is never past "fully covered" (0)
  * The print moves opposite to the window, so it stays still on screen.
@@ -131,15 +129,15 @@ function pull(mode) {
   const vertical = phone.matches;
   const backward = mode === 'cover';
   overlay.classList.toggle('squeegee--vertical', vertical);
-  overlay.classList.toggle('squeegee--reverse', !backward);
+  overlay.classList.toggle('squeegee--reverse', backward);
   overlay.classList.add('is-active');
 
   const screen = vertical ? window.innerHeight : window.innerWidth;
   const box = blade.getBoundingClientRect();
   const thick = (vertical ? box.height : box.width) || screen * 0.25;
-  // Where the print edge sits on the squeegee: on its green rubber edge, which is on the
-  // other side when the squeegee is mirrored for wiping.
-  const edgeOffset = backward ? thick * RUBBER : thick * (1 - RUBBER);
+  // Where the print edge sits on the squeegee: just behind the rubber, which faces the way
+  // it travels.
+  const edgeOffset = backward ? thick * (1 - RUBBER) : thick * RUBBER;
   /** @param {number} value */
   const move = (value) => (vertical ? `translate3d(0, ${value}px, 0)` : `translate3d(${value}px, 0, 0)`);
 
