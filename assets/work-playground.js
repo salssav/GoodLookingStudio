@@ -103,8 +103,10 @@ class WorkPlayground extends HTMLElement {
       return [item];
     });
 
+    this.#alignToTop();
     this.#measure();
     this.#scatter();
+    window.addEventListener('resize', () => this.#alignToTop(), { signal });
 
     this.#panel?.querySelector('.playground-panel__close')?.addEventListener('click', () => this.#close(true), { signal });
     document.addEventListener('keydown', this.#onKeydown, { signal });
@@ -146,6 +148,26 @@ class WorkPlayground extends HTMLElement {
     this.#panel = null;
   }
 
+  /**
+   * Pulls the table up to the very top of the page, under the see-through menu, so the
+   * one-screen table fits the screen exactly and its bottom (the "Drag around..." hint)
+   * is visible on arrival. Measured here (Dec 16, 2026): the CSS used
+   * --header-group-height, which Horizon only sets for its own header, not ours, so the
+   * table started below the menu and its bottom was off screen.
+   */
+  #alignToTop() {
+    this.style.marginBlockStart = '0px';
+    const top = this.getBoundingClientRect().top + window.scrollY;
+    this.style.marginBlockStart = `${-Math.round(top)}px`;
+  }
+
+  /** Height of the menu (the header group), which the photos start below. */
+  #headerHeight() {
+    const group = document.getElementById('header-group');
+    if (group) return group.offsetHeight;
+    return parseFloat(getComputedStyle(document.body).getPropertyValue('--header-group-height')) || 0;
+  }
+
   #measure() {
     this.#width = this.clientWidth;
     this.#height = this.clientHeight;
@@ -157,7 +179,7 @@ class WorkPlayground extends HTMLElement {
     const margin = phone.matches ? 12 : 24;
     const scale = phone.matches ? 1 : clamp(this.#width / SIZE_SCREEN, SIZE_SCALE_MIN, SIZE_SCALE_MAX);
     // The table runs up under the menu: start the photos below it, so it stays readable.
-    const top = (parseFloat(getComputedStyle(document.body).getPropertyValue('--header-group-height')) || 0) + margin;
+    const top = this.#headerHeight() + margin;
     /** @type {{ x: number, y: number, w: number, h: number }[]} */
     const placed = [];
 

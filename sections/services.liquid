@@ -92,15 +92,10 @@
 
 {% stylesheet %}
   /* Right under the menu (Dec 16, 2026: no gap at all; it was the home intro's small
-     gap, and before that much lower), lots of air below. */
+     gap, and before that much lower). Nothing below either: the Video section touches
+     the last service; without it, the footer's own top margin gives the air. */
   .studio-section.services-index {
-    padding-block: 0 clamp(4rem, 10vw, 9rem);
-  }
-
-  /* A Video section right after the list: no gap, the video starts at the last line
-     (Dec 16, 2026). Without a video the page keeps its air at the bottom. */
-  .shopify-section:has(> .services-index):has(+ .shopify-section .video-band) > .services-index {
-    padding-block-end: 0;
+    padding-block: 0;
   }
 
   /* Computers: pulled up by the menu's bottom padding, so the list's top line sits

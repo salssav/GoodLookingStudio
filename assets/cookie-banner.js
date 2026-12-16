@@ -20,6 +20,26 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /** How long the "OK" stamp stays before the banner goes, ms. */
 const STAMP_TIME = 650;
 
+/** Where the visitor's choice is remembered in the browser ("accepted" / "declined"). */
+const CHOICE_KEY = 'gls-cookie-choice';
+
+/**
+ * Has this visitor already chosen? Remembered by us (localStorage), or known to
+ * Shopify (currentVisitorConsent: '' = not asked yet, 'yes' / 'no' = chosen).
+ * Dec 16, 2026: shouldShowBanner() alone brought the banner back on every page.
+ *
+ * @param {any} privacy
+ */
+function hasChosen(privacy) {
+  try {
+    if (localStorage.getItem(CHOICE_KEY)) return true;
+  } catch (error) {
+    // Storage blocked: rely on Shopify's answer below.
+  }
+  const consent = privacy.currentVisitorConsent?.();
+  return Boolean(consent) && ['analytics', 'marketing', 'preferences'].some((key) => consent[key] === 'yes' || consent[key] === 'no');
+}
+
 /**
  * Loads Shopify's Customer Privacy API (once) and resolves with it.
  *
@@ -86,7 +106,7 @@ class CookieBanner extends HTMLElement {
           button.addEventListener('click', () => this.#show(button), { signal });
         });
 
-        if (privacy.shouldShowBanner?.()) this.#show(null);
+        if (privacy.shouldShowBanner?.() && !hasChosen(privacy)) this.#show(null);
       })
       .catch(() => {
         // No consent API (e.g. local preview without it): no banner.
@@ -118,6 +138,14 @@ class CookieBanner extends HTMLElement {
 
   /** @param {boolean} accepted */
   #choose(accepted) {
+    try {
+      // Not from the theme editor's preview: a test click there would hide it on the site.
+      if (!(/** @type {any} */ (window).Shopify?.designMode)) {
+        localStorage.setItem(CHOICE_KEY, accepted ? 'accepted' : 'declined');
+      }
+    } catch (error) {
+      // Storage blocked: Shopify's own record of the choice still applies.
+    }
     const privacy = this.#privacy;
     if (privacy) {
       privacy.setTrackingConsent(

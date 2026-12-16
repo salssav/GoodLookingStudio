@@ -125,7 +125,7 @@
   /* The first row sits tighter under its top line, so the list starts closer to the
      menu (Dec 16, 2026). */
   .service:first-child > .service__row {
-    padding-block-start: clamp(0.5rem, 1vw, 0.875rem);
+    padding-block-start: 0.25rem;
   }
 
   .service__row {
@@ -150,7 +150,7 @@
   /* A small star in front of each service (Dec 16, 2026; were numbers 01, 02...). */
   .service__number::before {
     content: '\2606';
-    font-size: 1rem;
+    font-size: clamp(1.375rem, 2vw, 1.75rem); /* bigger (Dec 16, 2026; was 1rem) */
     line-height: 1;
   }
 
