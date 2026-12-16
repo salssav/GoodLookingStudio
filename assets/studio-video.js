@@ -10,12 +10,31 @@
  *   (Dec 16, 2026: phones waited too long for videos), so it's ready when it arrives.
  * - Plays only while the screen is on (or near) the page view; pauses when it leaves.
  * - Paints only while playing and on screen (one requestAnimationFrame loop each).
+ * - TOUCH SCREENS (Dec 16, 2026) show and play the REAL <video>, no canvas: iPhones
+ *   don't play a video they consider hidden, so the parked video never started there
+ *   (only the preview showed). Hover buttons from browsers/extensions are a mouse thing,
+ *   and phones have no halftone (layout/theme.liquid), so nothing needs the canvas.
+ * - Autoplay refused (iPhone Low Power Mode): it tries again on the visitor's next tap.
  * - prefers-reduced-motion: never plays; the preview image on the screen stays.
  * - Autoplay refused (low-power mode, data saver): the preview image stays.
  * - Without JS, the plain <video> with its preview image shows instead.
  */
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Touch screens: the real video plays in place (see above). */
+const touch = matchMedia('(hover: none), (pointer: coarse)');
+
+/** Videos whose play() was refused; retried on the next tap anywhere. @type {Set<StudioVideo>} */
+const refused = new Set();
+document.addEventListener(
+  'pointerup',
+  () => {
+    for (const element of refused) element.retry();
+    refused.clear();
+  },
+  { passive: true }
+);
 
 /** Upper bound for the screen's backing pixels (sharp on retina, not wasteful). */
 const MAX_SCREEN_PIXELS = 2_500_000;
@@ -53,21 +72,28 @@ class StudioVideo extends HTMLElement {
     const screen = this.#screen;
     if (!video || !screen) return;
 
-    this.#ctx = screen.getContext('2d');
-    // From here on the screen shows instead of the video (CSS).
-    this.setAttribute('data-painted', '');
+    // Computers: from here on the screen shows instead of the video (CSS). Touch screens
+    // keep the real video visible and never paint.
+    const paints = !touch.matches;
+    if (paints) {
+      this.#ctx = screen.getContext('2d');
+      this.setAttribute('data-painted', '');
+    }
 
     this.#listeners = new AbortController();
     const { signal } = this.#listeners;
     reducedMotion.addEventListener('change', this.#update, { signal });
-    video.addEventListener('playing', this.#startPainting, { signal });
-    video.addEventListener('loadeddata', this.#paint, { signal });
-    video.addEventListener('seeked', this.#paint, { signal });
+    if (paints) {
+      video.addEventListener('playing', this.#startPainting, { signal });
+      video.addEventListener('loadeddata', this.#paint, { signal });
+      video.addEventListener('seeked', this.#paint, { signal });
 
-    this.#resize = new ResizeObserver(() => this.#measure());
-    this.#resize.observe(screen);
+      this.#resize = new ResizeObserver(() => this.#measure());
+      this.#resize.observe(screen);
+    }
 
-    // Watch the screen (the video itself is parked out of sight).
+    // Watch what's on the page: the screen on computers, the video itself on touch screens.
+    const watched = paints ? screen : video;
     this.#observer = new IntersectionObserver(
       ([entry]) => {
         this.#visible = Boolean(entry?.isIntersecting);
@@ -75,7 +101,7 @@ class StudioVideo extends HTMLElement {
       },
       { rootMargin: '200px 0px' }
     );
-    this.#observer.observe(screen);
+    this.#observer.observe(watched);
 
     // Download ahead: well before the screen arrives, so it can play straight away.
     this.#preloader = new IntersectionObserver(
@@ -93,7 +119,7 @@ class StudioVideo extends HTMLElement {
       },
       { rootMargin: '150% 0px' }
     );
-    this.#preloader.observe(screen);
+    this.#preloader.observe(watched);
   }
 
   disconnectedCallback() {
@@ -107,6 +133,12 @@ class StudioVideo extends HTMLElement {
     this.#listeners = null;
     cancelAnimationFrame(this.#frame);
     this.#frame = 0;
+    refused.delete(this);
+  }
+
+  /** Tries to play again (after autoplay was refused), if still on screen. */
+  retry() {
+    this.#update();
   }
 
   /** Sizes the screen's pixels to how big it shows (capped), then repaints. */
@@ -135,7 +167,8 @@ class StudioVideo extends HTMLElement {
     if (this.#visible && !reducedMotion.matches) {
       if (video.preload === 'none') video.preload = 'auto';
       video.play().catch(() => {
-        // Autoplay refused: the preview image stays. Fine.
+        // Autoplay refused (e.g. Low Power Mode): the preview stays; try on the next tap.
+        refused.add(this);
       });
     } else if (!video.paused) {
       video.pause();

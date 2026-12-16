@@ -27,10 +27,10 @@ const SIZE_PATTERN = [0.85, 1, 1.3, 0.65, 0.95, 0.7];
 
 /**
  * The Shop link (its address goes to a collection, or its text is "Shop") is sized on its
- * own: this much of the AVERAGE size of the other words (Dec 16, 2026: "35% smaller than
- * the rest" = 0.65), whatever its place in the menu.
+ * own: this much of the AVERAGE size of the other words, whatever its place in the menu
+ * (Dec 16, 2026: 0.65 still looked too small; now 1 = "the same size as the rest").
  */
-const SHOP_SHARE = 0.65;
+const SHOP_SHARE = 1;
 
 /** Words shorter than this many letters are scaled down (letters / SHORT_WORD), but never below SHORT_MIN. */
 const SHORT_WORD = 8;
