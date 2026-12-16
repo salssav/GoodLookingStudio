@@ -68,7 +68,7 @@
 
         {%- comment -%} 01 — Contact {%- endcomment -%}
         <fieldset class="gl-ticket__block">
-          <legend><span>01</span> Contact</legend>
+          <legend>Contact</legend>
           <div class="gl-ticket__row">
             <label class="gl-field">
               <span>Name <i>*</i></span>
@@ -87,7 +87,7 @@
 
         {%- comment -%} 02 — Service {%- endcomment -%}
         <fieldset class="gl-ticket__block">
-          <legend><span>02</span> Service</legend>
+          <legend>Service</legend>
           <p class="gl-ticket__q">What do you need? <small>Tick all that apply.</small></p>
           <div class="gl-checks" data-services>
             {%- assign services = 'Screen printing,DTF printing,Embroidery,Flocking,Graphic design / merch development,Other' | split: ',' -%}
@@ -104,7 +104,7 @@
 
         {%- comment -%} 03 — Project {%- endcomment -%}
         <fieldset class="gl-ticket__block">
-          <legend><span>03</span> Project</legend>
+          <legend>Project</legend>
           <label class="gl-field">
             <span>Project description <i>*</i></span>
             <textarea name="contact[Project description]" rows="4" required placeholder="What are we making, who is it for, any ideas so far…"></textarea>
@@ -140,7 +140,7 @@
 
         {%- comment -%} 04 — Files {%- endcomment -%}
         <fieldset class="gl-ticket__block">
-          <legend><span>04</span> Files</legend>
+          <legend>Files</legend>
           <label class="gl-field">
             <span>Link to artwork or references <small>(optional)</small></span>
             <input type="url" name="contact[Artwork link]" placeholder="WeTransfer, Google Drive, Dropbox link…">
@@ -199,9 +199,8 @@
       radial-gradient(circle 0.4375rem at 50% 100%, #0000 98%, #000) bottom / 1.375rem 51% repeat-x;
   }
 
-  /* Small spaced capitals: meta line, legends, field labels, summary terms. */
+  /* Small spaced capitals: meta line, field labels, summary terms. */
   .gl-ticket__meta,
-  .gl-ticket__block legend,
   .gl-field > span,
   .gl-ticket__summary dt {
     font-size: 0.6875rem;
@@ -258,26 +257,24 @@
     color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
   }
 
+  /* Sections are separated by space only (Dec 16, 2026: their dashed lines were too
+     many). The ticket keeps two: under the header and the tear-off above the button. */
   .gl-ticket__block {
     min-width: 0;
-    margin: 0 0 var(--gap-xl);
-    padding: 0 0 var(--gap-xl);
-    border: 0;
-    border-block-end: 1px dashed var(--t-line);
-  }
-
-  .gl-ticket__block legend {
-    margin-block-end: var(--gap-md);
+    margin: 0 0 clamp(2rem, 4vw, 2.75rem);
     padding: 0;
+    border: 0;
   }
 
-  /* Section number in a small ink box, like a form's line number. */
-  .gl-ticket__block legend span {
-    display: inline-block;
-    margin-inline-end: 0.5rem;
-    padding: 0.25rem 0.375rem;
-    background: var(--t-ink);
-    color: var(--t-paper);
+  /* Section titles (Contact, Service...): larger and light, like the service names on a
+     smaller scale (Dec 16, 2026; were small capitals with a number box 01, 02...). */
+  .gl-ticket__block legend {
+    margin-block-end: var(--gap-lg, 1.25rem);
+    padding: 0;
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
   }
 
   .gl-ticket__row {
