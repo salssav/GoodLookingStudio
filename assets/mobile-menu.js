@@ -25,6 +25,13 @@ const BASE_VW = 0.2;
 /** Size of each word by its position in the menu (1st, 2nd...), x BASE_VW; repeats if the menu is longer. */
 const SIZE_PATTERN = [0.85, 1, 1.3, 0.65, 0.95, 0.7];
 
+/**
+ * The Shop link (its address goes to a collection, or its text is "Shop") is sized on its
+ * own: this much of the AVERAGE size of the other words (Dec 16, 2026: "35% smaller than
+ * the rest" = 0.65), whatever its place in the menu.
+ */
+const SHOP_SHARE = 0.65;
+
 /** Words shorter than this many letters are scaled down (letters / SHORT_WORD), but never below SHORT_MIN. */
 const SHORT_WORD = 8;
 const SHORT_MIN = 0.7;
@@ -86,7 +93,8 @@ class MobileMenu extends HTMLElement {
 
   /**
    * Gives every link its own font size (--fit-size): BASE_VW x its SIZE_PATTERN step x the
-   * short-word factor, but never wider than FIT_SHARE of the room (measured at MEASURE_SIZE px).
+   * short-word factor (Shop: SHOP_SHARE of the others' average), but never wider than
+   * FIT_SHARE of the room (measured at MEASURE_SIZE px).
    */
   #fitWords() {
     const panel = this.querySelector('.studio-nav__panel');
@@ -101,14 +109,30 @@ class MobileMenu extends HTMLElement {
     for (const link of links) link.style.setProperty('--fit-size', `${MEASURE_SIZE}px`);
     // Read all widths in one go (one layout), then write all sizes.
     const widths = Array.from(links, (link) => link.getBoundingClientRect().width);
-    links.forEach((link, index) => {
-      const width = widths[index];
-      if (!width) return link.style.removeProperty('--fit-size');
+    const fits = widths.map((width) => (width ? (MEASURE_SIZE * room) / width : 0));
+    const isShop = Array.from(links, (link) => {
+      const href = link.getAttribute('href') ?? '';
+      return /\/collections(\/|$)/.test(href) || (link.textContent ?? '').trim().toLowerCase() === 'shop';
+    });
+
+    // Everything but Shop: BASE_VW x its position step x the short-word factor.
+    const sizes = Array.from(links, (link, index) => {
+      if (!fits[index] || isShop[index]) return 0;
       const letters = (link.textContent ?? '').trim().length;
       const short = Math.max(SHORT_MIN, Math.min(1, letters / SHORT_WORD));
-      const wanted = base * SIZE_PATTERN[index % SIZE_PATTERN.length] * short;
-      const size = Math.min(wanted, (MEASURE_SIZE * room) / width);
-      link.style.setProperty('--fit-size', `${Math.floor(size * 100) / 100}px`);
+      return Math.min(base * SIZE_PATTERN[index % SIZE_PATTERN.length] * short, fits[index]);
+    });
+
+    // Shop: SHOP_SHARE of the others' average.
+    const others = sizes.filter(Boolean);
+    const average = others.length ? others.reduce((sum, size) => sum + size, 0) / others.length : base;
+    links.forEach((link, index) => {
+      if (isShop[index] && fits[index]) sizes[index] = Math.min(average * SHOP_SHARE, fits[index]);
+    });
+
+    links.forEach((link, index) => {
+      if (!sizes[index]) return link.style.removeProperty('--fit-size');
+      link.style.setProperty('--fit-size', `${Math.floor(sizes[index] * 100) / 100}px`);
     });
   }
 
