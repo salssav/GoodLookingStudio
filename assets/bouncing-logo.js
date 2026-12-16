@@ -12,8 +12,10 @@
  * square ones more compact). The box always matches the current logo's shape,
  * so each version touches the walls exactly.
  *
- * Only the main logo loads with the page; the others (data-src) load once the
- * page has finished loading. Off for prefers-reduced-motion. Moves with
+ * Only the main logo loads with the page; the others (data-src) are fetched
+ * LOAD_OTHERS_AFTER_MS later (Dec 16, 2026: they used to wait for the whole page,
+ * videos included, so on phones the logo didn't change for a long time). A bounce
+ * switches to the next version that has finished loading. Off for prefers-reduced-motion. Moves with
  * transform only, one rAF loop, which the browser pauses in background tabs.
  */
 
@@ -28,6 +30,9 @@ const LOGO_AREA_SIDE_PHONE = 144; // was 200, then 180 (Dec 16, 2026: 20% smalle
 /** Shortest time between two version switches, in ms. */
 const MIN_SWITCH_MS = 250;
 
+/** When the other versions start downloading, after the logo appears (ms). */
+const LOAD_OTHERS_AFTER_MS = 500;
+
 /** How close (px) to a corner counts as "hitting the corner". */
 const CORNER_TOLERANCE = 6;
 
@@ -38,6 +43,7 @@ class BouncingLogo extends HTMLElement {
   #frame = 0;
   #last = 0;
   #lastSwitch = -Infinity;
+  #loadTimer = 0;
   #x = 0;
   #y = 0;
   #vx = 1;
@@ -64,9 +70,8 @@ class BouncingLogo extends HTMLElement {
     window.addEventListener('resize', this.#onResize, { signal });
     reducedMotion.addEventListener('change', this.#onMotionChange, { signal });
 
-    // The other versions load after the page, so they don't slow the first view down.
-    if (document.readyState === 'complete') this.#loadOthers();
-    else window.addEventListener('load', () => this.#loadOthers(), { signal, once: true });
+    // The other versions load just after, so they don't slow the first view down.
+    this.#loadTimer = window.setTimeout(() => this.#loadOthers(), LOAD_OTHERS_AFTER_MS);
 
     // Start with the main logo, at a random spot and direction.
     this.#show(0);
@@ -85,6 +90,7 @@ class BouncingLogo extends HTMLElement {
   disconnectedCallback() {
     cancelAnimationFrame(this.#frame);
     clearTimeout(this.#flashTimer);
+    clearTimeout(this.#loadTimer);
     this.#listeners?.abort();
     this.#listeners = null;
     this.#frame = 0;
@@ -114,12 +120,12 @@ class BouncingLogo extends HTMLElement {
     this.style.height = `${Math.round((side * stretch) / ratio)}px`;
   }
 
-  /** The next version; skips any that failed to load. */
+  /** The next version that's ready; skips any still loading or that failed. */
   #next() {
     for (let step = 1; step <= this.#logos.length; step++) {
       const index = (this.#index + step) % this.#logos.length;
       const logo = this.#logos[index];
-      if (logo && (!logo.complete || logo.naturalWidth > 0)) return this.#show(index);
+      if (logo && logo.complete && logo.naturalWidth > 0) return this.#show(index);
     }
   }
 

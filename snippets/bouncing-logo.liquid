@@ -12,8 +12,8 @@
 
   Decorative and never in the way: hidden from screen readers, ignores the
   mouse (pointer-events: none), off for prefers-reduced-motion. Only the main
-  logo loads with the page; bouncing-logo.js loads the others (data-src) once
-  the page has finished loading.
+  logo loads with the page; bouncing-logo.js loads the others (data-src) half a
+  second later (LOAD_OTHERS_AFTER_MS), not after the whole page (Dec 16, 2026).
 
   @param {object} [section] - The Bouncing logo section; its blocks' images replace the built-in versions
 
