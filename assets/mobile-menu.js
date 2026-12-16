@@ -6,8 +6,10 @@
  * without JavaScript and announces its expanded state to screen readers.
  * This element only adds what <details> can't do on its own:
  *
- * - Each word is sized to fill the screen width (like a poster): short words come
- *   out bigger than long ones, capped so a short word doesn't get absurdly tall.
+ * - The words get MIXED sizes, like a poster (Dec 16, 2026; before, every word filled
+ *   the width, so the sizes just went from small to big): each position in the menu
+ *   has its own size from SIZE_PATTERN, short words (Shop, About) are scaled down a
+ *   bit so they never tower over long ones, and no word gets wider than the screen.
  *   Without JS every word gets the same size from the CSS.
  * - The page behind doesn't scroll while it's open (html.mobile-menu-open).
  * - Escape closes it and returns focus to the menu button.
@@ -17,11 +19,18 @@
 
 const desktop = matchMedia('(min-width: 750px)');
 
-/** How much of the width the longest words fill (Dec 16: 1 = edge to edge was "a bit too huge"). */
-const FIT_SHARE = 0.78;
+/** Size of the biggest word, as a share of the screen width (0.2 = 78px on a 390px phone). */
+const BASE_VW = 0.2;
 
-/** Biggest a word may get, as a share of the screen width (short words like "Shop"). */
-const FIT_MAX_VW = 0.22;
+/** Size of each word by its position in the menu (1st, 2nd...), x BASE_VW; repeats if the menu is longer. */
+const SIZE_PATTERN = [0.85, 1, 0.75, 0.65, 0.95, 0.7];
+
+/** Words shorter than this many letters are scaled down (letters / SHORT_WORD), but never below SHORT_MIN. */
+const SHORT_WORD = 8;
+const SHORT_MIN = 0.7;
+
+/** No word gets wider than this share of the space between the page margins. */
+const FIT_SHARE = 0.95;
 
 /** Font size used to measure a word before scaling it, in px. */
 const MEASURE_SIZE = 100;
@@ -76,8 +85,8 @@ class MobileMenu extends HTMLElement {
   };
 
   /**
-   * Gives every link its own font size (--fit-size) so its word fills FIT_SHARE of the width.
-   * Measures each word at MEASURE_SIZE px, then scales: size = 100 * room / width.
+   * Gives every link its own font size (--fit-size): BASE_VW x its SIZE_PATTERN step x the
+   * short-word factor, but never wider than FIT_SHARE of the room (measured at MEASURE_SIZE px).
    */
   #fitWords() {
     const panel = this.querySelector('.studio-nav__panel');
@@ -86,7 +95,7 @@ class MobileMenu extends HTMLElement {
     const style = getComputedStyle(panel);
     const room = FIT_SHARE * (panel.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
     if (room <= 0) return;
-    const maxSize = window.innerWidth * FIT_MAX_VW;
+    const base = window.innerWidth * BASE_VW;
 
     const links = /** @type {NodeListOf<HTMLElement>} */ (panel.querySelectorAll('.studio-nav__link'));
     for (const link of links) link.style.setProperty('--fit-size', `${MEASURE_SIZE}px`);
@@ -95,7 +104,10 @@ class MobileMenu extends HTMLElement {
     links.forEach((link, index) => {
       const width = widths[index];
       if (!width) return link.style.removeProperty('--fit-size');
-      const size = Math.min((MEASURE_SIZE * room) / width, maxSize);
+      const letters = (link.textContent ?? '').trim().length;
+      const short = Math.max(SHORT_MIN, Math.min(1, letters / SHORT_WORD));
+      const wanted = base * SIZE_PATTERN[index % SIZE_PATTERN.length] * short;
+      const size = Math.min(wanted, (MEASURE_SIZE * room) / width);
       link.style.setProperty('--fit-size', `${Math.floor(size * 100) / 100}px`);
     });
   }
