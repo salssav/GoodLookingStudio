@@ -161,14 +161,16 @@
 
 {% stylesheet %}
   /*
-    Colours come from the section's colour scheme: ink = foreground, paper = a
-    faint tint of it, so the ticket's perforated edges show on a white page.
+    Ink = the colour scheme's foreground. Paper (Dec 16, 2026): a warm, uncoated
+    off-white like a real docket pad, with a fine grain (--t-grain: a tiny SVG noise
+    tile, no image file), so the ticket reads as paper on the white page.
     Type: the site font (Ronzino); labels are small spaced capitals, like the
     Services index; the title is large and light.
   */
   .gl-ticket-wrap {
     --t-ink: var(--color-foreground);
-    --t-paper: color-mix(in srgb, var(--color-foreground) 4%, var(--color-background));
+    --t-paper: #f2ede2;
+    --t-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .16 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.32'/%3E%3C/svg%3E");
     --t-line: color-mix(in srgb, var(--color-foreground) 22%, transparent);
     --t-pad: clamp(1.25rem, 4vw, 2.75rem);
   }
@@ -184,7 +186,7 @@
     max-inline-size: 56rem;
     margin-inline: auto;
     padding: var(--t-pad);
-    background: var(--t-paper);
+    background: var(--t-grain) repeat, var(--t-paper);
     color: var(--t-ink);
     font-family: var(--font-body--family);
 
