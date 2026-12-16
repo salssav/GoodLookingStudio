@@ -247,6 +247,9 @@ class WorkPlayground extends HTMLElement {
         if (event.button !== 0) return;
         pressed = true;
         dragged = false;
+        // A new press: forget a drag whose click never came (e.g. ended by pointercancel),
+        // or this press's click would be swallowed.
+        suppressClick = false;
         startX = lastX = event.clientX;
         startY = event.clientY;
         originX = item.x;
@@ -364,6 +367,12 @@ class WorkPlayground extends HTMLElement {
       panel.hidden = false;
       // Next frame, so the slide-in transition runs from off screen.
       requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('is-open')));
+    } else {
+      // Already showing, or still sliding out after a close (its hide timer was just
+      // cancelled above): slide it (back) in. Fix Dec 16, 2026: without this, a photo
+      // clicked during the 480 ms slide-out left the panel out of view but never hidden,
+      // and from then on no project opened until the page was reloaded.
+      panel.classList.add('is-open');
     }
     panel.querySelector('.playground-panel__close')?.focus({ preventScroll: true });
   }
