@@ -14,12 +14,6 @@
     "bouncing_logo": {
       "type": "bouncing-logo",
       "blocks": {
-        "version_JyR3xe": {
-          "type": "version",
-          "settings": {
-            "image": "shopify://shop_images/FINALS_LOGO_VARIATIONS_a5196ea3-5b38-43f9-9b14-545ca49f54c3.png"
-          }
-        },
         "version_PVVDMH": {
           "type": "version",
           "settings": {
@@ -34,7 +28,6 @@
         }
       },
       "block_order": [
-        "version_JyR3xe",
         "version_PVVDMH",
         "version_wHXtN7"
       ],
