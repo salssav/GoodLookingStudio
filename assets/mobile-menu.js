@@ -5,14 +5,10 @@
  * without JavaScript and announces its expanded state to screen readers.
  * This element only adds what <details> can't do on its own:
  *
- * - Moves itself to the end of <body> (Dec 16, 2026, garment-tag menu): the header
- *   blends with the page (mix-blend-mode), and everything inside it would blend too, so
- *   the paper tag and sheet would come out inverted. Copies left behind by the theme
- *   editor re-rendering the header are removed.
  * - Escape closes it and returns focus to the menu button.
  * - The page behind can't scroll while it's open.
  * - It closes when a link inside is used (same-page anchors included), on a tap
- *   on the veil behind the sheet, and when the window grows to the desktop layout.
+ *   on the veil under the slip, and when the window grows to the desktop layout.
  */
 
 const desktop = matchMedia('(min-width: 750px)');
@@ -22,13 +18,6 @@ class MobileMenu extends HTMLElement {
   #listeners = null;
 
   connectedCallback() {
-    // Out of the blending header first; this callback runs again once it's in <body>.
-    if (this.parentElement !== document.body) {
-      document.querySelectorAll('body > mobile-menu').forEach((old) => old !== this && old.remove());
-      document.body.append(this);
-      return;
-    }
-
     const details = this.#details;
     if (!details) return;
 

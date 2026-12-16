@@ -146,13 +146,6 @@
       opacity 0.14s;
   }
 
-  /* Phones: above the MENU tag at the bottom of the screen (Dec 16, 2026). */
-  @media screen and (max-width: 749px) {
-    .cookie-banner {
-      inset-block-end: calc(0.875rem + 2.75rem + 0.75rem + env(safe-area-inset-bottom, 0px));
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .cookie-banner__button:hover {
       animation: none;
