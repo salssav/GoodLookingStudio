@@ -1891,3 +1891,9 @@ html,
 body {
   overflow-x: clip;
 }
+
+/* GoodLooking: selected text in print-ink colours, yellow on purple (Dec 16, 2026). */
+::selection {
+  background-color: #6a2bd9;
+  color: #ffe600;
+}

@@ -101,31 +101,19 @@
     Computers: the table lies just UNDER the menu (the menu layer is --layer-sticky), so
     the menu is always clickable; photos dragged up there slide under the see-through menu
     (Dec 16, 2026; they used to go over it and could cover the links). Only the photos
-    catch the mouse. And the page doesn't scroll: it's one screen.
-    (Phones keep the table under the menu, which opens as a full-screen panel there.)
+    catch the mouse.
+    In the page flow, one screen tall, like on phones (Dec 16, 2026): the page scrolls
+    on to the footer below. (It was pinned to the screen with the page locked, which
+    left the footer sitting under the photos.)
   */
   @media screen and (min-width: 750px) {
-    /*
-      Pinned to the screen itself, edge to edge: exactly the visible area, whatever else
-      is on the page (menu height, spacing...), and it adds no height to the page, so
-      there's nothing to scroll. Everything is visible at once.
-    */
     .playground__table[data-ready] {
-      position: fixed;
-      inset: 0;
       z-index: calc(var(--layer-sticky, 8) - 1);
-      block-size: auto;
-      margin: 0;
       pointer-events: none;
     }
 
     .playground__table[data-ready] .playground-item {
       pointer-events: auto;
-    }
-
-    html:has(.playground__table[data-ready]),
-    html:has(.playground__table[data-ready]) body {
-      overflow: hidden;
     }
   }
 

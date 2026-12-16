@@ -12,13 +12,13 @@
 
 {% stylesheet %}
   /*
-    PAPER (Dec 16, 2026): a warm, uncoated off-white like a real docket pad, with a
-    fine grain (a tiny SVG noise tile, no image file). Used by the enquiry ticket and
+    PAPER (Dec 16, 2026): #f4f0e8 (Valentina's pick; #f2ede2 was "too brown"), an
+    uncoated off-white like a real docket pad, with a fine neutral grey grain (a tiny SVG noise tile, no image file). Used by the enquiry ticket and
     the footer stub.
   */
   :root {
-    --studio-paper: #f2ede2;
-    --studio-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .16 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.32'/%3E%3C/svg%3E");
+    --studio-paper: #f4f0e8;
+    --studio-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .2 0 0 0 0 .2 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.22'/%3E%3C/svg%3E");
   }
 
   .studio-paper {

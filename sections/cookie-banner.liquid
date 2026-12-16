@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  The cookie banner (Dec 16, 2026): a small square slip at the bottom left,
+  The cookie banner (Dec 16, 2026): a small square slip at the bottom right,
   thin black outline, one short sentence, "Accept" / "Decline" as quiet
   underlined links (equal weight, as the rules ask). Accepting stamps it "OK"
   before it goes, like the RECEIVED stamp on the enquiry ticket.
@@ -49,7 +49,7 @@
   .cookie-banner {
     position: fixed;
     inset-block-end: var(--page-margin, 1rem);
-    inset-inline-start: var(--page-margin, 1rem);
+    inset-inline-end: var(--page-margin, 1rem);
     z-index: calc(var(--layer-sticky, 8) + 1);
     display: grid;
     gap: var(--gap-md, 1rem);
