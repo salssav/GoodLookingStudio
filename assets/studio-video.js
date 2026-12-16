@@ -166,6 +166,11 @@ class StudioVideo extends HTMLElement {
 
     if (this.#visible && !reducedMotion.matches) {
       if (video.preload === 'none') video.preload = 'auto';
+      // iOS only autoplays a video it is sure is silent and inline: set the properties
+      // too, not just the HTML attributes (Dec 16, 2026: Tibo's iPhone needed a tap).
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
       video.play().catch(() => {
         // Autoplay refused (e.g. Low Power Mode): the preview stays; try on the next tap.
         refused.add(this);
