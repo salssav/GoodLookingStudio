@@ -18,7 +18,7 @@
 -%}
 
 <section
-  class="section section--full-width studio-section studio-text"
+  class="section section--full-width studio-section studio-text{% if template.name == 'collection' %} studio-text--centered{% endif %}"
   {% if section.settings.heading != blank %}
     aria-labelledby="{{ heading_id }}"
   {% endif %}
@@ -127,6 +127,25 @@
     flex-direction: column;
     align-items: flex-start;
     text-align: start;
+  }
+
+  /*
+    CENTRED (Dec 16, 2026), used automatically on collection pages (the Shop's
+    "Collection coming soon"): the words in the middle of a tall block, so the page
+    has room and the footer starts further down.
+  */
+  .studio-section.studio-text--centered {
+    align-content: center;
+    min-block-size: 75svh;
+  }
+
+  .studio-text--centered .studio-text__inner {
+    align-items: center;
+    text-align: center;
+  }
+
+  .studio-text--centered .studio-text__heading:last-child {
+    margin-block-end: 0;
   }
 
 /* For phones, the text is smaller */
