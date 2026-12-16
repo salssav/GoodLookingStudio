@@ -154,6 +154,12 @@
     }
   }
 
+  /* The photos' stacking numbers (they go up with every drag) stay inside the table, so
+     a photo can never climb over the menu or the open phone menu (Dec 16, 2026 bug). */
+  .playground__table[data-ready] {
+    isolation: isolate;
+  }
+
   .playground__table[data-ready] .playground__hint {
     position: absolute;
     inset-block-end: var(--padding-lg);

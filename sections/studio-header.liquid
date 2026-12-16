@@ -392,7 +392,13 @@
     }
 
     /* While the menu is open the header stops blending, so it reads on the white page. */
+    /* ...and goes on top of everything on the page (Recent Work photos, cookie banner,
+       bouncing logo), Dec 16, 2026. Only an open Recent Work project panel
+       (2147482000) and the squeegee page transition stay above it. */
     #header-group:has(.studio-nav__mobile details[open]) {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2147481000;
       mix-blend-mode: normal;
     }
 
