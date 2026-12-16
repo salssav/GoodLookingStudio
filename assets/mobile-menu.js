@@ -17,8 +17,11 @@
 
 const desktop = matchMedia('(min-width: 750px)');
 
+/** How much of the width the longest words fill (Dec 16: 1 = edge to edge was "a bit too huge"). */
+const FIT_SHARE = 0.78;
+
 /** Biggest a word may get, as a share of the screen width (short words like "Shop"). */
-const FIT_MAX_VW = 0.3;
+const FIT_MAX_VW = 0.22;
 
 /** Font size used to measure a word before scaling it, in px. */
 const MEASURE_SIZE = 100;
@@ -73,7 +76,7 @@ class MobileMenu extends HTMLElement {
   };
 
   /**
-   * Gives every link its own font size (--fit-size) so its word runs edge to edge.
+   * Gives every link its own font size (--fit-size) so its word fills FIT_SHARE of the width.
    * Measures each word at MEASURE_SIZE px, then scales: size = 100 * room / width.
    */
   #fitWords() {
@@ -81,7 +84,7 @@ class MobileMenu extends HTMLElement {
     if (!(panel instanceof HTMLElement)) return;
 
     const style = getComputedStyle(panel);
-    const room = panel.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const room = FIT_SHARE * (panel.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
     if (room <= 0) return;
     const maxSize = window.innerWidth * FIT_MAX_VW;
 
