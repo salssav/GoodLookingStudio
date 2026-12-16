@@ -14,6 +14,8 @@
  *   don't play a video they consider hidden, so the parked video never started there
  *   (only the preview showed). Hover buttons from browsers/extensions are a mouse thing,
  *   and phones have no halftone (layout/theme.liquid), so nothing needs the canvas.
+ * - Touch screens start a video only when a quarter of it is on screen (iPhones refuse
+ *   earlier), with the browser's own muted autoplay as a backup.
  * - Autoplay refused (iPhone Low Power Mode): it tries again on the visitor's next tap.
  * - prefers-reduced-motion: never plays; the preview image on the screen stays.
  * - Autoplay refused (low-power mode, data saver): the preview image stays.
@@ -99,9 +101,21 @@ class StudioVideo extends HTMLElement {
         this.#visible = Boolean(entry?.isIntersecting);
         this.#update();
       },
-      { rootMargin: '200px 0px' }
+      // Touch screens: only once it's really ON screen (a quarter of it showing). iPhones
+      // refuse to start a muted video that isn't visible yet, and with the 200px head
+      // start the observer never fired again when it did come into view, so only a tap
+      // started it (Dec 16, 2026, Tibo's iPhone).
+      paints ? { rootMargin: '200px 0px' } : { threshold: 0.25 }
     );
     this.#observer.observe(watched);
+
+    // Touch screens: also let the browser's own autoplay start it when it becomes visible
+    // (iOS handles muted + playsinline + autoplay natively and pauses it off screen).
+    if (!paints) {
+      video.muted = true;
+      video.playsInline = true;
+      video.autoplay = !reducedMotion.matches;
+    }
 
     // Download ahead: well before the screen arrives, so it can play straight away.
     this.#preloader = new IntersectionObserver(
