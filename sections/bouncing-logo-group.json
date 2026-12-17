@@ -14,6 +14,24 @@
     "bouncing_logo": {
       "type": "bouncing-logo",
       "blocks": {
+        "version_radCwX": {
+          "type": "version",
+          "settings": {
+            "image": "shopify://shop_images/IDEAS.png"
+          }
+        },
+        "version_NAaEec": {
+          "type": "version",
+          "settings": {
+            "image": "shopify://shop_images/ENQUIRIES_LOGO-01.png"
+          }
+        },
+        "version_NBdU63": {
+          "type": "version",
+          "settings": {
+            "image": "shopify://shop_images/ENQUIRIES_LOGO-02.png"
+          }
+        },
         "version_g9Hmgm": {
           "type": "version",
           "settings": {
@@ -26,12 +44,6 @@
             "image": "shopify://shop_images/FINALS_LOGO_VARIATIONS_79f178bc-ae27-4320-a313-03bdde8b8ec9.png"
           }
         },
-        "version_PVVDMH": {
-          "type": "version",
-          "settings": {
-            "image": "shopify://shop_images/MAINLOGOTBC_1.png"
-          }
-        },
         "version_wHXtN7": {
           "type": "version",
           "settings": {
@@ -40,9 +52,11 @@
         }
       },
       "block_order": [
+        "version_radCwX",
+        "version_NAaEec",
+        "version_NBdU63",
         "version_g9Hmgm",
         "version_xtVhqM",
-        "version_PVVDMH",
         "version_wHXtN7"
       ],
       "settings": {}
