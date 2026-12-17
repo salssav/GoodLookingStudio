@@ -14,6 +14,10 @@
     "bouncing_logo": {
       "type": "bouncing-logo",
       "blocks": {
+        "version_T6qfGJ": {
+          "type": "version",
+          "settings": {}
+        },
         "version_HkXz98": {
           "type": "version",
           "settings": {
@@ -35,7 +39,7 @@
         "version_pH3GcH": {
           "type": "version",
           "settings": {
-            "image": "shopify://shop_images/GOODLOOKINGSIGNAL.png"
+            "image": "shopify://shop_images/yee.png"
           }
         },
         "version_radCwX": {
@@ -76,6 +80,7 @@
         }
       },
       "block_order": [
+        "version_T6qfGJ",
         "version_HkXz98",
         "version_FLJg7C",
         "version_qGzTUg",
