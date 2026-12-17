@@ -14,6 +14,18 @@
     "bouncing_logo": {
       "type": "bouncing-logo",
       "blocks": {
+        "version_qGzTUg": {
+          "type": "version",
+          "settings": {
+            "image": "shopify://shop_images/STARS.png"
+          }
+        },
+        "version_pH3GcH": {
+          "type": "version",
+          "settings": {
+            "image": "shopify://shop_images/GOODLOOKINGSIGNAL.png"
+          }
+        },
         "version_radCwX": {
           "type": "version",
           "settings": {
@@ -35,7 +47,7 @@
         "version_g9Hmgm": {
           "type": "version",
           "settings": {
-            "image": "shopify://shop_images/FINALS_LOGO_VARIATIONS.png"
+            "image": "shopify://shop_images/FINALS_LOGO_VARIATIONS_a5196ea3-5b38-43f9-9b14-545ca49f54c3.png"
           }
         },
         "version_xtVhqM": {
@@ -52,6 +64,8 @@
         }
       },
       "block_order": [
+        "version_qGzTUg",
+        "version_pH3GcH",
         "version_radCwX",
         "version_NAaEec",
         "version_NBdU63",
