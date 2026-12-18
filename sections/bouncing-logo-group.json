@@ -16,7 +16,9 @@
       "blocks": {
         "version_m3pDR8": {
           "type": "version",
-          "settings": {}
+          "settings": {
+            "image": "shopify://shop_images/SPLASH.png"
+          }
         },
         "version_j4QeUC": {
           "type": "version",
