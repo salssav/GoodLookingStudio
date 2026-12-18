@@ -37,11 +37,29 @@
           },
           "blocks": {}
         },
-        "collage_image_GGtA93": {
+        "collage_image_i9tzPb": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
-            "image": "shopify://shop_images/GOODLOOKING_STUDIO_DESIGNS_2dd912be-4d81-476a-a3fd-c3197e31e7a2.png",
+            "image": "shopify://shop_images/GL_DESIGN.png",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_CJWmL3": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/IMG_1293_4c14eb87-12d9-4e6e-8c76-c66bea130bde.png",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_BkTerh": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/T-shirt_Fussy_009.jpg",
             "link": ""
           },
           "blocks": {}
@@ -51,6 +69,15 @@
           "name": "t:gls.collage_image.name",
           "settings": {
             "video": "shopify://files/videos/00e4a447-3c38-4c1e-9c6f-98a1a151e36b.MP4",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_GGtA93": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/GOODLOOKING_STUDIO_DESIGNS_2dd912be-4d81-476a-a3fd-c3197e31e7a2.png",
             "link": ""
           },
           "blocks": {}
@@ -73,29 +100,11 @@
           },
           "blocks": {}
         },
-        "collage_image_BkTerh": {
-          "type": "_collage-image",
-          "name": "t:gls.collage_image.name",
-          "settings": {
-            "image": "shopify://shop_images/T-shirt_Fussy_009.jpg",
-            "link": ""
-          },
-          "blocks": {}
-        },
         "collage_image_P4tRgC": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
             "video": "shopify://files/videos/IMG_0454.MOV",
-            "link": ""
-          },
-          "blocks": {}
-        },
-        "collage_image_CJWmL3": {
-          "type": "_collage-image",
-          "name": "t:gls.collage_image.name",
-          "settings": {
-            "image": "shopify://shop_images/IMG_1293_4c14eb87-12d9-4e6e-8c76-c66bea130bde.png",
             "link": ""
           },
           "blocks": {}
@@ -186,13 +195,14 @@
       "block_order": [
         "collage_image_TKPj4M",
         "collage_image_RNKBE7",
-        "collage_image_GGtA93",
+        "collage_image_i9tzPb",
+        "collage_image_CJWmL3",
+        "collage_image_BkTerh",
         "collage_image_neWqJA",
+        "collage_image_GGtA93",
         "collage_image_7VxXgD",
         "collage_image_xaqygE",
-        "collage_image_BkTerh",
         "collage_image_P4tRgC",
-        "collage_image_CJWmL3",
         "collage_image_ajwwEj",
         "image_1",
         "collage_image_J48Kcb",
