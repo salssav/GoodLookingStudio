@@ -118,19 +118,19 @@
           },
           "blocks": {}
         },
-        "image_1": {
-          "type": "_collage-image",
-          "settings": {
-            "image": "shopify://shop_images/ezgif.com-optimize.gif",
-            "link": ""
-          },
-          "blocks": {}
-        },
         "collage_image_J48Kcb": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
             "image": "shopify://shop_images/IMG_0054_2.jpg",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "image_1": {
+          "type": "_collage-image",
+          "settings": {
+            "image": "shopify://shop_images/ezgif.com-optimize.gif",
             "link": ""
           },
           "blocks": {}
@@ -144,20 +144,20 @@
           },
           "blocks": {}
         },
-        "collage_image_ccJVcg": {
-          "type": "_collage-image",
-          "name": "t:gls.collage_image.name",
-          "settings": {
-            "image": "shopify://shop_images/IMG_0349.heic",
-            "link": ""
-          },
-          "blocks": {}
-        },
         "collage_image_Nz4z9W": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
           "settings": {
             "image": "shopify://shop_images/IMG_0409.heic",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_ccJVcg": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/IMG_0349.heic",
             "link": ""
           },
           "blocks": {}
@@ -204,11 +204,11 @@
         "collage_image_xaqygE",
         "collage_image_P4tRgC",
         "collage_image_ajwwEj",
-        "image_1",
         "collage_image_J48Kcb",
+        "image_1",
         "collage_image_dcJJKr",
-        "collage_image_ccJVcg",
         "collage_image_Nz4z9W",
+        "collage_image_ccJVcg",
         "collage_image_z8kDkT",
         "collage_image_k36TcK",
         "collage_image_n9REjL"
