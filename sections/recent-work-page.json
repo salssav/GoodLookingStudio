@@ -14,6 +14,19 @@
     "playground": {
       "type": "work-playground",
       "blocks": {
+        "playground_project_MUWcCm": {
+          "type": "_playground-project",
+          "name": "t:gls.playground_project.name",
+          "settings": {
+            "image": "shopify://shop_images/EXTENDEDBLACK_copie.png",
+            "title": "GOOD LOOKING STUDIO MERCH",
+            "client": "",
+            "year": "NOVEMBRE 2026",
+            "description": "<p>A selection of custom T-shirts featuring original graphics and designs developed for the studio. An ongoing collection exploring different visual styles and print applications.</p>",
+            "techniques": "GRAPHIC DESIGN & SCREENPRINTING"
+          },
+          "blocks": {}
+        },
         "playground_project_9a7iXM": {
           "type": "_playground-project",
           "name": "t:gls.playground_project.name",
@@ -87,6 +100,7 @@
         }
       },
       "block_order": [
+        "playground_project_MUWcCm",
         "playground_project_9a7iXM",
         "playground_project_WtrtfT",
         "project_1",
