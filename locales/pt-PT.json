@@ -388,6 +388,9 @@
     }
   },
   "gls": {
+    "credit": {
+      "developed_by": "Site desenvolvido por"
+    },
     "form": {
       "required": "Obrigatório",
       "choose": "Escolhe uma opção",

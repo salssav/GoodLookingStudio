@@ -56,6 +56,15 @@
         </ul>
       {%- endif -%}
 
+      {%- comment -%}
+        Developer credit (Dec 18, 2026, Valentina's request): fixed in code, not a setting.
+        Text from the locale files (gls.credit.developed_by: EN / FR / PT).
+      {%- endcomment -%}
+      <p class="studio-footer__credit">
+        {{ 'gls.credit.developed_by' | t }}
+        <a href="https://www.instagram.com/salssav/" target="_blank" rel="noopener">@salssav</a>
+      </p>
+
       {%- if section.settings.cookie_label != blank -%}
         {%- comment -%} Opens the cookie banner again (assets/cookie-banner.js); hidden until JS has loaded it. {%- endcomment -%}
         <button type="button" class="studio-footer__cookies" data-cookie-settings hidden>
@@ -159,7 +168,8 @@
     color: rgb(var(--color-foreground-rgb) / var(--opacity-70, 0.7));
   }
 
-  .studio-footer__copyright {
+  .studio-footer__copyright,
+  .studio-footer__credit {
     margin: 0;
   }
 
