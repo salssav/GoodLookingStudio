@@ -21,7 +21,7 @@
         "version_m3pDR8": {
           "type": "version",
           "settings": {
-            "image": "shopify://shop_images/SPLASH.png"
+            "image": "shopify://shop_images/FINALS_LOGO_VARIATIONSspalsh.png"
           }
         },
         "version_j4QeUC": {
@@ -36,15 +36,15 @@
             "image": "shopify://shop_images/FINALS_LOGO_VARIATIONS_e2f65ecc-c1b3-43fa-9f09-99ce919bd4e9.png"
           }
         },
-        "version_T6qfGJ": {
-          "type": "version",
-          "settings": {}
-        },
         "version_HkXz98": {
           "type": "version",
           "settings": {
             "image": "shopify://shop_images/FINALS_LOGO_VARIATIONS277.png"
           }
+        },
+        "version_8XGGYH": {
+          "type": "version",
+          "settings": {}
         },
         "version_FLJg7C": {
           "type": "version",
@@ -106,8 +106,8 @@
         "version_m3pDR8",
         "version_j4QeUC",
         "version_EzTXtx",
-        "version_T6qfGJ",
         "version_HkXz98",
+        "version_8XGGYH",
         "version_FLJg7C",
         "version_qGzTUg",
         "version_pH3GcH",
