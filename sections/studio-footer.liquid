@@ -74,14 +74,7 @@
     margin-block-start: clamp(3rem, 8vw, 6rem);
     padding: clamp(3rem, 6vw, 5rem) var(--footer-pad) var(--padding-xl);
     color: var(--color-foreground);
-
-    /* Perforated top edge: the stub torn off the ticket (same holes as the enquiry ticket). */
-    -webkit-mask:
-      radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
-      linear-gradient(#000, #000) bottom / 100% 50% no-repeat;
-    mask:
-      radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
-      linear-gradient(#000, #000) bottom / 100% 50% no-repeat;
+    /* Straight top edge (Dec 18, 2026; it was perforated like the ticket). */
   }
 
   .studio-footer__inner {

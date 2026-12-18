@@ -13,8 +13,10 @@
     sessionStorage between the submit and the reload) and stamps it RECEIVED.
   - The questions are fixed in this file (not blocks). The texts around
     them (heading, intro, button, thank-you) are settings.
-  - Look: site font, colour scheme (ink = foreground, paper = a faint tint of
-    it), studio section spacing. No colour or style settings.
+  - Look: site font, colour scheme (ink = foreground), grey paper #d9d9d6,
+    studio section spacing. No colour or style settings.
+  - Optional BACKGROUND IMAGE (Dec 18, 2026): fills the space behind the ticket
+    edge to edge (cover, centred), so any photo works.
   @example
   <!-- Contact page template (page.contact.json), under the page content -->
 {% endcomment %}
@@ -22,9 +24,19 @@
 {%- render 'studio-styles' -%}
 
 <section
-  class="section section--page-width studio-section studio-section--regular gl-ticket-wrap"
+  class="section section--page-width studio-section studio-section--regular gl-ticket-wrap{% if section.settings.background_image != blank %} gl-ticket-wrap--image{% endif %}"
   id="enquiry-{{ section.id }}"
 >
+  {%- if section.settings.background_image != blank -%}
+    <div class="gl-ticket-wrap__bg" aria-hidden="true">
+      {%- render 'studio-image',
+        image: section.settings.background_image,
+        sizes: '100vw',
+        class: 'gl-ticket-wrap__bg-image',
+        halftone: false
+      -%}
+    </div>
+  {%- endif -%}
   <div class="gl-ticket" data-ticket>
 
     {%- comment -%} Header: the "You & Me" logo (or the uploaded one) {%- endcomment -%}
@@ -169,7 +181,7 @@
   */
   .gl-ticket-wrap {
     --t-ink: var(--color-foreground);
-    --t-paper: var(--studio-paper);
+    --t-paper: #d9d9d6; /* the ticket's own grey (Dec 18, 2026; was the shared --studio-paper) */
     --t-grain: var(--studio-grain);
     --t-line: color-mix(in srgb, var(--color-foreground) 22%, transparent);
     --t-pad: clamp(1.25rem, 4vw, 2.75rem);
@@ -197,6 +209,34 @@
     mask:
       radial-gradient(circle 0.4375rem at 50% 0, #0000 98%, #000) top / 1.375rem 51% repeat-x,
       radial-gradient(circle 0.4375rem at 50% 100%, #0000 98%, #000) bottom / 1.375rem 51% repeat-x;
+  }
+
+  /*
+    Background image (optional, Dec 18, 2026): edge to edge behind the ticket, cropped
+    to fill (any photo works), with room above and below so it shows around the ticket.
+  */
+  .gl-ticket-wrap--image {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .studio-section.gl-ticket-wrap--image {
+    padding-block: clamp(2rem, 6vw, 5rem);
+  }
+
+  .gl-ticket-wrap__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .gl-ticket-wrap__bg .gl-ticket-wrap__bg-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center;
   }
 
   /* Small spaced capitals: meta line, field labels, summary terms. */
@@ -531,6 +571,12 @@
       "id": "logo",
       "label": "t:gls.enquiry.logo",
       "info": "t:gls.enquiry.logo_info"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "t:gls.enquiry.background_image",
+      "info": "t:gls.enquiry.background_image_info"
     },
     {
       "type": "text",

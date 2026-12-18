@@ -22,6 +22,19 @@
 
 <script type="module" src="{{ 'cookie-banner.js' | asset_url }}"></script>
 
+{%- comment -%}
+  Only ONE cookie banner (Dec 18, 2026): Shopify's own banner (and its preferences
+  window) is hidden while this section is on the page. Its admin settings (Settings >
+  Customer privacy) stay ON: they decide where consent is needed, and this banner
+  follows them (shouldShowBanner). Turning it off in admin could stop ours showing.
+{%- endcomment -%}
+<style>
+  #shopify-pc__banner,
+  #shopify-pc__prefs {
+    display: none !important;
+  }
+</style>
+
 <cookie-banner
   class="cookie-banner"
   role="region"

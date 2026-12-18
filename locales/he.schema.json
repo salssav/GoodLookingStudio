@@ -1276,6 +1276,8 @@
       "techniques_info": "Separate with commas, e.g. \"Screenprinting, Embroidery\". Each one becomes a link to the service with the same name on the Services page."
     },
     "studio_text": {
+      "background_image": "Background image",
+      "background_image_info": "Optional. Fills the whole section behind the words; the words then sit on a white label so they stay readable. Any photo works: it is cropped to fit.",
       "name": "Text",
       "text_info": "Select words and click B to make them bold. Press Enter for a new paragraph."
     },
@@ -1323,6 +1325,8 @@
       "stamp_info": "A rubber stamp shown for a moment after Accept. Leave empty for no stamp."
     },
     "enquiry": {
+      "background_image": "Background image",
+      "background_image_info": "Optional. Fills the space behind the ticket, edge to edge. Any photo works: it is cropped to fit.",
       "name": "Enquiry ticket",
       "help": "The questions on the ticket are fixed. Answers are emailed to the store sender email (Settings > Notifications), with a work order number.",
       "logo": "Logo",

@@ -1276,6 +1276,8 @@
       "techniques_info": "Sépare par des virgules, par ex. « Screenprinting, Embroidery ». Chacune devient un lien vers le service du même nom sur la page Services."
     },
     "studio_text": {
+      "background_image": "Image de fond",
+      "background_image_info": "Facultatif. Remplit toute la section derrière les mots ; les mots sont alors posés sur une étiquette blanche pour rester lisibles. N'importe quelle photo convient : elle est recadrée pour remplir l'espace.",
       "name": "Texte",
       "text_info": "Sélectionne des mots et clique sur B pour les mettre en gras. Entrée pour un nouveau paragraphe."
     },
@@ -1323,6 +1325,8 @@
       "stamp_info": "Un tampon affiché un instant après « Accepter ». Laisse vide pour ne pas en mettre."
     },
     "enquiry": {
+      "background_image": "Image de fond",
+      "background_image_info": "Facultatif. Remplit l'espace derrière le ticket, d'un bord à l'autre. N'importe quelle photo convient : elle est recadrée pour remplir l'espace.",
       "name": "Ticket de demande",
       "help": "Les questions du ticket sont fixes. Les réponses arrivent par e-mail à l’adresse d’expéditeur de la boutique (Paramètres > Notifications), avec un numéro de bon de commande.",
       "logo": "Logo",

@@ -7,6 +7,8 @@
   (the shop name), so the page keeps exactly one h1. Same on a collection page
   (Dec 16, 2026: the Shop shows "Collection coming soon" with this section; h1 =
   the collection title).
+  Optional BACKGROUND IMAGE (Dec 18, 2026): fills the whole section (cover, centred,
+  any photo works); the words then sit on a white label so they stay readable.
   @example
   <!-- Home page, above the gallery (can be added to any page) -->
 {% endcomment %}
@@ -18,7 +20,7 @@
 -%}
 
 <section
-  class="section section--full-width studio-section studio-text{% if template.name == 'collection' %} studio-text--centered{% endif %}"
+  class="section section--full-width studio-section studio-text{% if template.name == 'collection' %} studio-text--centered{% endif %}{% if section.settings.background_image != blank %} studio-text--image{% endif %}"
   {% if section.settings.heading != blank %}
     aria-labelledby="{{ heading_id }}"
   {% endif %}
@@ -27,6 +29,17 @@
     <h1 class="visually-hidden">{{ shop.name | escape }}</h1>
   {%- elsif section.index == 1 and template.name == 'collection' -%}
     <h1 class="visually-hidden">{{ collection.title | escape }}</h1>
+  {%- endif -%}
+
+  {%- if section.settings.background_image != blank -%}
+    <div class="studio-text__bg" aria-hidden="true">
+      {%- render 'studio-image',
+        image: section.settings.background_image,
+        sizes: '100vw',
+        class: 'studio-text__bg-image',
+        halftone: false
+      -%}
+    </div>
   {%- endif -%}
 
   <div class="studio-text__inner">
@@ -148,6 +161,47 @@
     margin-block-end: 0;
   }
 
+  /*
+    Background image (optional, Dec 18, 2026): fills the section edge to edge, cropped to
+    fit. The words sit on a white label (like a sticker on a print) so they read on any
+    photo. With no centring (home), the section gets some height so the photo shows.
+  */
+  .studio-text--image {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .studio-section.studio-text--image {
+    padding-block: clamp(2rem, 6vw, 5rem);
+  }
+
+  .studio-text__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .studio-text__bg .studio-text__bg-image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .studio-text--image .studio-text__inner {
+    padding: clamp(1rem, 3vw, 2rem);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  .studio-text--image:not(.studio-text--centered) .studio-text__inner {
+    align-self: start;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2 * var(--page-margin, 1rem));
+  }
+
 /* For phones, the text is smaller */
   @media screen and (max-width: 749px) {
     .studio-text__body {
@@ -178,6 +232,12 @@
       "id": "text",
       "label": "t:gls.common.text",
       "info": "t:gls.studio_text.text_info"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "t:gls.studio_text.background_image",
+      "info": "t:gls.studio_text.background_image_info"
     }
   ],
   "presets": [
