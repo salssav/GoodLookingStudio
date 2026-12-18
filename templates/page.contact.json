@@ -53,7 +53,6 @@
     "enquiry_ticket": {
       "type": "enquiry-ticket",
       "settings": {
-        "background_image": "shopify://shop_images/IMG_0970_2.heic",
         "heading": "Have a project in mind?",
         "intro": "Fill in the ticket and I'll get back to you within 48 hours.",
         "button": "Submit inquiry",
