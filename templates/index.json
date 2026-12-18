@@ -28,15 +28,6 @@
           },
           "blocks": {}
         },
-        "collage_image_RNKBE7": {
-          "type": "_collage-image",
-          "name": "t:gls.collage_image.name",
-          "settings": {
-            "image": "shopify://shop_images/0f7dd8d3-ad54-4efa-a9b6-cb7bb5afaa3c.jpg",
-            "link": ""
-          },
-          "blocks": {}
-        },
         "collage_image_i9tzPb": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
@@ -78,6 +69,15 @@
           "name": "t:gls.collage_image.name",
           "settings": {
             "image": "shopify://shop_images/GOODLOOKING_STUDIO_DESIGNS_2dd912be-4d81-476a-a3fd-c3197e31e7a2.png",
+            "link": ""
+          },
+          "blocks": {}
+        },
+        "collage_image_RNKBE7": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/0f7dd8d3-ad54-4efa-a9b6-cb7bb5afaa3c.jpg",
             "link": ""
           },
           "blocks": {}
@@ -194,12 +194,12 @@
       },
       "block_order": [
         "collage_image_TKPj4M",
-        "collage_image_RNKBE7",
         "collage_image_i9tzPb",
         "collage_image_CJWmL3",
         "collage_image_BkTerh",
         "collage_image_neWqJA",
         "collage_image_GGtA93",
+        "collage_image_RNKBE7",
         "collage_image_7VxXgD",
         "collage_image_xaqygE",
         "collage_image_P4tRgC",
