@@ -16,7 +16,9 @@
       "blocks": {
         "version_cUaCam": {
           "type": "version",
-          "settings": {}
+          "settings": {
+            "image": "shopify://shop_images/chaine_design.png"
+          }
         },
         "version_m3pDR8": {
           "type": "version",
@@ -26,6 +28,7 @@
         },
         "version_j4QeUC": {
           "type": "version",
+          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/GOOD_LOOKING_NEW_DESIGN_2.png"
           }
