@@ -14,6 +14,19 @@
     "playground": {
       "type": "work-playground",
       "blocks": {
+        "playground_project_h7gaHR": {
+          "type": "_playground-project",
+          "name": "t:gls.playground_project.name",
+          "settings": {
+            "image": "shopify://shop_images/entropy_website.png",
+            "title": "BUZCO GR8 SUCCESS TEE-SHIRT",
+            "client": "BUZCO-GR8 SUCCESS",
+            "year": "SEPTEMBRE 2026",
+            "description": "<p>Custom T-shirts produced for GR8SUCCESS by Buzco, printed in-house using two-colour screen printing.</p>",
+            "techniques": "Screenprinting"
+          },
+          "blocks": {}
+        },
         "playground_project_MUWcCm": {
           "type": "_playground-project",
           "name": "t:gls.playground_project.name",
@@ -103,6 +116,7 @@
         }
       },
       "block_order": [
+        "playground_project_h7gaHR",
         "playground_project_MUWcCm",
         "playground_project_9a7iXM",
         "playground_project_WtrtfT",
