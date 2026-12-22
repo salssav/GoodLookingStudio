@@ -18,7 +18,8 @@
           "type": "_playground-project",
           "name": "t:gls.playground_project.name",
           "settings": {
-            "image": "shopify://shop_images/entropy_website.png",
+            "image": "shopify://shop_images/BUZCO_TEES.png",
+            "photo_1": "shopify://shop_images/IMG_0311.heic",
             "title": "BUZCO GR8 SUCCESS TEE-SHIRT",
             "client": "BUZCO-GR8 SUCCESS",
             "year": "SEPTEMBRE 2026",
