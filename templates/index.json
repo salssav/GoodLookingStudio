@@ -165,6 +165,7 @@
         "collage_image_Nz4z9W": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
+          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/IMG_0409.heic",
             "link": ""
