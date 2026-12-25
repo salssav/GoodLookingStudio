@@ -72,6 +72,7 @@
     },
     "services_video": {
       "type": "video-band",
+      "disabled": true,
       "settings": {
         "video": "shopify://files/videos/9e7de46a6649487ab36da7d073073786.mov"
       }
