@@ -55,6 +55,15 @@
           },
           "blocks": {}
         },
+        "collage_image_tCEAmx": {
+          "type": "_collage-image",
+          "name": "t:gls.collage_image.name",
+          "settings": {
+            "image": "shopify://shop_images/IMG_0047.heic",
+            "link": ""
+          },
+          "blocks": {}
+        },
         "collage_image_neWqJA": {
           "type": "_collage-image",
           "name": "t:gls.collage_image.name",
@@ -78,15 +87,6 @@
           "name": "t:gls.collage_image.name",
           "settings": {
             "image": "shopify://shop_images/0f7dd8d3-ad54-4efa-a9b6-cb7bb5afaa3c.jpg",
-            "link": ""
-          },
-          "blocks": {}
-        },
-        "collage_image_tCEAmx": {
-          "type": "_collage-image",
-          "name": "t:gls.collage_image.name",
-          "settings": {
-            "image": "shopify://shop_images/IMG_0047.heic",
             "link": ""
           },
           "blocks": {}
@@ -216,10 +216,10 @@
         "collage_image_i9tzPb",
         "collage_image_CJWmL3",
         "collage_image_BkTerh",
+        "collage_image_tCEAmx",
         "collage_image_neWqJA",
         "collage_image_GGtA93",
         "collage_image_RNKBE7",
-        "collage_image_tCEAmx",
         "collage_image_7VxXgD",
         "collage_image_Jf3kF3",
         "collage_image_xaqygE",
