@@ -16,13 +16,13 @@
       "blocks": {
         "version_HpkH8F": {
           "type": "version",
+          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/SMILEYBOII.png"
           }
         },
         "version_ELiVVx": {
           "type": "version",
-          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/SAFETYGUY.png"
           }
