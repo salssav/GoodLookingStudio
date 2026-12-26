@@ -14,8 +14,15 @@
     "bouncing_logo": {
       "type": "bouncing-logo",
       "blocks": {
+        "version_HpkH8F": {
+          "type": "version",
+          "settings": {
+            "image": "shopify://shop_images/SMILEYBOII.png"
+          }
+        },
         "version_ELiVVx": {
           "type": "version",
+          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/SAFETYGUY.png"
           }
@@ -118,6 +125,7 @@
         }
       },
       "block_order": [
+        "version_HpkH8F",
         "version_ELiVVx",
         "version_NRd8PV",
         "version_cUaCam",
