@@ -8,8 +8,7 @@
   (Dec 16, 2026: the Shop shows "Collection coming soon" with this section; h1 =
   the collection title).
   Optional BACKGROUND IMAGE (Dec 18, 2026): fills the whole section (cover, centred,
-  any photo works). Since Dec 27 the words BLEND into it like the menu (difference),
-  so they read on any photo (they sat on a white label before).
+  any photo works). The words sit on it in plain black, no box (Dec 27, 2026).
   @example
   <!-- Home page, above the gallery (can be added to any page) -->
 {% endcomment %}
@@ -164,11 +163,8 @@
 
   /*
     Background image (optional, Dec 18, 2026): fills the section edge to edge, cropped to
-    fit. The words BLEND into the photo (Dec 27, 2026; they were on a white label): the
-    same see-through drawing as the menu, black text flipped by invert(1) and then
-    "difference", so every letter is the opposite of the photo under it and reads on
-    any image. (Black + invert, not white text: browsers thicken light text.) The
-    section's isolation keeps the blend to its own photo.
+    fit. The words are plain BLACK straight on the photo, no box (Dec 27, 2026; first a
+    white label, then a "difference" blend that made the letters disappear).
   */
   .studio-text--image {
     position: relative;
@@ -195,9 +191,8 @@
   }
 
   .studio-text--image .studio-text__inner {
+    background: none;
     color: #000;
-    filter: invert(1);
-    mix-blend-mode: difference;
   }
 
 /* For phones, the text is smaller */
