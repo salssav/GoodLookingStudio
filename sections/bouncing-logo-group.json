@@ -47,7 +47,6 @@
         },
         "version_j4QeUC": {
           "type": "version",
-          "disabled": true,
           "settings": {
             "image": "shopify://shop_images/GOOD_LOOKING_NEW_DESIGN_2.png"
           }
@@ -63,10 +62,6 @@
           "settings": {
             "image": "shopify://shop_images/FINALS_LOGO_VARIATIONS277.png"
           }
-        },
-        "version_8XGGYH": {
-          "type": "version",
-          "settings": {}
         },
         "version_FLJg7C": {
           "type": "version",
@@ -133,7 +128,6 @@
         "version_j4QeUC",
         "version_EzTXtx",
         "version_HkXz98",
-        "version_8XGGYH",
         "version_FLJg7C",
         "version_qGzTUg",
         "version_pH3GcH",
