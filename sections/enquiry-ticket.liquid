@@ -231,6 +231,18 @@
     overflow: hidden;
   }
 
+  /* Phones (Dec 27, 2026): the ticket a bit narrower, so the photo shows on both sides
+     and above/below, like on computers. */
+  @media screen and (max-width: 749px) {
+    .studio-section.gl-ticket-wrap--image {
+      padding-block: 2.5rem;
+    }
+
+    .gl-ticket-wrap--image .gl-ticket {
+      max-inline-size: calc(100% - 2.5rem);
+    }
+  }
+
   .gl-ticket-wrap__bg .gl-ticket-wrap__bg-image {
     display: block;
     inline-size: 100%;
